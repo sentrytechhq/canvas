@@ -22,6 +22,9 @@ export default function BuyerHomeScreen() {
         <Link href="/checkout/confirmation" style={[CanvasType.bodySmall, styles.link]}>
           B4.6 Order confirmation
         </Link>
+        <Link href={{ pathname: '/order/[orderId]', params: { orderId: 'CN-10241', state: 'no-answer' } }} style={[CanvasType.bodySmall, styles.link]}>
+          B5.4 Order updates and exceptions
+        </Link>
       </View>
     </PlaceholderScreen>
   );
