@@ -1,6 +1,12 @@
-import { PlaceholderScreen } from '@/features/buyer-registration';
+import { Banner, Screen } from '@/components/canvas';
+import { OrderStateLinks } from '@/features/supplier-orders';
 
-/** SCR-S-07 Orders (supplier dashboard). Placeholder until S5.1 and S7.1 are built. */
+/** SCR-S-07 Orders (supplier dashboard). Placeholder until S5.1 / S7.1; lists the order states to preview. */
 export default function DashboardScreen() {
-  return <PlaceholderScreen title="Orders" note="Placeholder. Orders comes with S5.1 and S7.1." />;
+  return (
+    <Screen title="Orders">
+      <Banner tone="neutral" title="Placeholder" message="The Orders dashboard comes with S5.1 and S7.1." />
+      <OrderStateLinks />
+    </Screen>
+  );
 }
