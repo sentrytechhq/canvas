@@ -24,7 +24,7 @@ import type { OrderContext } from './types';
 /**
  * SCR-S-08 Order details (supplier). The layout (tracker, Items, Delivery or Pickup, Payment,
  * action bar) follows Figma 2513:23661. Each state comes from states/: S5.3 to S6.4 add theirs.
- * The default order view and Accept / Decline belong to S5.1 and S5.2.
+ * S5.1 adds the Pending order with Accept and Decline; S5.2 what they do.
  */
 export function SupplierOrderDetailsScreen() {
   const params = useLocalSearchParams<{ orderId?: string; state?: string }>();
@@ -55,7 +55,7 @@ export function SupplierOrderDetailsScreen() {
 
   return (
     <Screen
-      title={`Order #${order.id}`}
+      title={`Order #${ctx.orderId}`}
       onBack={() => router.back()}
       header={
         <DemoStatePicker
