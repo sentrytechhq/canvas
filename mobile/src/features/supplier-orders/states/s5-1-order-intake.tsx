@@ -1,3 +1,5 @@
+import { router } from 'expo-router';
+
 import { Button } from '@/components/canvas';
 
 import type { OrderStateDef } from '../types';
@@ -18,10 +20,15 @@ export const S5_1_STATES: OrderStateDef[] = [
       title: 'New order · Accept or decline within 24 hours',
       message: 'If you do not answer by Oct 13, 10:00 AM, the order is cancelled automatically.',
     },
-    actions: ({ go }) => (
+    actions: ({ go, orderId }) => (
       <>
         <Button label="Accept order" fullWidth onPress={() => go('accepted')} />
-        <Button label="Decline" type="secondary" fullWidth onPress={() => go('decline')} />
+        <Button
+          label="Decline"
+          type="secondary"
+          fullWidth
+          onPress={() => router.push({ pathname: '/seller-order/[orderId]/decline', params: { orderId } })}
+        />
       </>
     ),
   },

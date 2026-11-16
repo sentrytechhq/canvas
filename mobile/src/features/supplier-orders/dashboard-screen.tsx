@@ -4,6 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { DemoStatePicker, EmptyState, OrderCard, Screen, SkeletonCard, StatusTabs, type StatusTone } from '@/components/canvas';
 import { formatPeso } from '@/utils/format';
 
+import { declinedOrders } from './declined-orders';
+
 const TABS = [
   { key: 'all', label: 'All' },
   { key: 'awaiting', label: 'Awaiting Acceptance' },
@@ -52,6 +54,7 @@ const ORDERS: SupplierOrderRow[] = [
   { id: 'CNV-1031', buyer: 'Ana Villanueva', date: 'Oct 9, 2026', total: 2150, tab: 'completed', status: { label: 'Completed', tone: 'success' }, paid: true, state: 'completed' },
   { id: 'CNV-1028', buyer: 'Carlo Mendoza', date: 'Oct 8, 2026', total: 5600, tab: 'completed', status: { label: 'Completed', tone: 'success' }, paid: true, state: 'completed' },
   { id: 'CNV-1025', buyer: 'Nina Garcia', date: 'Oct 7, 2026', total: 1890, tab: 'cancelled', status: { label: 'Cancelled', tone: 'neutral' }, state: 'auto-cancel' },
+  { id: 'CNV-1020', buyer: 'Tess Navarro', date: 'Oct 6, 2026', total: 2480, tab: 'declined', status: { label: 'Declined', tone: 'error' }, state: 'declined' },
 ];
 
 type DashboardProps = {
@@ -69,7 +72,14 @@ export function SupplierDashboardScreen({ topAction }: DashboardProps) {
   const [tab, setTab] = useState<DashboardTab>(params.status ?? 'all');
   const [demo, setDemo] = useState<(typeof STATES)[number]['key']>('list');
 
-  const rows = demo === 'none' ? [] : tab === 'all' ? ORDERS : ORDERS.filter((o) => o.tab === tab);
+  const declined = declinedOrders.useValue();
+  // S5.2: an order declined on SCR-S-09 moves to the Declined tab.
+  const all = ORDERS.map((o) =>
+    declined[o.id] !== undefined
+      ? { ...o, tab: 'declined' as const, status: { label: 'Declined', tone: 'error' as const }, state: 'declined' }
+      : o,
+  );
+  const rows = demo === 'none' ? [] : tab === 'all' ? all : all.filter((o) => o.tab === tab);
 
   return (
     <Screen
