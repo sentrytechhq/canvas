@@ -1,3 +1,5 @@
+import { router } from 'expo-router';
+
 import { Button } from '@/components/canvas';
 
 import type { OrderStateDef } from '../types';
@@ -46,5 +48,13 @@ export const S6_1_STATES: OrderStateDef[] = [
     reached: 6,
     payment: { label: 'Paid', tone: 'success' },
     hideContact: true,
+    actions: ({ orderId }) => (
+      <Button
+        label="View problem report"
+        type="secondary"
+        fullWidth
+        onPress={() => router.push({ pathname: '/seller-order/[orderId]/report', params: { orderId } })}
+      />
+    ),
   },
 ];
