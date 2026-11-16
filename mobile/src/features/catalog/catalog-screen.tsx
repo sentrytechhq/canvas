@@ -17,8 +17,11 @@ import { deliveryAddress } from '@/features/buyer-profile';
 
 import { CATEGORY_CHIPS, CATEGORY_TILES, TOP_BRANDS, searchProducts } from './catalog-data';
 import { CatalogHeader } from './catalog-header';
+import { FilterSheet } from './filter-sheet';
+import { NO_FILTERS, SORT_OPTIONS, activeFilterCount, applyFilters, type Filters, type SortKey } from './filters';
 import { ProductCard } from './product-card';
 import { ProductGrid } from './product-grid';
+import { SortSheet } from './sort-sheet';
 
 type StateKey = 'live' | 'loading' | 'offline' | 'no-address';
 
@@ -37,6 +40,7 @@ const SEARCH_DELAY_MS = 600;
  * 2513:14237, Skeleton loading 2513:14274, No connection 2513:14329, Coverage badges 2513:14349,
  * Address not set 2513:14488. One loading state is built (spec gap 4).
  * The sample ad leaves out "Try Project Costing" (removed 07.11.2026, spec gap 1).
+ * B2.2 adds the Filter and Sort sheets; the Filter button shows how many filters are on (spec B2.2 gap 4).
  */
 export function CatalogScreen() {
   const [demo, setDemo] = useState<StateKey>('live');
@@ -44,6 +48,9 @@ export function CatalogScreen() {
   const [submitted, setSubmitted] = useState('');
   const [category, setCategory] = useState<string>('All');
   const [searching, setSearching] = useState(false);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [sort, setSort] = useState<SortKey>('relevance');
+  const [sheet, setSheet] = useState<'filter' | 'sort' | null>(null);
   const address = deliveryAddress.use();
   const toast = useToast();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -79,6 +86,7 @@ export function CatalogScreen() {
     setQuery('');
     setSubmitted('');
     setCategory('All');
+    setFilters(NO_FILTERS);
   }
 
   function chooseDemo(key: StateKey) {
@@ -90,8 +98,12 @@ export function CatalogScreen() {
     waitThen(() => setDemo('live'));
   }
 
-  const browsing = !submitted && category === 'All';
-  const { results, specMatch } = searchProducts(submitted, category);
+  const filterCount = activeFilterCount(filters);
+  const browsing = !submitted && category === 'All' && filterCount === 0;
+  const found = searchProducts(submitted, category);
+  const results = applyFilters(found.results, filters, sort);
+  const specMatch = found.specMatch;
+  const sortLabel = SORT_OPTIONS.find((o) => o.key === sort)?.label;
   const loading = demo === 'loading' || searching;
   const offline = demo === 'offline';
   const hasAddress = address !== null;
@@ -215,6 +227,17 @@ export function CatalogScreen() {
               </>
             ) : null}
 
+            <View style={styles.toolbar}>
+              <Pressable accessibilityRole="button" onPress={() => setSheet('filter')} style={styles.toolButton}>
+                <Icon name="tune" size={18} color={CanvasColors.textPrimary} />
+                <Text style={[CanvasType.label, styles.strong]}>{filterCount ? `Filters · ${filterCount}` : 'Filters'}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => setSheet('sort')} style={styles.toolButton}>
+                <Icon name="swap_vert" size={18} color={CanvasColors.textPrimary} />
+                <Text style={[CanvasType.label, styles.strong]}>Sort: {sortLabel}</Text>
+              </Pressable>
+            </View>
+
             {loading ? (
               <View style={styles.skeletons} accessibilityLabel="Loading products">
                 <SkeletonCard />
@@ -224,7 +247,7 @@ export function CatalogScreen() {
             ) : results.length === 0 ? (
               <EmptyState
                 icon="search"
-                title={submitted ? `No results for “${submitted}”` : 'No products in this category'}
+                title={submitted ? `No results for “${submitted}”` : 'No matching products'}
                 message="Check the spelling or clear your filters."
                 actionLabel="Clear filters"
                 onAction={clearFilters}
@@ -256,6 +279,26 @@ export function CatalogScreen() {
         )}
       </ScrollView>
       <Toast message={toast.message} tone="info" />
+      {sheet === 'filter' ? (
+      <FilterSheet
+        visible
+        value={filters}
+        onClose={() => setSheet(null)}
+        onApply={(next) => {
+          setSheet(null);
+          waitThen(() => setFilters(next));
+        }}
+      />
+      ) : null}
+      <SortSheet
+        visible={sheet === 'sort'}
+        value={sort}
+        onClose={() => setSheet(null)}
+        onPick={(key) => {
+          setSheet(null);
+          setSort(key);
+        }}
+      />
     </View>
   );
 }
@@ -267,6 +310,8 @@ const styles = StyleSheet.create({
   },
   chipBar: {
     flexGrow: 0,
+    flexShrink: 0,
+    minHeight: 52,
     backgroundColor: CanvasColors.surfaceDefault,
   },
   chipRow: {
@@ -377,6 +422,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: CanvasColors.borderSubtle,
     alignItems: 'center',
+  },
+  toolbar: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  toolButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: CanvasRadius.button,
+    borderWidth: 1,
+    borderColor: CanvasColors.borderSubtle,
+    backgroundColor: CanvasColors.surfaceDefault,
   },
   skeletons: {
     gap: 12,

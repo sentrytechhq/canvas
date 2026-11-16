@@ -38,6 +38,8 @@ const ICONS = {
   report: { ios: 'flag.fill', android: 'flag', web: 'flag' },
   search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
   delete: { ios: 'trash', android: 'delete', web: 'delete' },
+  tune: { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' },
+  swap_vert: { ios: 'arrow.up.arrow.down', android: 'swap_vert', web: 'swap_vert' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
