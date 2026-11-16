@@ -16,6 +16,10 @@ type ProductCardProps = {
   showCoverage?: boolean;
   /** Spec value that matched the search, shown as "Spec: Grade 60" (AC-B-044). */
   specMatch?: string | null;
+  /** Photo area height; the Shop tab grid varies it so the two columns stagger as drawn. */
+  photoHeight?: number;
+  /** Green "In stock" chip, drawn on the Shop tab cards. */
+  showInStock?: boolean;
 };
 
 /**
@@ -23,7 +27,15 @@ type ProductCardProps = {
  * "City | N days", supplier name link, stock chip and coverage badge.
  * Out of stock items stay tappable (AC-B-040).
  */
-export function ProductCard({ product, onPress, onSupplierPress, showCoverage = true, specMatch }: ProductCardProps) {
+export function ProductCard({
+  product,
+  onPress,
+  onSupplierPress,
+  showCoverage = true,
+  specMatch,
+  photoHeight,
+  showInStock = false,
+}: ProductCardProps) {
   const supplier = supplierById(product.supplierId);
   const outOfStock = product.stock <= 0;
 
@@ -33,7 +45,7 @@ export function ProductCard({ product, onPress, onSupplierPress, showCoverage = 
       accessibilityLabel={`${product.name}, ${formatPeso(product.price)} per ${product.unit}${outOfStock ? ', out of stock' : ''}`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      <View style={styles.photo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={[styles.photo, photoHeight ? { height: photoHeight } : null]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Icon name="photo" size={32} color={CanvasColors.textDisabled} />
       </View>
       <View style={styles.body}>
@@ -58,6 +70,7 @@ export function ProductCard({ product, onPress, onSupplierPress, showCoverage = 
         ) : null}
         <View style={styles.chips}>
           {outOfStock ? <StatusChip label="Out of stock" tone="error" /> : null}
+          {!outOfStock && showInStock ? <StatusChip label="In stock" tone="success" /> : null}
           {showCoverage && supplier ? <CoverageChip coverage={supplier.coverage} /> : null}
         </View>
       </View>

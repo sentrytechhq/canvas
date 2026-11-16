@@ -1,3 +1,5 @@
+import type { IconName } from '@/components/canvas';
+
 /**
  * Fake buyer catalog (frontend only; no API). Names, cities and amounts follow the
  * High-Fidelity samples where Figma shows them (ABC Hardware Store, BuildMart Supply,
@@ -159,7 +161,7 @@ export const PRODUCTS: CatalogProduct[] = [
     id: 'plywood',
     name: 'Plywood 1/2 inch',
     description: '4 x 8 ft marine plywood',
-    price: 690,
+    price: 650,
     unit: 'pack',
     unitPlural: 'packs',
     stock: 45,
@@ -245,31 +247,95 @@ export const PRODUCTS: CatalogProduct[] = [
       { name: 'Finish', value: 'Matte' },
     ],
   },
+  {
+    id: 'steel-bar-g40',
+    name: 'Steel Bar Grade 40',
+    description: 'Grade 40 · 10 mm · 10 pieces per pack',
+    price: 270,
+    unit: 'pack',
+    unitPlural: 'packs',
+    stock: 80,
+    category: 'Steel',
+    brand: 'Sample Brand A',
+    supplierId: 'abc-hardware',
+    addedOrder: 12,
+    specs: [
+      { name: 'Item type', value: 'Deformed bar' },
+      { name: 'Grade', value: 'Grade 40' },
+      { name: 'Diameter', value: '10 mm' },
+      { name: 'Sale unit', value: 'Pack' },
+      { name: 'Pieces per pack', value: '10 pieces' },
+    ],
+  },
+  {
+    id: 'roofing-galv',
+    name: 'Galvanized Roofing Sheet',
+    description: 'Corrugated · 0.4 mm · 8 ft',
+    price: 420,
+    unit: 'sheet',
+    unitPlural: 'sheets',
+    stock: 150,
+    category: 'Roofing',
+    brand: 'Sample Brand C',
+    supplierId: 'buildmart',
+    addedOrder: 13,
+    specs: [
+      { name: 'Item type', value: 'Corrugated sheet' },
+      { name: 'Thickness', value: '0.4 mm' },
+      { name: 'Length', value: '8 ft' },
+      { name: 'Sale unit', value: 'Sheet' },
+    ],
+  },
+  {
+    id: 'hollow-blocks',
+    name: 'Hollow Blocks 4 inch',
+    description: 'Concrete hollow block · 4 inch',
+    price: 14,
+    unit: 'piece',
+    unitPlural: 'pieces',
+    stock: 2000,
+    category: 'Cement',
+    brand: 'Sample Brand D',
+    supplierId: 'buildmart',
+    addedOrder: 14,
+    specs: [
+      { name: 'Item type', value: 'Hollow block' },
+      { name: 'Size', value: '4 inch' },
+      { name: 'Sale unit', value: 'Piece' },
+    ],
+  },
 ];
 
-export const CATEGORY_CHIPS = ['All', 'Cement', 'Steel', 'Lumber', 'Tools', 'Electrical'] as const;
+export const CATEGORY_CHIPS = ['All', 'Cement', 'Steel', 'Lumber', 'Roofing', 'Tools', 'Electrical'] as const;
 
-/** "Shop by category" sample tiles (Figma 2513:13822). */
+/**
+ * "Shop by category" sample tiles, in the order of the two scrolling rows drawn on the Shop tab
+ * (top row: Cement, Lumber, Plumbing, Paints, Doors & hardware, Safety; bottom row: Steel,
+ * Roofing, Electrical, Tiles, Tools, Other).
+ */
 export const CATEGORY_TILES = [
-  'Cement',
-  'Steel',
-  'Lumber',
-  'Roofing',
-  'Plumbing',
-  'Electrical',
-  'Paints',
-  'Tiles',
-  'Doors & hardware',
-  'Tools',
-  'Safety',
-  'Other',
-] as const;
+  { name: 'Cement', icon: 'deployed_code' },
+  { name: 'Lumber', icon: 'layers' },
+  { name: 'Plumbing', icon: 'water_drop' },
+  { name: 'Paints', icon: 'format_paint' },
+  { name: 'Doors & hardware', icon: 'door_front' },
+  { name: 'Safety', icon: 'health_and_safety' },
+  { name: 'Steel', icon: 'reorder' },
+  { name: 'Roofing', icon: 'home' },
+  { name: 'Electrical', icon: 'bolt' },
+  { name: 'Tiles', icon: 'grid_view' },
+  { name: 'Tools', icon: 'construction' },
+  { name: 'Other', icon: 'more_horiz' },
+] as const satisfies readonly { name: string; icon: IconName }[];
+
+/** Products in the order the Shop tab picture shows them; the rest follow. */
+export const SHOP_PICTURE_ORDER = ['cement', 'steel-bar-g40', 'plywood', 'roofing-galv', 'hollow-blocks'];
 
 /** "Top brands" samples with a lead time line, as drawn. */
 export const TOP_BRANDS = [
   { name: 'Holcim', lead: '2 days' },
-  { name: 'Eagle Cement', lead: '2 days' },
-  { name: 'Boysen', lead: '1 day' },
+  { name: 'Eagle Cement', lead: '1 day' },
+  { name: 'Boysen', lead: '2 days' },
   { name: 'Bosch', lead: '3 days' },
   { name: 'Makita', lead: '0 days' },
   { name: 'Stanley', lead: '3 days' },

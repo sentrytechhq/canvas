@@ -40,6 +40,19 @@ const ICONS = {
   delete: { ios: 'trash', android: 'delete', web: 'delete' },
   tune: { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' },
   swap_vert: { ios: 'arrow.up.arrow.down', android: 'swap_vert', web: 'swap_vert' },
+  filter_alt: { ios: 'line.3.horizontal.decrease', android: 'filter_alt', web: 'filter_alt' },
+  deployed_code: { ios: 'cube', android: 'deployed_code', web: 'deployed_code' },
+  layers: { ios: 'square.stack.3d.up', android: 'layers', web: 'layers' },
+  water_drop: { ios: 'drop', android: 'water_drop', web: 'water_drop' },
+  format_paint: { ios: 'paintbrush', android: 'format_paint', web: 'format_paint' },
+  door_front: { ios: 'door.left.hand.closed', android: 'door_front', web: 'door_front' },
+  reorder: { ios: 'line.3.horizontal', android: 'reorder', web: 'reorder' },
+  bolt: { ios: 'bolt', android: 'bolt', web: 'bolt' },
+  grid_view: { ios: 'square.grid.2x2', android: 'grid_view', web: 'grid_view' },
+  construction: { ios: 'hammer', android: 'construction', web: 'construction' },
+  health_and_safety: { ios: 'checkmark.shield', android: 'health_and_safety', web: 'health_and_safety' },
+  more_horiz: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
+  send: { ios: 'paperplane', android: 'send', web: 'send' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
