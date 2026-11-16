@@ -7,11 +7,13 @@ import {
   Banner,
   Button,
   Card,
+  ConfirmDialog,
   DemoStatePicker,
   Divider,
   InfoRow,
   Screen,
   StatusChip,
+  TextField,
 } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 import { formatPeso } from '@/utils/format';
@@ -21,7 +23,8 @@ import { findOrder } from './sample-data';
 
 /**
  * SCR-B-11 Order details. B5.1 builds the status tracker and the normal path (Figma 2725:10311
- * Out for delivery); B5.4 states come from the 30%. States live in order-states.ts; the picker
+ * Out for delivery); B5.2 adds Cancel order (dialog with an optional reason) and Ask to cancel;
+ * B5.4 states come from the 30%. States live in order-states.ts; the picker
  * switches them by hand (frontend only). Replacement offer (2513:20635) is a later release.
  */
 export function BuyerOrderDetailsScreen() {
@@ -34,7 +37,13 @@ export function BuyerOrderDetailsScreen() {
   const fee = pickup ? 0 : order.deliveryFee;
   const total = itemsTotal + fee;
 
-  const footer = renderActions(view);
+  const [dialog, setDialog] = useState<'cancel' | 'ask' | null>(null);
+  const [reason, setReason] = useState('');
+
+  const footer = renderActions(view, {
+    cancel: () => setDialog('cancel'),
+    askCancel: () => setDialog('ask'),
+  });
 
   return (
     <Screen
@@ -47,8 +56,36 @@ export function BuyerOrderDetailsScreen() {
           onChange={setStateKey}
         />
       }
-      footer={footer}>
-      {view.banner ? <Banner tone={view.banner.tone} title={view.banner.title} message={view.banner.message} /> : null}
+      footer={footer}
+      overlay={
+        <ConfirmDialog
+          visible={dialog !== null}
+          title={dialog === 'ask' ? 'Ask the supplier to cancel?' : 'Cancel this order?'}
+          message={
+            dialog === 'ask'
+              ? `${order.supplier} decides. The ready-by deadline pauses while they answer. You can ask only once.`
+              : `This cancels order ${order.id} only. Your orders from other suppliers are not affected.`
+          }
+          confirmLabel={dialog === 'ask' ? 'Send request' : 'Cancel order'}
+          cancelLabel="Keep order"
+          destructive={dialog === 'cancel'}
+          onCancel={() => setDialog(null)}
+          onConfirm={() => {
+            setStateKey(dialog === 'ask' ? 'request-sent' : 'cancelled-buyer');
+            setDialog(null);
+            setReason('');
+          }}>
+          <TextField label="Reason (optional)" placeholder="Tell the supplier why" value={reason} onChangeText={setReason} maxLength={200} />
+        </ConfirmDialog>
+      }>
+      {view.banner ? (
+        <Banner
+          tone={view.banner.tone}
+          title={view.banner.title}
+          // Sample texts name ABC Hardware Store, as in Figma; show the order's own supplier.
+          message={view.banner.message.replaceAll('ABC Hardware Store', order.supplier)}
+        />
+      ) : null}
 
       <Card title={order.supplier}>
         <Text style={[CanvasType.helper, styles.muted]}>
@@ -100,7 +137,21 @@ export function BuyerOrderDetailsScreen() {
   );
 }
 
-function renderActions(view: OrderView) {
+function renderActions(view: OrderView, on: { cancel: () => void; askCancel: () => void }) {
+  if (view.actions.includes('cancel')) {
+    return (
+      <ActionBar>
+        <Button label="Cancel order" type="destructive" fullWidth onPress={on.cancel} />
+      </ActionBar>
+    );
+  }
+  if (view.actions.includes('ask-cancel')) {
+    return (
+      <ActionBar>
+        <Button label="Ask to cancel" type="secondary" fullWidth onPress={on.askCancel} />
+      </ActionBar>
+    );
+  }
   if (view.actions.includes('browse')) {
     return (
       <ActionBar>

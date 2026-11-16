@@ -43,17 +43,22 @@ export const B5_1_STATES: OrderView[] = [
     banner: {
       tone: 'info',
       title: 'Waiting for the supplier',
-      message: 'ABC Hardware Store has 24 hours to accept or decline.',
+      message: 'ABC Hardware Store has 24 hours to accept or decline. You can cancel until then.',
     },
-    actions: [],
+    actions: ['cancel'],
   },
   {
     key: 'accepted',
     label: 'Accepted',
     chip: { label: 'Accepted', tone: 'info' },
     reached: 'Accepted',
+    banner: {
+      tone: 'info',
+      title: 'The supplier accepted this order',
+      message: 'You can ask the supplier to cancel until it is Ready for delivery. You can ask only once per order.',
+    },
     readyBy: READY_BY,
-    actions: [],
+    actions: ['ask-cancel'],
   },
   {
     key: 'ready',
@@ -76,6 +81,67 @@ export const B5_1_STATES: OrderView[] = [
     },
     readyBy: READY_BY,
     actions: [],
+  },
+];
+
+/** B5.2 Order cancellation: direct cancel before acceptance, and Ask to cancel after it (cash only). */
+export const B5_2_STATES: OrderView[] = [
+  {
+    key: 'cancelled-buyer',
+    label: 'Cancelled by you',
+    chip: { label: 'Cancelled', tone: 'neutral' },
+    reached: 'Awaiting Acceptance',
+    stop: 'Cancelled',
+    banner: { tone: 'neutral', title: 'You cancelled this order', message: 'You pay cash, so there is nothing to refund.' },
+    actions: ['browse'],
+  },
+  {
+    key: 'request-sent',
+    label: 'Cancel request sent',
+    chip: { label: 'Accepted', tone: 'info' },
+    reached: 'Accepted',
+    banner: {
+      tone: 'info',
+      title: 'Cancel request sent',
+      message: 'Waiting for ABC Hardware Store. The ready-by deadline is paused until the supplier answers.',
+    },
+    readyBy: 'Ready-by paused while the supplier answers your cancel request',
+    actions: [],
+  },
+  {
+    key: 'request-declined',
+    label: 'Cancel request declined',
+    chip: { label: 'Accepted', tone: 'info' },
+    reached: 'Accepted',
+    banner: {
+      tone: 'warning',
+      title: 'The supplier declined your cancel request',
+      message: 'Your order continues and the ready-by deadline resumes.',
+    },
+    readyBy: READY_BY,
+    actions: [],
+  },
+  {
+    key: 'cancelled-request',
+    label: 'Cancelled after request',
+    chip: { label: 'Cancelled', tone: 'neutral' },
+    reached: 'Accepted',
+    stop: 'Cancelled',
+    banner: { tone: 'neutral', title: 'Cancelled: you asked to cancel', message: 'You pay cash, so there is nothing to refund.' },
+    actions: ['browse'],
+  },
+  {
+    key: 'same-moment',
+    label: 'Accepted at the same moment',
+    chip: { label: 'Accepted', tone: 'info' },
+    reached: 'Accepted',
+    banner: {
+      tone: 'info',
+      title: 'Accepted at the same moment',
+      message: 'You cancelled while the supplier accepted. The first valid action stood, so this order is Accepted.',
+    },
+    readyBy: READY_BY,
+    actions: ['ask-cancel'],
   },
 ];
 
@@ -121,7 +187,7 @@ export const B5_4_STATES: OrderView[] = [
   },
 ];
 
-export const ORDER_STATES: OrderView[] = [...B5_1_STATES, ...B5_4_STATES];
+export const ORDER_STATES: OrderView[] = [...B5_1_STATES, ...B5_2_STATES, ...B5_4_STATES];
 
 export function stateView(key: string | undefined) {
   return ORDER_STATES.find((s) => s.key === key) ?? ORDER_STATES[0];
