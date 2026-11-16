@@ -25,9 +25,11 @@ const STATES = [
  * SCR-B-03 Supplier store (B2.3). Frames: Default 2513:15393, Permit expired 2698:81,
  * No products yet 2513:15478, Store unavailable 2513:15507, Loading 2513:15536.
  * The rating is left out: reviews are a later release (spec gap 1; Figma hides it too).
+ * S2.1 "View store as a buyer" renders this screen with `previewId`.
  */
-export function StoreScreen() {
-  const { storeId } = useLocalSearchParams<{ storeId: string }>();
+export function StoreScreen({ previewId }: { previewId?: string } = {}) {
+  const params = useLocalSearchParams<{ storeId: string }>();
+  const storeId = previewId ?? params.storeId;
   const [demo, setDemo] = useState<StateKey>('default');
   const address = deliveryAddress.useValue();
   const store = supplierById(storeId);
