@@ -89,7 +89,7 @@ export function SignInScreen() {
 
   function createAccount() {
     if (role === 'buyer') router.push('/register-buyer');
-    else toast.show('Supplier registration comes with S1.1.');
+    else router.push('/register-supplier');
   }
 
   return (

@@ -23,7 +23,7 @@ type StateKey = (typeof STATES)[number]['key'];
  * States: Default (2513:13294), Code entered, Wrong code (2513:13326), Code expired (2513:13342),
  * Cooling down (2513:13358), Resend limit reached (2513:13374).
  * After Verify: buyer sign in -> /home, seller sign in -> /dashboard (navigation.md 1.3, gap G-01),
- * registration -> /welcome-buyer. History is cleared (replace, not push).
+ * registration -> /welcome-buyer (supplier registration, S1.1 -> /welcome-supplier). History is cleared (replace, not push).
  * Email change (B1.5, S1.5) -> back to Account Settings with an "Email changed" notice.
  */
 export function VerifyCodeScreen() {
@@ -80,6 +80,7 @@ export function VerifyCodeScreen() {
       }
       if (router.canDismiss()) router.dismissAll();
       if (params.purpose === 'register') router.replace('/welcome-buyer');
+      else if (params.purpose === 'register-supplier') router.replace('/welcome-supplier');
       else if (params.role === 'seller') router.replace('/dashboard');
       else router.replace('/home');
     }, FAKE_DELAY_MS);
