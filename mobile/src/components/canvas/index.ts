@@ -20,3 +20,5 @@ export { TopBar } from './top-bar';
 export { canvasTab, canvasTabScreenOptions } from './tab-options';
 export { QuantityStepper } from './quantity-stepper';
 export { RadioCard } from './radio-card';
+export { OrderCard } from './order-card';
+export { StatusTabs } from './status-tabs';
