@@ -9,8 +9,8 @@ export type Notice = {
   icon: IconName;
   tone: StatusTone;
   unread: boolean;
-  /** Screen the notice is about. */
-  href: Href;
+  /** Screen the notice is about; null when that order no longer exists (B6.1). */
+  href: Href | null;
 };
 
 /** Sample supplier notices (Figma 2513:21335). Frontend only. */

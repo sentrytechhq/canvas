@@ -31,7 +31,7 @@ import { findOrder } from './sample-data';
  * switches them by hand (frontend only). Replacement offer (2513:20635) is a later release.
  */
 export function BuyerOrderDetailsScreen() {
-  const params = useLocalSearchParams<{ orderId?: string; state?: string }>();
+  const params = useLocalSearchParams<{ orderId?: string; state?: string; notice?: string }>();
   const order = findOrder(params.orderId);
   const [stateKey, setStateKey] = useState<string>(stateView(params.state ?? order.state).key);
   const view = stateView(stateKey);
@@ -109,6 +109,15 @@ export function BuyerOrderDetailsScreen() {
           title={view.banner.title}
           // Sample texts name ABC Hardware Store, as in Figma; show the order's own supplier.
           message={view.banner.message.replaceAll('ABC Hardware Store', order.supplier)}
+        />
+      ) : null}
+
+      {params.notice && params.notice !== view.key ? (
+        // B6.1 Notice older than status (Figma 2513:21436): the latest status wins.
+        <Banner
+          tone="neutral"
+          title="Latest status shown"
+          message={`The notification said this order was ${params.notice}. It is now ${view.chip.label}, so the latest status is shown.`}
         />
       ) : null}
 
