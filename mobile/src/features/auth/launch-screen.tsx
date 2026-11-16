@@ -1,19 +1,25 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { BrandMark } from '@/components/canvas';
-import { CanvasColors, CanvasType } from '@/constants/theme';
+import { Spinner } from '@/components/canvas';
+import { CanvasColors } from '@/constants/theme';
 
-const OPEN_MS = 900;
-const LOADING_MS = 1200;
+/** Fake timings: nothing is loaded, the screens only show in order. */
+const OPEN_MS = 1200;
+const LOADING_MS = 1500;
+
+/** Combination mark size on the 390 wide Figma frame. */
+const MARK_WIDTH = 250;
 
 /**
- * SCR-C-09 Loading (B1.2): App opens (Figma 2513:25804, brand orange with the Canvas mark)
- * then Loading (2513:25817, white with the orange mark and a spinner), then Sign in.
- * Frontend only: the wait is a timer. navigation.md puts this screen on `/`; index.tsx is
- * left as it is (team rule), so this lives on `/launch` until the start flow is wired.
+ * SCR-C-09 App launch (B1.2), shown when the app starts (index.tsx redirects here):
+ * 1. App opens (Figma 2513:25804): orange #FE711D, white Canvas combination mark centred.
+ * 2. Loading (2513:25817): white, orange mark with a spinner 48 below it.
+ * 3. Then Sign in.
+ * The marks are the Figma vectors exported as SVG (assets/images/brand). Frontend only.
  */
 export function LaunchScreen() {
   const [phase, setPhase] = useState<'open' | 'loading'>('open');
@@ -31,9 +37,12 @@ export function LaunchScreen() {
     return (
       <View style={[styles.screen, styles.orange]} accessibilityLabel="Canvas is opening">
         <StatusBar style="light" />
-        <View style={styles.markOnOrange}>
-          <Text style={styles.wordOnOrange}>Canvas</Text>
-        </View>
+        <Image
+          source={require('@/assets/images/brand/canvas-mark-on-orange.svg')}
+          style={styles.markOnOrange}
+          contentFit="contain"
+          accessibilityLabel="Canvas"
+        />
       </View>
     );
   }
@@ -41,9 +50,15 @@ export function LaunchScreen() {
   return (
     <View style={[styles.screen, styles.white]}>
       <StatusBar style="dark" />
-      <BrandMark />
-      <ActivityIndicator size="large" color={CanvasColors.brandOrange} accessibilityLabel="Loading" />
-      <Text style={[CanvasType.helper, styles.muted]}>Loading…</Text>
+      <View style={styles.loadingGroup}>
+        <Image
+          source={require('@/assets/images/brand/canvas-mark-on-white.svg')}
+          style={styles.markOnWhite}
+          contentFit="contain"
+          accessibilityLabel="Canvas"
+        />
+        <Spinner />
+      </View>
     </View>
   );
 }
@@ -53,25 +68,25 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 24,
   },
   orange: {
-    backgroundColor: CanvasColors.brandOrange,
+    backgroundColor: CanvasColors.logoOrange,
   },
   white: {
     backgroundColor: CanvasColors.surfaceDefault,
   },
   markOnOrange: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    width: MARK_WIDTH,
+    aspectRatio: 250 / 87,
   },
-  wordOnOrange: {
-    color: CanvasColors.actionOnPrimary,
-    fontSize: 36,
-    fontWeight: '800',
-    fontStyle: 'italic',
+  loadingGroup: {
+    alignItems: 'center',
+    gap: 48,
+    // Figma places the mark 28 above the screen centre; the spinner sits below it.
+    paddingTop: 32,
   },
-  muted: {
-    color: CanvasColors.textSecondary,
+  markOnWhite: {
+    width: MARK_WIDTH,
+    aspectRatio: 250 / 93,
   },
 });

@@ -73,6 +73,8 @@ export const MaxContentWidth = 800;
  */
 export const CanvasColors = {
   brandOrange: '#FF6800',
+  /** Orange of the Canvas combination mark and the App launch screen (Figma 2513:25804). */
+  logoOrange: '#FE711D',
   bgPrimary: '#F1F1F1',
   surfaceDefault: '#FFFFFF',
 
