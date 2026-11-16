@@ -1,4 +1,4 @@
-import { ProductQuantityScreen } from '@/features/checkout';
+import { ProductDetailsScreen } from '@/features/catalog';
 
-/** SCR-B-04 Product details. B4.2 quantity limit only; the full screen comes with B3.1. */
-export default ProductQuantityScreen;
+/** SCR-B-04 Product details (B3.1, with the B4.2 quantity limit). */
+export default ProductDetailsScreen;
