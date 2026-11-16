@@ -19,6 +19,9 @@ export default function BuyerHomeScreen() {
         <Link href="/checkout/delivery" style={[CanvasType.bodySmall, styles.link]}>
           B4.2 Over delivery limit and pickup choice
         </Link>
+        <Link href="/checkout/confirmation" style={[CanvasType.bodySmall, styles.link]}>
+          B4.6 Order confirmation
+        </Link>
       </View>
     </PlaceholderScreen>
   );
