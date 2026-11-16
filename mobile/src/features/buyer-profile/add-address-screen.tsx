@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { ActionBar, Button, Card, MobileNumberField, Screen, TextField } from '@/components/canvas';
 
-import { addressNotice, savedAddresses } from './address-store';
+import { addressNotice, deliveryAddress, savedAddresses } from './address-store';
 
 type Field = 'name' | 'details' | 'note' | 'landmark' | 'contactName' | 'contactNumber';
 const REQUIRED: Field[] = ['name', 'contactName', 'contactNumber'];
@@ -42,6 +42,12 @@ export function AddAddressScreen() {
       { id: String(Date.now()), address: params.address ?? '', ...values, contactNumber: `+63 ${values.contactNumber}` },
     ]);
     addressNotice.set('Address saved.');
+    if (params.returnTo === '/home') {
+      // Set address from the catalog (AC-B-043): the saved place becomes the delivery address.
+      deliveryAddress.set(params.address ?? null);
+      router.dismissTo('/home');
+      return;
+    }
     router.dismissTo(params.returnTo === '/checkout/delivery' ? '/checkout/delivery' : '/address');
   }
 

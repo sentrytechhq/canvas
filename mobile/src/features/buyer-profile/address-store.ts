@@ -27,3 +27,9 @@ export const SAMPLE_PLACES = [
   'Felix Avenue, San Isidro, Cainta, Rizal',
   'Shaw Boulevard, Mandaluyong City, Metro Manila',
 ] as const;
+
+/**
+ * The buyer's current delivery address, shown in the catalog "Deliver to" row (AC-B-042/043).
+ * Starts on the Figma sample; the "Address not set" sample state clears it.
+ */
+export const deliveryAddress = createLocalStore<string | null>('Blk 4 Lot 12, Sampaguita St., San Jose, Antipolo City');
