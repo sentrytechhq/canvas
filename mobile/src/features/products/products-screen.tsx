@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { Banner, Button, DemoStatePicker, Screen } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
@@ -37,12 +37,16 @@ export function ProductsScreen() {
         </Banner>
       ) : null}
       {list.map((p) => (
-        <View key={p.id} style={styles.row}>
+        <Pressable
+          key={p.id}
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/seller-product/[productId]', params: { productId: p.id } })}
+          style={styles.row}>
           <Text style={[CanvasType.sectionTitle, styles.name]}>{p.name}</Text>
           <Text style={[CanvasType.helper, styles.muted]}>
             {formatPeso(p.price)} / {p.saleUnit.split(' ')[0].toLowerCase()} · {p.stock} in stock
           </Text>
-        </View>
+        </Pressable>
       ))}
     </Screen>
   );
