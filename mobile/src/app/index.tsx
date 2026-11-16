@@ -1,4 +1,55 @@
-import * as Device from 'expo-device';
+
+import { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
+
+export default function HomeScreen() {
+  const [message, setMessage] = useState('Connecting…');
+
+  useEffect(() => {
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+
+    if (!apiUrl) {
+      setMessage('Missing EXPO_PUBLIC_API_URL');
+      return;
+    }
+
+    fetch(`${apiUrl}/health`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        return response.json();
+      })
+      .then((data) => {
+        setMessage(
+          data.ok === true && data.service === 'canvas-api'
+            ? 'Canvas API connected'
+            : 'Unexpected API response',
+        );
+      })
+      .catch((error) => {
+        setMessage(`Connection failed: ${error.message}`);
+      });
+  }, []);
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: '#111111',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 24,
+      }}
+    >
+      <Text style={{ color: '#ffffff' }}>{message}</Text>
+    </View>
+  );
+}
+
+
+/*import * as Device from 'expo-device';
 import { Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -96,3 +147,4 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.four,
   },
 });
+*/
