@@ -14,7 +14,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   Button,
-  Checkbox,
   MobileNumberField,
   Notice,
   PasswordField,
@@ -22,6 +21,7 @@ import {
   TopBar,
 } from '@/components/canvas';
 import { CanvasColors, CanvasSize, CanvasType } from '@/constants/theme';
+import { ConsentCheckbox, LegalSheet, type LegalSheetKind } from '@/features/legal';
 
 import {
   checkAll,
@@ -36,7 +36,7 @@ import {
   type RegistrationField,
   type RegistrationValues,
 } from './form';
-import { LegalSheet, type LegalSheetKind } from './legal-sheet';
+
 
 /** Fake timings so the Submitting and Code sent states can be seen. No request is sent. */
 const SUBMIT_DELAY_MS = 1500;
@@ -210,7 +210,7 @@ export function RegistrationScreen() {
               textContentType="newPassword"
               {...fieldProps('confirmPassword')}
             />
-            <Checkbox
+            <ConsentCheckbox
               checked={values.consent}
               disabled={busy}
               onChange={(checked) => {
@@ -218,19 +218,7 @@ export function RegistrationScreen() {
                 if (checked) setErrors((current) => ({ ...current, consent: undefined }));
               }}
               error={errors.consent}
-              accessibilityLabel="I agree to the Terms and Conditions and have read the Privacy Policy"
-              label={
-                <>
-                  I agree to the{' '}
-                  <Text accessibilityRole="link" style={styles.inlineLink} onPress={() => setSheet('terms')}>
-                    Terms and Conditions
-                  </Text>{' '}
-                  and have read the{' '}
-                  <Text accessibilityRole="link" style={styles.inlineLink} onPress={() => setSheet('privacy')}>
-                    Privacy Policy
-                  </Text>
-                </>
-              }
+              onOpen={setSheet}
             />
           </View>
 
@@ -291,9 +279,6 @@ const styles = StyleSheet.create({
   },
   fields: {
     gap: 16,
-  },
-  inlineLink: {
-    fontWeight: '700',
   },
   submit: {
     marginTop: 16,

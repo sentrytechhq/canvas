@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   Button,
-  Checkbox,
   DemoStatePicker,
   FileUpload,
   MobileNumberField,
@@ -20,14 +19,13 @@ import { CanvasColors, CanvasSize, CanvasType } from '@/constants/theme';
 import {
   DEMO_CODE,
   DEMO_TAKEN_EMAIL,
-  LegalSheet,
   MESSAGES,
   checkField,
   formatDate,
   formatMobile,
-  type LegalSheetKind,
   type RegistrationValues,
 } from '@/features/buyer-registration';
+import { ConsentCheckbox, LegalSheet, type LegalSheetKind } from '@/features/legal';
 
 type Values = {
   email: string;
@@ -310,24 +308,13 @@ export function SupplierRegistrationScreen() {
               maxLength={10}
               {...common('expiry')}
             />
-            <Checkbox
+            <ConsentCheckbox
+              supplier
               checked={values.consent}
               disabled={busy}
               onChange={(c) => set('consent', c)}
               error={errors.consent}
-              accessibilityLabel="I agree to the Supplier Terms and Conditions and have read the Privacy Policy"
-              label={
-                <>
-                  I agree to the{' '}
-                  <Text accessibilityRole="link" style={styles.inlineLink} onPress={() => setSheet('terms')}>
-                    Supplier Terms and Conditions
-                  </Text>{' '}
-                  and have read the{' '}
-                  <Text accessibilityRole="link" style={styles.inlineLink} onPress={() => setSheet('privacy')}>
-                    Privacy Policy
-                  </Text>
-                </>
-              }
+              onOpen={setSheet}
             />
             <Text style={[CanvasType.helper, styles.muted]}>
               By agreeing you confirm you are responsible for the accuracy of your listings, prices and stock. Your acceptance is
@@ -390,9 +377,6 @@ const styles = StyleSheet.create({
   },
   fields: {
     gap: 16,
-  },
-  inlineLink: {
-    fontWeight: '700',
   },
   submit: {
     marginTop: 8,
