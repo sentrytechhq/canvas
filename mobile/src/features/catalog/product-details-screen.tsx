@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
   ActionBar,
+  Banner,
   Button,
   Card,
   DemoStatePicker,
@@ -14,11 +15,11 @@ import {
   QuantityStepper,
   Screen,
   StatusChip,
-  Toast,
   useToast,
 } from '@/components/canvas';
 import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
 import { deliveryAddress } from '@/features/buyer-profile';
+import { addToCart as addLine } from '@/features/cart/cart-store';
 import { formatPeso } from '@/utils/format';
 
 import { leadLabel, productById, supplierById } from './catalog-data';
@@ -36,6 +37,8 @@ const PHOTO_COUNT = 3;
 /**
  * SCR-B-04 Product details (B3.1). Default (Figma 2513:15555) and Out of stock (2513:15885).
  * Includes the B4.2 quantity limit (2513:15817): the stepper stops at the stock and names it.
+ * B4.1 adds Added to cart (2513:15747: success toast with a View cart shortcut) and
+ * Out of reach (2513:15649: message, Add to cart off).
  * The Flag link and frames, Reviews and Message supplier are later releases and are not built.
  */
 export function ProductDetailsScreen() {
@@ -84,7 +87,10 @@ export function ProductDetailsScreen() {
         ? 'Pickup at the store only. No delivery fee.'
         : 'This store does not deliver to your address.';
 
+  const outOfReach = Boolean(address) && supplier.coverage === 'out';
+
   function addToCart() {
+    addLine(product!.id, quantity);
     toast.show(`Added to cart: ${quantity} ${quantity === 1 ? product!.unit : product!.unitPlural}`);
   }
 
@@ -101,11 +107,24 @@ export function ProductDetailsScreen() {
                 {formatPeso(outOfStock ? 0 : product.price * Math.max(Math.min(quantity, stock), 0))}
               </Text>
             </View>
-            <Button label="Add to cart" disabled={outOfStock || invalid} onPress={addToCart} style={styles.flex} />
+            <Button label="Add to cart" disabled={outOfStock || invalid || outOfReach} onPress={addToCart} style={styles.flex} />
           </View>
         </ActionBar>
       }
-      overlay={<Toast message={toast.message} bottom={120} />}>
+      overlay={
+        toast.message ? (
+          <View style={styles.snack} accessibilityLiveRegion="polite">
+            <Icon name="check_circle" size={20} color={CanvasColors.statusSuccessBorder} />
+            <Text style={[CanvasType.bodySmall, styles.snackText]}>{toast.message}</Text>
+            <Text
+              accessibilityRole="button"
+              onPress={() => router.push({ pathname: '/cart/[supplierId]', params: { supplierId: supplier.id } })}
+              style={[CanvasType.label, styles.snackAction]}>
+              View cart
+            </Text>
+          </View>
+        ) : null
+      }>
       <DemoStatePicker
         states={STATES}
         value={demo}
@@ -134,6 +153,14 @@ export function ProductDetailsScreen() {
           ))}
         </ScrollView>
       </View>
+
+      {outOfReach ? (
+        <Banner
+          tone="warning"
+          title="This store does not deliver to your address"
+          message="Change your delivery address or browse stores that deliver to you."
+        />
+      ) : null}
 
       <Card>
         <Text style={[CanvasType.heading, styles.text]} accessibilityRole="header">
@@ -263,6 +290,25 @@ const styles = StyleSheet.create({
   },
   logoText: {
     color: CanvasColors.actionPrimary,
+  },
+  snack: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 120,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 12,
+    borderRadius: 8,
+    backgroundColor: CanvasColors.toastBg,
+  },
+  snackText: {
+    flex: 1,
+    color: CanvasColors.actionOnPrimary,
+  },
+  snackAction: {
+    color: CanvasColors.brandOrange,
   },
   footerRow: {
     flexDirection: 'row',
