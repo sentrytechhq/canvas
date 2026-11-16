@@ -34,8 +34,8 @@ const STATES = [
  * One card per supplier cart. Delete cart asks first; the confirm is not drawn (spec gap 3).
  */
 export function AllCartsScreen() {
-  const lines = cartLines.use();
-  const address = deliveryAddress.use();
+  const lines = cartLines.useValue();
+  const address = deliveryAddress.useValue();
   const [demo, setDemo] = useState<StateKey>('default');
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [confirmFor, setConfirmFor] = useState<string | null>(null);

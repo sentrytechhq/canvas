@@ -14,8 +14,8 @@ import { addressNotice, savedAddresses } from './address-store';
  * Editing an existing address is not drawn (spec gap 5), so entries are not tappable.
  */
 export function SavedAddressesScreen() {
-  const list = savedAddresses.use();
-  const notice = addressNotice.use();
+  const list = savedAddresses.useValue();
+  const notice = addressNotice.useValue();
   const [deleting, setDeleting] = useState<string | null>(null);
   const toast = useToast();
   const showToast = toast.show;

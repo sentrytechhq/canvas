@@ -13,7 +13,7 @@ import { serviceZones } from './service-areas';
  * Store details, address, hours, delivery or pickup and publication come with S2.1.
  */
 export function StoreSetupScreen() {
-  const zones = serviceZones.use();
+  const zones = serviceZones.useValue();
 
   return (
     <Screen title="Store setup">

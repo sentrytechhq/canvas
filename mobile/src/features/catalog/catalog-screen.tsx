@@ -51,7 +51,7 @@ export function CatalogScreen() {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [sort, setSort] = useState<SortKey>('relevance');
   const [sheet, setSheet] = useState<'filter' | 'sort' | null>(null);
-  const address = deliveryAddress.use();
+  const address = deliveryAddress.useValue();
   const toast = useToast();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 

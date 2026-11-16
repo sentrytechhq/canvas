@@ -46,9 +46,9 @@ const RECIPIENT = 'Juan Dela Cruz · +63 917 123 4567';
  * The Recipient card is read-only (decision 03.11: no recipient fields).
  */
 export function DeliveryScreen() {
-  const lines = cartLines.use();
-  const saved = savedAddresses.use();
-  const fulfillment = checkoutFulfillment.use();
+  const lines = cartLines.useValue();
+  const saved = savedAddresses.useValue();
+  const fulfillment = checkoutFulfillment.useValue();
   const [address, setAddress] = useState<CheckoutAddress>(checkoutAddress.get());
   const [errors, setErrors] = useState<Partial<Record<keyof CheckoutAddress, string>>>({});
   const [saveAddress, setSaveAddress] = useState(false);

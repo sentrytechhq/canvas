@@ -43,7 +43,7 @@ const QTY_ERROR = 'Enter a whole number of 1 or more';
  */
 export function CartScreen() {
   const { supplierId } = useLocalSearchParams<{ supplierId: string }>();
-  const lines = cartLines.use();
+  const lines = cartLines.useValue();
   const cart = supplierCarts(lines).find((c) => c.supplier.id === supplierId);
   const [demo, setDemo] = useState<StateKey>('default');
   const [qtyErrors, setQtyErrors] = useState<Record<string, string | undefined>>({});

@@ -42,7 +42,7 @@ function productStatus(p: Product): { label: string; tone: StatusTone } {
  * Flagged (2513:22941) is a later release and is not built.
  */
 export function ProductsScreen() {
-  const list = products.use();
+  const list = products.useValue();
   const [state, setState] = useState<StateKey>('ready');
   const [category, setCategory] = useState('All');
   const [status, setStatus] = useState<StatusFilter>('All');

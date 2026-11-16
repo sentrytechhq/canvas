@@ -17,6 +17,8 @@ export function createLocalStore<T>(initial: T) {
     value = typeof next === 'function' ? (next as (prev: T) => T)(value) : next;
     listeners.forEach((l) => l());
   };
-  const use = () => useSyncExternalStore(subscribe, get, get);
-  return { get, set, use };
+  // Named useValue, not `use`: the React Compiler (app.json reactCompiler) treats a `.useValue()` call like
+  // React `use` and may skip it on a re-render, which breaks the hook order.
+  const useValue = () => useSyncExternalStore(subscribe, get, get);
+  return { get, set, useValue };
 }

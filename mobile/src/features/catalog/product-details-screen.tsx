@@ -45,7 +45,7 @@ export function ProductDetailsScreen() {
   const { productId } = useLocalSearchParams<{ productId: string }>();
   const product = productById(productId);
   const supplier = supplierById(product?.supplierId);
-  const address = deliveryAddress.use();
+  const address = deliveryAddress.useValue();
   const [demo, setDemo] = useState<StateKey>(product && product.stock <= 0 ? 'out-of-stock' : 'default');
   const [quantity, setQuantity] = useState(1);
   const [photo, setPhoto] = useState(0);

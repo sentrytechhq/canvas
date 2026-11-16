@@ -29,7 +29,7 @@ const STATES = [
 export function StoreScreen() {
   const { storeId } = useLocalSearchParams<{ storeId: string }>();
   const [demo, setDemo] = useState<StateKey>('default');
-  const address = deliveryAddress.use();
+  const address = deliveryAddress.useValue();
   const store = supplierById(storeId);
   const products = PRODUCTS.filter((p) => p.supplierId === storeId);
 

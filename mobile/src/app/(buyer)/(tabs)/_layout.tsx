@@ -5,7 +5,7 @@ import { cartLines, supplierCarts } from '@/features/cart';
 
 /** Buyer bottom bar: Shop, Cart, Orders, Account (navigation.md 1.4). The Carts badge counts supplier carts. */
 export default function BuyerTabsLayout() {
-  const carts = supplierCarts(cartLines.use()).length;
+  const carts = supplierCarts(cartLines.useValue()).length;
   return (
     <Tabs screenOptions={canvasTabScreenOptions}>
       <Tabs.Screen name="home" options={canvasTab('Shop', 'home')} />
