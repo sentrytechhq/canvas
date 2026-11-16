@@ -24,6 +24,7 @@ type StateKey = (typeof STATES)[number]['key'];
  * Cooling down (2513:13358), Resend limit reached (2513:13374).
  * After Verify: buyer sign in -> /home, seller sign in -> /dashboard (navigation.md 1.3, gap G-01),
  * registration -> /welcome-buyer. History is cleared (replace, not push).
+ * Email change (B1.5, S1.5) -> back to Account Settings with an "Email changed" notice.
  */
 export function VerifyCodeScreen() {
   const params = useLocalSearchParams<{ purpose?: string; role?: Role; email?: string }>();
@@ -69,6 +70,12 @@ export function VerifyCodeScreen() {
       if (code !== DEMO_CODE) {
         setCode('');
         setError('Code is incorrect');
+        return;
+      }
+      if (params.purpose === 'email-change') {
+        // B1.5 / S1.5: back to Account Settings with a notice; the email is changed.
+        const accountRoute = params.role === 'seller' ? '/seller-account' : '/account';
+        router.dismissTo({ pathname: accountRoute, params: { notice: 'email-changed' } });
         return;
       }
       if (router.canDismiss()) router.dismissAll();

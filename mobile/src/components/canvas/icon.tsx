@@ -36,6 +36,8 @@ const ICONS = {
   photo: { ios: 'photo', android: 'photo_camera', web: 'photo_camera' },
   refresh: { ios: 'arrow.clockwise', android: 'refresh', web: 'refresh' },
   report: { ios: 'flag.fill', android: 'flag', web: 'flag' },
+  search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
+  delete: { ios: 'trash', android: 'delete', web: 'delete' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
