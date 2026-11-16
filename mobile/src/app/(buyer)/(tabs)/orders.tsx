@@ -1,6 +1,4 @@
-import { PlaceholderScreen } from '@/features/buyer-registration';
+import { BuyerOrdersScreen } from '@/features/buyer-orders';
 
-/** SCR-B-10 Orders. Placeholder until B5.1 / B5.5 are built. */
-export default function OrdersScreen() {
-  return <PlaceholderScreen title="Orders" note="Placeholder. Orders comes with B5.1 and B5.5." />;
-}
+/** SCR-B-10 Orders (B5.5 states; B5.1 adds the full list). Param status= picks a tab. */
+export default BuyerOrdersScreen;
