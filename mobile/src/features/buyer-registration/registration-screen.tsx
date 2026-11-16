@@ -26,7 +26,6 @@ import { ConsentCheckbox, LegalSheet, type LegalSheetKind } from '@/features/leg
 import {
   checkAll,
   checkField,
-  DEMO_CODE,
   DEMO_TAKEN_EMAIL,
   EMPTY_REGISTRATION,
   formatDate,
@@ -39,7 +38,7 @@ import {
 
 
 /** Fake timings so the Submitting and Code sent states can be seen. No request is sent. */
-const SUBMIT_DELAY_MS = 1500;
+const SUBMIT_DELAY_MS = 0;
 const CODE_SENT_DELAY_MS = 2500;
 
 type Phase = 'editing' | 'submitting' | 'codeSent';
@@ -244,8 +243,6 @@ export function RegistrationScreen() {
           <Notice
             title="Canvas"
             message={`We sent a 6-digit code to ${values.email.trim()}. It expires in 5 minutes.`}
-            testLabel="Simulated code (no email sent)"
-            testValue={DEMO_CODE}
           />
         </View>
       ) : null}

@@ -52,7 +52,6 @@ export function PhotoPicker({ count, onChange, error }: PhotoPickerProps) {
       <FieldError message={rejected ? 'This file is over 5 MB. Use a JPG or PNG up to 5 MB.' : error} />
 
       <BottomSheet visible={open} title="Add a photo" onClose={() => setOpen(false)}>
-        <Text style={[CanvasType.helper, styles.demo]}>Demo only: pick a sample file.</Text>
         <SheetOption
           label="sample-cement.jpg · 1.2 MB"
           onPress={() => {

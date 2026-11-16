@@ -7,7 +7,6 @@ import {
   Banner,
   Button,
   Card,
-  DemoStatePicker,
   EmptyState,
   FileUpload,
   InfoRow,
@@ -51,7 +50,7 @@ export function ReportProblemScreen() {
   const [submitted, setSubmitted] = useState(false);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/orders'));
-  const picker = <DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />;
+  const picker = null;
 
   function chooseDemo(key: StateKey) {
     setDemo(key);

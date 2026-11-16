@@ -6,7 +6,6 @@ import {
   Banner,
   BottomSheet,
   Button,
-  DemoStatePicker,
   EmptyState,
   Icon,
   Screen,
@@ -68,7 +67,6 @@ export function ProductsScreen() {
       }
       header={
         <>
-          <DemoStatePicker states={STATES} value={state} onChange={setState} />
           {state === 'empty' ? null : (
             <View style={styles.filters}>
               <FilterButton label={`Category: ${category}`} onPress={() => setSheet('category')} />

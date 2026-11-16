@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Card, DemoStatePicker, EmptyState, InfoRow, Screen, SkeletonCard } from '@/components/canvas';
+import { Card, EmptyState, InfoRow, Screen, SkeletonCard } from '@/components/canvas';
 import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
 import { deliveryAddress } from '@/features/buyer-profile';
 
@@ -36,7 +36,7 @@ export function StoreScreen({ previewId }: { previewId?: string } = {}) {
   const products = PRODUCTS.filter((p) => p.supplierId === storeId);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
-  const picker = <DemoStatePicker states={STATES} value={demo} onChange={setDemo} />;
+  const picker = null;
 
   if (!store || demo === 'unavailable') {
     return (

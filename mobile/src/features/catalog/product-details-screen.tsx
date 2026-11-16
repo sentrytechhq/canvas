@@ -7,7 +7,6 @@ import {
   Banner,
   Button,
   Card,
-  DemoStatePicker,
   Divider,
   EmptyState,
   Icon,
@@ -125,15 +124,6 @@ export function ProductDetailsScreen() {
           </View>
         ) : null
       }>
-      <DemoStatePicker
-        states={STATES}
-        value={demo}
-        onChange={(key) => {
-          setDemo(key);
-          setQuantity(1);
-        }}
-      />
-
       <View>
         <View style={styles.photo} accessibilityLabel={`Photo ${photo + 1} of ${PHOTO_COUNT}`}>
           <Icon name="photo" size={48} color={CanvasColors.textDisabled} />

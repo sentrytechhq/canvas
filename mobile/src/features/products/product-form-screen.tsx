@@ -7,7 +7,6 @@ import {
   Banner,
   Button,
   Card,
-  DemoStatePicker,
   Screen,
   SelectField,
   TextArea,
@@ -182,7 +181,6 @@ export function ProductFormScreen({ title = 'Add product', product, notice, extr
     <Screen
       title={title}
       onBack={() => router.back()}
-      header={<DemoStatePicker states={STATES} value={connection} onChange={setConnection} />}
       footer={
         <ActionBar>
           <Button label={saving ? 'Saving…' : 'Save product'} fullWidth disabled={saving} onPress={save} />

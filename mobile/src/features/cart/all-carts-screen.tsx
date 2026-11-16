@@ -7,7 +7,6 @@ import {
   Button,
   Card,
   ConfirmDialog,
-  DemoStatePicker,
   EmptyState,
   Icon,
   MenuRow,
@@ -87,7 +86,6 @@ export function AllCartsScreen() {
           />
         </>
       }>
-      <DemoStatePicker states={STATES} value={demo} onChange={setDemo} />
       {carts.length === 0 ? (
         <EmptyState
           icon="shopping_cart"

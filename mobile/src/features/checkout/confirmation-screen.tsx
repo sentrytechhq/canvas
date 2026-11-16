@@ -7,7 +7,6 @@ import {
   Banner,
   Button,
   Card,
-  DemoStatePicker,
   Divider,
   Icon,
   InfoRow,
@@ -55,7 +54,6 @@ export function ConfirmationScreen() {
     return (
       <Screen
         title="Order confirmation"
-        header={<DemoStatePicker states={STATES} value={state} onChange={setState} />}
         footer={
           <ActionBar>
             <Button label="Back to cart" fullWidth onPress={() => router.replace('/carts')} />
@@ -84,7 +82,6 @@ export function ConfirmationScreen() {
   return (
     <Screen
       title="Order confirmation"
-      header={<DemoStatePicker states={STATES} value={state} onChange={setState} />}
       footer={
         <ActionBar>
           <Button label="View my orders" fullWidth onPress={() => router.replace('/orders')} />

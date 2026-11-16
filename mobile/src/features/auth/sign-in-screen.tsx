@@ -7,7 +7,6 @@ import {
   BrandMark,
   Button,
   Checkbox,
-  DemoStatePicker,
   PasswordField,
   SegmentedControl,
   TextField,
@@ -103,14 +102,6 @@ export function SignInScreen() {
     <AuthLayout
       header={
         <>
-          <DemoStatePicker
-            states={STATES}
-            value={demo}
-            onChange={(key) => {
-              setDemo(key);
-              setOffline(false);
-            }}
-          />
           {offline ? (
             <View style={styles.banner}>
               <Banner tone="error" title="No internet connection. Nothing was sent.">
@@ -188,10 +179,6 @@ export function SignInScreen() {
         <Text accessibilityRole="link" onPress={createAccount} style={styles.create}>
           Create one
         </Text>
-      </Text>
-
-      <Text style={[CanvasType.helper, styles.demo]}>
-        Demo only: any email works. Type the password “{DEMO_WRONG_PASSWORD}” to see the error state.
       </Text>
     </AuthLayout>
   );

@@ -8,7 +8,6 @@ import {
   Button,
   Card,
   ConfirmDialog,
-  DemoStatePicker,
   Divider,
   Icon,
   InfoRow,
@@ -77,13 +76,6 @@ export function BuyerOrderDetailsScreen() {
     <Screen
       title="Order details"
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/orders'))}
-      header={
-        <DemoStatePicker
-          states={ORDER_STATES.map((s) => ({ key: s.key, label: s.label }))}
-          value={stateKey}
-          onChange={setStateKey}
-        />
-      }
       footer={footer}
       overlay={
         <ConfirmDialog

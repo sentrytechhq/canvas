@@ -8,7 +8,6 @@ import {
   Button,
   Card,
   ConfirmDialog,
-  DemoStatePicker,
   EmptyState,
   InfoRow,
   Screen,
@@ -79,7 +78,7 @@ export function DeclineOrderScreen() {
 
   if (demo === 'not-pending') {
     return (
-      <Screen title="Decline order" onBack={() => router.back()} header={<DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />}>
+      <Screen title="Decline order" onBack={() => router.back()}>
         <EmptyState
           icon="info"
           title="Order is no longer Awaiting Acceptance"
@@ -95,7 +94,6 @@ export function DeclineOrderScreen() {
     <Screen
       title="Decline order"
       onBack={() => router.back()}
-      header={<DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />}
       footer={
         <ActionBar>
           <Button label="Decline order" type="destructive" fullWidth onPress={decline} />

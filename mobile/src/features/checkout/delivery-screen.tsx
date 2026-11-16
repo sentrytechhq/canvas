@@ -8,7 +8,6 @@ import {
   Button,
   Card,
   Checkbox,
-  DemoStatePicker,
   EmptyState,
   RadioCard,
   Screen,
@@ -127,7 +126,6 @@ export function DeliveryScreen() {
         </ActionBar>
       }
       overlay={<Toast message={toast.message} tone="error" bottom={120} />}>
-      <DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />
       <View>
         <Text style={[CanvasType.heading, styles.text]} accessibilityRole="header">
           Delivery information

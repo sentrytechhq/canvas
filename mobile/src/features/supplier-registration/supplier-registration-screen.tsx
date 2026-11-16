@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   Button,
-  DemoStatePicker,
   FileUpload,
   MobileNumberField,
   Notice,
@@ -17,7 +16,6 @@ import {
 } from '@/components/canvas';
 import { CanvasColors, CanvasSize, CanvasType } from '@/constants/theme';
 import {
-  DEMO_CODE,
   DEMO_TAKEN_EMAIL,
   MESSAGES,
   checkField,
@@ -82,8 +80,8 @@ const STATES = [
   { key: 'under-18', label: 'Under 18' },
 ] as const;
 
-const UPLOAD_MS = 1500;
-const SUBMIT_MS = 1500;
+const UPLOAD_MS = 0;
+const SUBMIT_MS = 0;
 const CODE_SENT_MS = 2500;
 
 function parseDate(value: string) {
@@ -227,7 +225,6 @@ export function SupplierRegistrationScreen() {
       <TopBar title="Create a seller account" onBack={busy ? undefined : back} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView style={styles.flex} contentContainerStyle={[styles.body, { paddingBottom: 32 + insets.bottom }]} keyboardShouldPersistTaps="handled">
-          <DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />
           <View style={styles.intro}>
             <Text style={[CanvasType.heading, styles.text]} accessibilityRole="header">
               Tell us about your business
@@ -343,8 +340,6 @@ export function SupplierRegistrationScreen() {
           <Notice
             title="Canvas"
             message={`We sent a 6-digit code to ${values.email.trim()}. It expires in 5 minutes.`}
-            testLabel="Simulated code (no email sent)"
-            testValue={DEMO_CODE}
           />
         </View>
       ) : null}

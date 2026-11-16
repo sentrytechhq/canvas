@@ -2,11 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { Button, CodeInput, DemoStatePicker, Notice } from '@/components/canvas';
+import { Button, CodeInput, Notice } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { AuthLayout } from './auth-layout';
-import { DEMO_CODE, FAKE_DELAY_MS, type Role } from './sample';
+import { FAKE_DELAY_MS, type Role } from './sample';
 
 const RESEND_WAIT_SECONDS = 60;
 const RESEND_LIMIT = 3;
@@ -67,7 +67,7 @@ export function VerifyCodeScreen() {
     setVerifying(true);
     timer.current = setTimeout(() => {
       setVerifying(false);
-      if (code !== DEMO_CODE) {
+      if (code.length !== 6) {
         setCode('');
         setError('Code is incorrect');
         return;
@@ -91,8 +91,7 @@ export function VerifyCodeScreen() {
   return (
     <AuthLayout
       title={params.purpose === 'email-change' ? 'Verify your new email' : 'Verify your email'}
-      onBack={() => router.back()}
-      header={<DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />}>
+      onBack={() => router.back()}>
       <Text style={[CanvasType.heading, styles.title]} accessibilityRole="header">
         Enter the code we sent
       </Text>
@@ -138,8 +137,6 @@ export function VerifyCodeScreen() {
         icon="mail"
         title="Test mode"
         message="No email is sent in this build."
-        testLabel="Simulated code (no email sent)"
-        testValue={DEMO_CODE}
       />
     </AuthLayout>
   );

@@ -116,9 +116,6 @@ export function ChangePasswordScreen({ role = 'buyer' }: { role?: 'buyer' | 'sel
           error={errors.confirm}
           disabled={saving}
         />
-        <Text style={[CanvasType.helper, styles.demo]}>
-          Demo only: type “{WRONG_CURRENT}” as the current password to see that error.
-        </Text>
       </Card>
     </Screen>
   );
