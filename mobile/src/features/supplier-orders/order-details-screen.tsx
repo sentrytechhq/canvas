@@ -66,6 +66,12 @@ export function SupplierOrderDetailsScreen() {
       }
       footer={actions ? <ActionBar>{actions}</ActionBar> : undefined}
       overlay={<Toast message={toast.message} tone="info" bottom={actions ? 150 : 24} />}>
+      {/* PLACEHOLDER S7.2: no frame exists. Accelerated timers must be labelled (NFRS-035, AC-S-118). */}
+      <Banner
+        tone="warning"
+        title="Test build: timers can run faster"
+        message="Deadlines such as the 24 hour answer time can be shortened for testing. Times shown here are samples."
+      />
       <View style={styles.dateRow}>
         <Text style={[CanvasType.bodySmall, styles.muted]}>{order.date}</Text>
         <StatusChip label={def.chip.label} tone={def.chip.tone} />
