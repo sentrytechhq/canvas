@@ -23,6 +23,15 @@ export function StoreSetupScreen() {
         message="Store details, business address, operating hours, delivery or pickup and Publish come with S2.1."
       />
 
+      {/* PLACEHOLDER S2.2: no frame exists; states the cash-only rule (AC-S-052). Confirm if a screen is needed. */}
+      <Card title="Payment">
+        <Text style={[CanvasType.bodySmall, styles.text]}>Cash only</Text>
+        <Text style={[CanvasType.bodySmall, styles.muted]}>
+          Buyers pay in cash: cash on delivery for delivery orders and cash on pickup for pickup orders. Online payment
+          is not available yet.
+        </Text>
+      </Card>
+
       <Card title="Delivery settings">
         {zones.length === 0 ? (
           <Text style={[CanvasType.bodySmall, styles.muted]}>No service areas yet. Add one so buyers in that area can order delivery.</Text>
