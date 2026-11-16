@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,13 +10,15 @@ type TopBarProps = {
   title: string;
   /** Omit to hide the back arrow. */
   onBack?: () => void;
+  /** Optional action on the right (Sub page variant), e.g. "Add product". */
+  action?: ReactNode;
 };
 
 /**
  * `Nav / Top bar` Sub page variant (style guide 7.4): back arrow and title.
  * Draws behind the status bar so the status bar takes the top bar color (style guide 5.3).
  */
-export function TopBar({ title, onBack }: TopBarProps) {
+export function TopBar({ title, onBack, action }: TopBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -34,6 +37,7 @@ export function TopBar({ title, onBack }: TopBarProps) {
         <Text style={[CanvasType.title, styles.title]} numberOfLines={1} accessibilityRole="header">
           {title}
         </Text>
+        {action}
       </View>
     </View>
   );
