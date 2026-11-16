@@ -197,6 +197,19 @@ export const B5_3_STATES: OrderView[] = [
     },
     actions: ['report'],
   },
+  {
+    key: 'completed-old',
+    label: 'Delivered over 60 days ago',
+    chip: { label: 'Completed', tone: 'success' },
+    reached: 'Completed',
+    paid: true,
+    banner: {
+      tone: 'neutral',
+      title: 'Order Completed',
+      message: 'Delivered on Aug 1, 2026. Problem reports close 60 days after delivery, so Report a problem is not offered.',
+    },
+    actions: [],
+  },
 ];
 
 /** B5.4 states built in the 30% (kept as they were). */

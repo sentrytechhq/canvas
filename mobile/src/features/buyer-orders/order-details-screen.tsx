@@ -44,6 +44,7 @@ export function BuyerOrderDetailsScreen() {
   const [reason, setReason] = useState('');
 
   const openReport = () => router.push({ pathname: '/order/[orderId]/report', params: { orderId: order.id } });
+  const viewReport = () => router.push('/reports');
   const footer = renderActions(view, {
     cancel: () => setDialog('cancel'),
     askCancel: () => setDialog('ask'),
@@ -146,7 +147,7 @@ export function BuyerOrderDetailsScreen() {
       {view.report ? (
         <Card title="Problem report">
           <InfoRow label={`Report ${view.report.id}`} aside={<StatusChip label={view.report.status} tone="info" />} />
-          <Text accessibilityRole="link" onPress={openReport} style={[CanvasType.label, styles.link]}>
+          <Text accessibilityRole="link" onPress={viewReport} style={[CanvasType.label, styles.link]}>
             View report
           </Text>
         </Card>
