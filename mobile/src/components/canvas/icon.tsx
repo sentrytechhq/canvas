@@ -52,7 +52,6 @@ const ICONS = {
   construction: { ios: 'hammer', android: 'construction', web: 'construction' },
   health_and_safety: { ios: 'checkmark.shield', android: 'health_and_safety', web: 'health_and_safety' },
   more_horiz: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
-  send: { ios: 'paperplane', android: 'send', web: 'send' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
