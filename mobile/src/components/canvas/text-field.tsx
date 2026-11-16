@@ -18,6 +18,8 @@ type BaseFieldProps = Omit<TextInputProps, 'style' | 'editable'> & {
   error?: string;
   /** Inline link after the error text. */
   errorAction?: FieldErrorAction;
+  /** Error border with no message under this field (the message sits under another field). */
+  invalid?: boolean;
   disabled?: boolean;
 };
 
@@ -33,11 +35,11 @@ type FieldShellProps = BaseFieldProps & {
  * States: Default, Focused, Filled, Disabled, Error (style guide 7.2).
  */
 const FieldShell = forwardRef<TextInputInstance, FieldShellProps>(function FieldShell(
-  { label, error, errorAction, disabled = false, prefix, trailing, onFocus, onBlur, ...inputProps },
+  { label, error, errorAction, invalid = false, disabled = false, prefix, trailing, onFocus, onBlur, ...inputProps },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
-  const hasError = Boolean(error);
+  const hasError = Boolean(error) || invalid;
 
   return (
     <View>
