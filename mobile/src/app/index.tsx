@@ -1,4 +1,5 @@
 
+import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
@@ -44,6 +45,10 @@ export default function HomeScreen() {
       }}
     >
       <Text style={{ color: '#ffffff' }}>{message}</Text>
+      {/* Temporary entry to the B1.1 sample until the real start flow (SCR-C-09 Loading) is built. */}
+      <Link href="/sign-in" style={{ color: '#ffffff', marginTop: 24, textDecorationLine: 'underline' }}>
+        Open Buyer registration sample
+      </Link>
     </View>
   );
 }

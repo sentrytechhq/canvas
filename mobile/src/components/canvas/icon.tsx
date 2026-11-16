@@ -1,0 +1,61 @@
+import { SymbolView } from 'expo-symbols';
+import type { ColorValue, StyleProp, ViewStyle } from 'react-native';
+
+import { CanvasColors, CanvasSize } from '@/constants/theme';
+
+/**
+ * Icons use Material Symbols names (style guide 7.8) on Android and web,
+ * and the closest SF Symbol on iOS.
+ */
+const ICONS = {
+  arrow_back: { ios: 'arrow.left', android: 'arrow_back', web: 'arrow_back' },
+  close: { ios: 'xmark', android: 'close', web: 'close' },
+  error: { ios: 'exclamationmark.circle.fill', android: 'error', web: 'error' },
+  check: { ios: 'checkmark', android: 'check', web: 'check' },
+  check_circle: { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' },
+  mail: { ios: 'envelope.fill', android: 'mail', web: 'mail' },
+  home: { ios: 'house', android: 'home', web: 'home' },
+  shopping_cart: { ios: 'cart', android: 'shopping_cart', web: 'shopping_cart' },
+  receipt_long: { ios: 'doc.text', android: 'receipt_long', web: 'receipt_long' },
+  person: { ios: 'person.fill', android: 'person', web: 'person' },
+  inventory_2: { ios: 'shippingbox', android: 'inventory_2', web: 'inventory_2' },
+  storefront: { ios: 'storefront', android: 'storefront', web: 'storefront' },
+  chevron_right: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  expand_more: { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' },
+  location_on: { ios: 'mappin.circle.fill', android: 'location_on', web: 'location_on' },
+  lock: { ios: 'lock.fill', android: 'lock', web: 'lock' },
+  shield: { ios: 'shield.fill', android: 'shield', web: 'shield' },
+  description: { ios: 'doc.text.fill', android: 'description', web: 'description' },
+  notifications: { ios: 'bell', android: 'notifications', web: 'notifications' },
+  add: { ios: 'plus', android: 'add', web: 'add' },
+  remove: { ios: 'minus', android: 'remove', web: 'remove' },
+  schedule: { ios: 'clock', android: 'schedule', web: 'schedule' },
+  info: { ios: 'info.circle.fill', android: 'info', web: 'info' },
+  warning: { ios: 'exclamationmark.triangle.fill', android: 'warning', web: 'warning' },
+  chat: { ios: 'bubble.left', android: 'chat', web: 'chat' },
+  photo: { ios: 'photo', android: 'photo_camera', web: 'photo_camera' },
+  refresh: { ios: 'arrow.clockwise', android: 'refresh', web: 'refresh' },
+  report: { ios: 'flag.fill', android: 'flag', web: 'flag' },
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+type IconProps = {
+  name: IconName;
+  size?: number;
+  color?: ColorValue;
+  style?: StyleProp<ViewStyle>;
+};
+
+export function Icon({ name, size = CanvasSize.icon, color = CanvasColors.textPrimary, style }: IconProps) {
+  return (
+    <SymbolView
+      name={ICONS[name]}
+      size={size}
+      tintColor={color}
+      style={[{ width: size, height: size }, style]}
+      accessible={false}
+      importantForAccessibility="no"
+    />
+  );
+}
