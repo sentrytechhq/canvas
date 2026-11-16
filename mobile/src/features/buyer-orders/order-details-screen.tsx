@@ -10,6 +10,7 @@ import {
   ConfirmDialog,
   DemoStatePicker,
   Divider,
+  Icon,
   InfoRow,
   Screen,
   StatusChip,
@@ -24,6 +25,8 @@ import { findOrder } from './sample-data';
 /**
  * SCR-B-11 Order details. B5.1 builds the status tracker and the normal path (Figma 2725:10311
  * Out for delivery); B5.2 adds Cancel order (dialog with an optional reason) and Ask to cancel;
+ * B5.3 adds Delivered (2513:19810) with Confirm I received it and Report a problem, Report submitted
+ * (2513:19904), Completed after report (2513:20004) and Completed (2513:20467).
  * B5.4 states come from the 30%. States live in order-states.ts; the picker
  * switches them by hand (frontend only). Replacement offer (2513:20635) is a later release.
  */
@@ -37,13 +40,37 @@ export function BuyerOrderDetailsScreen() {
   const fee = pickup ? 0 : order.deliveryFee;
   const total = itemsTotal + fee;
 
-  const [dialog, setDialog] = useState<'cancel' | 'ask' | null>(null);
+  const [dialog, setDialog] = useState<'cancel' | 'ask' | 'receipt' | null>(null);
   const [reason, setReason] = useState('');
 
+  const openReport = () => router.push({ pathname: '/order/[orderId]/report', params: { orderId: order.id } });
   const footer = renderActions(view, {
     cancel: () => setDialog('cancel'),
     askCancel: () => setDialog('ask'),
+    confirmReceipt: () => setDialog('receipt'),
+    report: openReport,
   });
+  const dialogText = {
+    cancel: {
+      title: 'Cancel this order?',
+      message: `This cancels order ${order.id} only. Your orders from other suppliers are not affected.`,
+      confirm: 'Cancel order',
+      next: 'cancelled-buyer',
+    },
+    ask: {
+      title: 'Ask the supplier to cancel?',
+      message: `${order.supplier} decides. The ready-by deadline pauses while they answer. You can ask only once.`,
+      confirm: 'Send request',
+      next: 'request-sent',
+    },
+    receipt: {
+      title: 'Confirm you received this order?',
+      message: 'This completes the order. You can still report a problem within 7 days after delivery.',
+      confirm: 'Yes, I received it',
+      next: 'completed',
+    },
+  } as const;
+  const shownDialog = dialog ? dialogText[dialog] : null;
 
   return (
     <Screen
@@ -59,23 +86,21 @@ export function BuyerOrderDetailsScreen() {
       footer={footer}
       overlay={
         <ConfirmDialog
-          visible={dialog !== null}
-          title={dialog === 'ask' ? 'Ask the supplier to cancel?' : 'Cancel this order?'}
-          message={
-            dialog === 'ask'
-              ? `${order.supplier} decides. The ready-by deadline pauses while they answer. You can ask only once.`
-              : `This cancels order ${order.id} only. Your orders from other suppliers are not affected.`
-          }
-          confirmLabel={dialog === 'ask' ? 'Send request' : 'Cancel order'}
-          cancelLabel="Keep order"
+          visible={shownDialog !== null}
+          title={shownDialog?.title ?? ''}
+          message={shownDialog?.message ?? ''}
+          confirmLabel={shownDialog?.confirm ?? 'OK'}
+          cancelLabel={dialog === 'receipt' ? 'Go back' : 'Keep order'}
           destructive={dialog === 'cancel'}
           onCancel={() => setDialog(null)}
           onConfirm={() => {
-            setStateKey(dialog === 'ask' ? 'request-sent' : 'cancelled-buyer');
+            if (shownDialog) setStateKey(shownDialog.next);
             setDialog(null);
             setReason('');
           }}>
-          <TextField label="Reason (optional)" placeholder="Tell the supplier why" value={reason} onChangeText={setReason} maxLength={200} />
+          {dialog === 'cancel' || dialog === 'ask' ? (
+            <TextField label="Reason (optional)" placeholder="Tell the supplier why" value={reason} onChangeText={setReason} maxLength={200} />
+          ) : null}
         </ConfirmDialog>
       }>
       {view.banner ? (
@@ -85,6 +110,37 @@ export function BuyerOrderDetailsScreen() {
           // Sample texts name ABC Hardware Store, as in Figma; show the order's own supplier.
           message={view.banner.message.replaceAll('ABC Hardware Store', order.supplier)}
         />
+      ) : null}
+
+      {view.askReceipt ? (
+        <>
+          <View style={styles.hero}>
+            <View style={styles.heroCircle}>
+              <Icon name="inventory_2" size={40} color={CanvasColors.actionPrimary} />
+            </View>
+            <Text style={[CanvasType.title, styles.text]} accessibilityRole="header">
+              Your order was delivered
+            </Text>
+            <Text style={[CanvasType.bodySmall, styles.muted]}>Please confirm that you received it.</Text>
+          </View>
+          <Card title="Did you receive your order?">
+            <Text style={[CanvasType.bodySmall, styles.text]}>
+              {order.supplier} marked it Delivered on Oct 14, 3:10 PM. Confirm that you received it, or report a problem.
+            </Text>
+            <Text style={[CanvasType.helper, styles.muted]}>
+              If you do nothing, it completes automatically on Oct 21, 3:10 PM (7 days after delivery).
+            </Text>
+          </Card>
+        </>
+      ) : null}
+
+      {view.report ? (
+        <Card title="Problem report">
+          <InfoRow label={`Report ${view.report.id}`} aside={<StatusChip label={view.report.status} tone="info" />} />
+          <Text accessibilityRole="link" onPress={openReport} style={[CanvasType.label, styles.link]}>
+            View report
+          </Text>
+        </Card>
       ) : null}
 
       <Card title={order.supplier}>
@@ -137,7 +193,25 @@ export function BuyerOrderDetailsScreen() {
   );
 }
 
-function renderActions(view: OrderView, on: { cancel: () => void; askCancel: () => void }) {
+function renderActions(
+  view: OrderView,
+  on: { cancel: () => void; askCancel: () => void; confirmReceipt: () => void; report: () => void },
+) {
+  if (view.actions.includes('confirm-receipt')) {
+    return (
+      <ActionBar>
+        <Button label="Confirm I received it" fullWidth onPress={on.confirmReceipt} />
+        {view.report ? null : <Button label="Report a problem" type="secondary" fullWidth onPress={on.report} />}
+      </ActionBar>
+    );
+  }
+  if (view.actions.includes('report')) {
+    return (
+      <ActionBar>
+        <Button label="Report a problem" type="secondary" fullWidth onPress={on.report} />
+      </ActionBar>
+    );
+  }
   if (view.actions.includes('cancel')) {
     return (
       <ActionBar>
@@ -200,6 +274,23 @@ const styles = StyleSheet.create({
   strong: {
     color: CanvasColors.textPrimary,
     fontWeight: '500',
+  },
+  link: {
+    color: CanvasColors.textLink,
+  },
+  hero: {
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 8,
+  },
+  heroCircle: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: CanvasColors.surfaceDefault,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
   },
   chips: {
     flexDirection: 'row',

@@ -29,6 +29,10 @@ export type OrderView = {
   actions: OrderAction[];
   /** Ready-by line on the delivery card. */
   readyBy?: string;
+  /** Delivered: show the "Did you receive your order?" card (B5.3). */
+  askReceipt?: boolean;
+  /** A problem report on this order (B5.3, B7.1). */
+  report?: { id: string; status: string };
 };
 
 const READY_BY = 'Ready by Thu, Oct 15, 10:00 AM (2-day lead time plus 24 hours grace, from acceptance)';
@@ -145,6 +149,56 @@ export const B5_2_STATES: OrderView[] = [
   },
 ];
 
+/** B5.3 Delivery confirmation: Delivered, confirm receipt, Completed (with or without a report). */
+export const B5_3_STATES: OrderView[] = [
+  {
+    key: 'delivered',
+    label: 'Delivered',
+    chip: { label: 'Awaiting buyer confirmation', tone: 'warning' },
+    reached: 'Awaiting buyer confirmation',
+    paid: true,
+    askReceipt: true,
+    actions: ['confirm-receipt'],
+  },
+  {
+    key: 'report-recorded',
+    label: 'Report submitted',
+    chip: { label: 'Awaiting buyer confirmation', tone: 'warning' },
+    reached: 'Awaiting buyer confirmation',
+    paid: true,
+    banner: {
+      tone: 'info',
+      title: 'Problem report recorded',
+      message: 'This order now completes automatically on Oct 21, 3:10 PM (7 days after delivery) unless you confirm earlier.',
+    },
+    report: { id: 'RP-20318', status: 'Submitted' },
+    actions: ['confirm-receipt'],
+  },
+  {
+    key: 'completed-after-report',
+    label: 'Completed after report',
+    chip: { label: 'Completed', tone: 'success' },
+    reached: 'Completed',
+    paid: true,
+    banner: { tone: 'success', title: 'Order Completed', message: 'Your problem report stays Submitted. It is recorded for this test prototype.' },
+    report: { id: 'RP-20318', status: 'Submitted' },
+    actions: [],
+  },
+  {
+    key: 'completed',
+    label: 'Completed',
+    chip: { label: 'Completed', tone: 'success' },
+    reached: 'Completed',
+    paid: true,
+    banner: {
+      tone: 'success',
+      title: 'Order Completed',
+      message: 'You confirmed that you received this order on Oct 15. You can report a problem until Oct 21 (7 days after delivery).',
+    },
+    actions: ['report'],
+  },
+];
+
 /** B5.4 states built in the 30% (kept as they were). */
 export const B5_4_STATES: OrderView[] = [
   {
@@ -187,7 +241,7 @@ export const B5_4_STATES: OrderView[] = [
   },
 ];
 
-export const ORDER_STATES: OrderView[] = [...B5_1_STATES, ...B5_2_STATES, ...B5_4_STATES];
+export const ORDER_STATES: OrderView[] = [...B5_1_STATES, ...B5_2_STATES, ...B5_3_STATES, ...B5_4_STATES];
 
 export function stateView(key: string | undefined) {
   return ORDER_STATES.find((s) => s.key === key) ?? ORDER_STATES[0];
