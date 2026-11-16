@@ -34,7 +34,7 @@ const SUB_LINE: Record<Role, string> = {
  * Frontend only: any email works; the password "wrong" shows the error state.
  */
 export function SignInScreen() {
-  const params = useLocalSearchParams<{ role?: Role }>();
+  const params = useLocalSearchParams<{ role?: Role; notice?: string }>();
   const [role, setRole] = useState<Role>(params.role === 'seller' ? 'seller' : 'buyer');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,6 +47,12 @@ export function SignInScreen() {
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
   }, []);
+
+  // SCR-C-01 Password changed (Figma 2513:13576): success toast after a reset.
+  const showToast = toast.show;
+  useEffect(() => {
+    if (params.notice === 'password-changed') showToast('Password changed. Sign in with your new password.');
+  }, [params.notice, showToast]);
 
   function submit() {
     setWrong(false);
@@ -69,7 +75,7 @@ export function SignInScreen() {
   }
 
   return (
-    <AuthLayout overlay={<Toast message={toast.message} tone="info" />}>
+    <AuthLayout overlay={<Toast message={toast.message} tone={params.notice === 'password-changed' ? 'success' : 'info'} />}>
       <View style={styles.header}>
         <BrandMark />
         <Text style={[CanvasType.heading, styles.title]} accessibilityRole="header">
@@ -112,7 +118,7 @@ export function SignInScreen() {
         </View>
         <Text
           accessibilityRole="link"
-          onPress={() => toast.show('Forgot password comes with S1.3.')}
+          onPress={() => router.push({ pathname: '/forgot-password', params: { role, email: email.trim() } })}
           style={[CanvasType.label, styles.link]}>
           Forgot password?
         </Text>
