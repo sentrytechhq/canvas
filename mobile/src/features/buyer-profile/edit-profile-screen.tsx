@@ -12,18 +12,26 @@ export const BUYER_PROFILE = {
   email: 'juan.delacruz@email.com',
 };
 
+/** The supplier account (sample, S1.5). Suppliers have no full name field. */
+export const SELLER_PROFILE = {
+  name: '',
+  mobile: '917 000 1234',
+  email: 'abc.hardware@business.com',
+};
+
 const TAKEN_EMAIL = 'taken@email.com';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * SCR-B-13 Edit profile (B1.5, Figma 2513:21896) and Email already used (2688:169, AC-B-037).
+ * SCR-B-13 Edit profile (B1.5, Figma 2513:21896); supplier SCR-S-11 Edit profile (S1.5, 2513:25497) and Email already used (2688:169, AC-B-037).
  * A changed email opens the code screen for the new address first (AC-B-029); a changed
  * mobile number alone saves without a code. Demo: "taken@email.com" shows the taken state.
  */
 export function EditProfileScreen({ role = 'buyer' }: { role?: 'buyer' | 'seller' }) {
-  const [name, setName] = useState(BUYER_PROFILE.name);
-  const [mobile, setMobile] = useState(BUYER_PROFILE.mobile);
-  const [email, setEmail] = useState(BUYER_PROFILE.email);
+  const profile = role === 'seller' ? SELLER_PROFILE : BUYER_PROFILE;
+  const [name, setName] = useState(profile.name);
+  const [mobile, setMobile] = useState(profile.mobile);
+  const [email, setEmail] = useState(profile.email);
   const [emailError, setEmailError] = useState<string>();
   const [nameError, setNameError] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -45,7 +53,7 @@ export function EditProfileScreen({ role = 'buyer' }: { role?: 'buyer' | 'seller
     setSaving(true);
     setTimeout(() => {
       setSaving(false);
-      if (trimmed !== BUYER_PROFILE.email) {
+      if (trimmed !== profile.email) {
         router.push({ pathname: '/verify-code', params: { purpose: 'email-change', role, email: trimmed } });
       } else {
         router.dismissTo({ pathname: accountRoute, params: { notice: 'profile-saved' } });

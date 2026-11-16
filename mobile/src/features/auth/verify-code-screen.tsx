@@ -90,7 +90,7 @@ export function VerifyCodeScreen() {
 
   return (
     <AuthLayout
-      title="Verify your email"
+      title={params.purpose === 'email-change' ? 'Verify your new email' : 'Verify your email'}
       onBack={() => router.back()}
       header={<DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />}>
       <Text style={[CanvasType.heading, styles.title]} accessibilityRole="header">
