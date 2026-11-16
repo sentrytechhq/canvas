@@ -12,96 +12,43 @@ import {
   InfoRow,
   Screen,
   StatusChip,
-  type StatusTone,
 } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 import { formatPeso } from '@/utils/format';
 
+import { DELIVERY_STEPS, ORDER_STATES, PICKUP_STEPS, stateView, type OrderView } from './order-states';
 import { findOrder } from './sample-data';
 
 /**
- * B5.4 states of SCR-B-11 Order details (AC-B-163, AC-B-164, AC-B-173).
- * The Default (in progress) state belongs to B5.1; it is kept simple here.
- * Replacement offer (2513:20635) is a later release and is not built.
+ * SCR-B-11 Order details. B5.1 builds the status tracker and the normal path (Figma 2725:10311
+ * Out for delivery); B5.4 states come from the 30%. States live in order-states.ts; the picker
+ * switches them by hand (frontend only). Replacement offer (2513:20635) is a later release.
  */
-const STATES = [
-  { key: 'default', label: 'Awaiting Acceptance' },
-  { key: 'no-answer', label: 'Cancelled: no answer' },
-  { key: 'declined', label: 'Declined' },
-  { key: 'not-collected', label: 'Pickup not collected' },
-] as const;
-export type BuyerOrderState = (typeof STATES)[number]['key'];
-
-type StateView = {
-  chip: { label: string; tone: StatusTone };
-  steps: string[];
-  banner?: { title: string; message: string };
-  browse?: boolean;
-  pickup?: boolean;
-};
-
-function viewFor(state: BuyerOrderState, supplier: string): StateView {
-  switch (state) {
-    case 'no-answer':
-      return {
-        chip: { label: 'Cancelled', tone: 'neutral' },
-        steps: ['Awaiting Acceptance', 'Cancelled'],
-        banner: {
-          title: 'Cancelled: no answer within 24 hours',
-          message: `${supplier} did not accept or decline within 24 hours, so this order is cancelled. Nothing was paid, so there is no refund. Your orders from other suppliers are not affected.`,
-        },
-        browse: true,
-      };
-    case 'declined':
-      return {
-        chip: { label: 'Declined', tone: 'error' },
-        steps: ['Awaiting Acceptance', 'Declined'],
-        banner: {
-          title: 'Declined by the supplier',
-          message: 'Reason: not enough stock for the steel bars right now.',
-        },
-        browse: true,
-      };
-    case 'not-collected':
-      return {
-        chip: { label: 'Cancelled', tone: 'neutral' },
-        steps: ['Awaiting Acceptance', 'Accepted', 'Ready for pickup', 'Cancelled'],
-        banner: {
-          title: 'Cancelled: not collected',
-          message: 'The order was not collected by Oct 21, 7 days after it was Ready for pickup, so it is cancelled. Nothing was paid.',
-        },
-        browse: true,
-        pickup: true,
-      };
-    default:
-      return {
-        chip: { label: 'Awaiting Acceptance', tone: 'info' },
-        steps: ['Awaiting Acceptance'],
-      };
-  }
-}
-
 export function BuyerOrderDetailsScreen() {
-  const params = useLocalSearchParams<{ orderId?: string; state?: BuyerOrderState }>();
+  const params = useLocalSearchParams<{ orderId?: string; state?: string }>();
   const order = findOrder(params.orderId);
-  const [state, setState] = useState<BuyerOrderState>(params.state ?? 'default');
-  const view = viewFor(state, order.supplier);
+  const [stateKey, setStateKey] = useState<string>(stateView(params.state ?? order.state).key);
+  const view = stateView(stateKey);
+  const pickup = view.pickup ?? order.fulfillment === 'pickup';
   const itemsTotal = order.items.reduce((sum, i) => sum + i.total, 0);
-  const fee = view.pickup ? 0 : order.deliveryFee;
+  const fee = pickup ? 0 : order.deliveryFee;
+  const total = itemsTotal + fee;
+
+  const footer = renderActions(view);
 
   return (
     <Screen
       title="Order details"
-      onBack={() => router.back()}
-      header={<DemoStatePicker states={STATES} value={state} onChange={setState} />}
-      footer={
-        view.browse ? (
-          <ActionBar>
-            <Button label="Browse products" fullWidth onPress={() => router.navigate('/home')} />
-          </ActionBar>
-        ) : undefined
-      }>
-      {view.banner ? <Banner tone="error" title={view.banner.title} message={view.banner.message} /> : null}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/orders'))}
+      header={
+        <DemoStatePicker
+          states={ORDER_STATES.map((s) => ({ key: s.key, label: s.label }))}
+          value={stateKey}
+          onChange={setStateKey}
+        />
+      }
+      footer={footer}>
+      {view.banner ? <Banner tone={view.banner.tone} title={view.banner.title} message={view.banner.message} /> : null}
 
       <Card title={order.supplier}>
         <Text style={[CanvasType.helper, styles.muted]}>
@@ -109,20 +56,12 @@ export function BuyerOrderDetailsScreen() {
         </Text>
         <View style={styles.chips}>
           <StatusChip label={view.chip.label} tone={view.chip.tone} />
-          <StatusChip label="Unpaid" tone="neutral" />
+          <StatusChip label={view.paid ? 'Paid' : 'Unpaid'} tone={view.paid ? 'success' : 'neutral'} />
         </View>
       </Card>
 
       <Card title="Order status">
-        {view.steps.map((step, index) => (
-          <View key={step} style={styles.step}>
-            <View style={styles.stepMarker}>
-              <View style={styles.stepDot} />
-              {index < view.steps.length - 1 ? <View style={styles.stepLine} /> : null}
-            </View>
-            <Text style={[CanvasType.bodySmall, styles.stepText]}>{step}</Text>
-          </View>
-        ))}
+        <Tracker view={view} pickup={pickup} />
       </Card>
 
       <Card title="Items">
@@ -133,8 +72,8 @@ export function BuyerOrderDetailsScreen() {
           </View>
         ))}
         <Divider />
-        <InfoRow label={view.pickup ? 'Pickup' : 'Delivery fee'} value={view.pickup ? 'No fee' : formatPeso(fee)} />
-        <InfoRow label="Total" value={formatPeso(itemsTotal + fee)} strong />
+        <InfoRow label={pickup ? 'Pickup' : 'Delivery fee'} value={pickup ? 'No fee' : formatPeso(fee)} />
+        <InfoRow label="Total" value={formatPeso(total)} strong />
       </Card>
 
       <Card title="Supplier">
@@ -142,26 +81,70 @@ export function BuyerOrderDetailsScreen() {
         <Text style={[CanvasType.helper, styles.muted]}>{order.supplierCity}</Text>
       </Card>
 
-      <Card title={view.pickup ? 'Pickup' : 'Delivery information'}>
+      <Card title={pickup ? 'Pickup' : 'Delivery information'}>
         <Text style={[CanvasType.bodySmall, styles.muted]}>Juan Dela Cruz · 0917 123 4567</Text>
         <Text style={[CanvasType.bodySmall, styles.muted]}>
-          {view.pickup
-            ? `Pick up at ${order.supplier}, ${order.supplierCity}`
-            : 'Blk 4 Lot 12, Sampaguita St., San Jose, Antipolo City, Rizal'}
+          {pickup ? `Pick up at ${order.supplier}, ${order.supplierCity}` : 'Blk 4 Lot 12, Sampaguita St., San Jose, Antipolo City, Rizal'}
         </Text>
+        {view.readyBy ? <Text style={[CanvasType.bodySmall, styles.strong]}>{view.readyBy}</Text> : null}
       </Card>
 
       <Card title="Payment">
-        <InfoRow label="Method" value={view.pickup ? 'Cash on pickup' : 'Cash on delivery'} />
-        <InfoRow label="Status" aside={<StatusChip label="Unpaid" tone="neutral" />} />
+        <InfoRow label="Method" value={pickup ? 'Cash on pickup' : 'Cash on delivery'} />
+        <InfoRow
+          label="Status"
+          aside={<StatusChip label={view.paid ? 'Paid' : 'Unpaid'} tone={view.paid ? 'success' : 'neutral'} />}
+        />
       </Card>
     </Screen>
+  );
+}
+
+function renderActions(view: OrderView) {
+  if (view.actions.includes('browse')) {
+    return (
+      <ActionBar>
+        <Button label="Browse products" fullWidth onPress={() => router.navigate('/home')} />
+      </ActionBar>
+    );
+  }
+  return undefined;
+}
+
+/** Status tracker: done steps filled orange, the current step ringed, later steps grey. */
+function Tracker({ view, pickup }: { view: OrderView; pickup: boolean }) {
+  const all: readonly string[] = pickup ? PICKUP_STEPS : DELIVERY_STEPS;
+  const at = Math.max(all.indexOf(view.reached), 0);
+  const steps = view.stop ? [...all.slice(0, at + 1), view.stop] : [...all];
+  const current = view.stop ? steps.length - 1 : at;
+
+  return (
+    <View accessibilityLabel={`Status: ${steps[current]}`}>
+      {steps.map((step, index) => {
+        const done = index < current || (index === current && step === 'Completed');
+        const isCurrent = index === current;
+        return (
+          <View key={step} style={styles.step}>
+            <View style={styles.stepMarker}>
+              <View style={[styles.stepDot, (done || isCurrent) && styles.stepDotOn, isCurrent && !done && styles.stepDotCurrent]} />
+              {index < steps.length - 1 ? <View style={[styles.stepLine, index < current && styles.stepLineOn]} /> : null}
+            </View>
+            <Text style={[CanvasType.bodySmall, isCurrent ? styles.strong : index < current ? styles.text : styles.muted]}>
+              {step}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   muted: {
     color: CanvasColors.textSecondary,
+  },
+  text: {
+    color: CanvasColors.textPrimary,
   },
   strong: {
     color: CanvasColors.textPrimary,
@@ -174,7 +157,7 @@ const styles = StyleSheet.create({
   step: {
     flexDirection: 'row',
     gap: 12,
-    minHeight: 32,
+    minHeight: 34,
   },
   stepMarker: {
     alignItems: 'center',
@@ -184,16 +167,25 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: CanvasColors.brandOrange,
     marginTop: 3,
+    borderWidth: 2,
+    borderColor: CanvasColors.borderSubtle,
+    backgroundColor: CanvasColors.surfaceDefault,
+  },
+  stepDotOn: {
+    borderColor: CanvasColors.brandOrange,
+    backgroundColor: CanvasColors.brandOrange,
+  },
+  stepDotCurrent: {
+    backgroundColor: CanvasColors.surfaceDefault,
+    borderWidth: 4,
   },
   stepLine: {
     flex: 1,
     width: 2,
-    backgroundColor: CanvasColors.textPrimary,
+    backgroundColor: CanvasColors.borderSubtle,
   },
-  stepText: {
-    color: CanvasColors.textPrimary,
-    fontWeight: '500',
+  stepLineOn: {
+    backgroundColor: CanvasColors.brandOrange,
   },
 });
