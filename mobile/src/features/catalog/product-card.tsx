@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon, StatusChip } from '@/components/canvas';
@@ -6,6 +7,7 @@ import { formatPeso } from '@/utils/format';
 
 import { leadLabel, supplierById, type CatalogProduct } from './catalog-data';
 import { CoverageChip } from './coverage-chip';
+import { productImage } from './product-images';
 
 type ProductCardProps = {
   product: CatalogProduct;
@@ -38,6 +40,7 @@ export function ProductCard({
 }: ProductCardProps) {
   const supplier = supplierById(product.supplierId);
   const outOfStock = product.stock <= 0;
+  const image = productImage(product.id);
 
   return (
     <Pressable
@@ -46,7 +49,11 @@ export function ProductCard({
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={[styles.photo, photoHeight ? { height: photoHeight } : null]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Icon name="photo" size={32} color={CanvasColors.textDisabled} />
+        {image ? (
+          <Image source={image} contentFit="cover" style={StyleSheet.absoluteFill} />
+        ) : (
+          <Icon name="photo" size={32} color={CanvasColors.textDisabled} />
+        )}
       </View>
       <View style={styles.body}>
         <Text style={[CanvasType.label, styles.name]} numberOfLines={2}>
