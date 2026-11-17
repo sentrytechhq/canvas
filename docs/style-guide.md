@@ -341,6 +341,8 @@ These are drawn frames, not Figma components: product card, order card, store ca
 
 Material Symbols names are used (for example `person`, `home`, `arrow_back`, `close`, `search`, `shopping_cart`, `check`, `error`, `schedule`). The App Bars page says the Shop, Store, Orders and Products icons are placeholders to swap for Material Symbols `home`, `storefront`, `receipt_long`, `inventory_2`.
 
+Decision 17 Nov 2026: all icons in the app are the outline style on every platform (iOS no longer uses filled SF Symbols), so one screen never mixes filled and outline icons. Figma v5 draws some icons filled (Account list: person, pin, lock, shield, document; notification type icons). The app keeps outline there; the Figma frames can be redrawn as outline when design chooses. Placeholders for photos use the camera outline; the upload box uses the upload arrow.
+
 ---
 
 ## 8. Navigation conventions
