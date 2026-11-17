@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { Button, CodeInput, Notice } from '@/components/canvas';
+import { Button, CodeInput } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { AuthLayout } from './auth-layout';
@@ -132,12 +132,6 @@ export function VerifyCodeScreen() {
       <Text accessibilityRole="link" onPress={() => router.back()} style={[CanvasType.bodySmall, styles.muted]}>
         Wrong email? Go back and edit it.
       </Text>
-
-      <Notice
-        icon="mail"
-        title="Test mode"
-        message="No email is sent in this build."
-      />
     </AuthLayout>
   );
 }
