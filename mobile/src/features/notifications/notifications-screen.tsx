@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   },
   list: {
     backgroundColor: CanvasColors.surfaceDefault,
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: CanvasColors.borderSubtle,
     overflow: 'hidden',

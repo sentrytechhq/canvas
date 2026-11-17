@@ -183,6 +183,7 @@ Edge-to-edge rules: backgrounds reach the screen edges; the status bar takes the
 |---|---|
 | Button | 8 |
 | Text field, dropdown, text area | 8 |
+| Card (grouped cards, order cards, list groups) | 8 (Figma v5; replaces the 12 used in the first build) |
 | Checkbox box | 4 (focus ring 6) |
 | Toast | 8 |
 | Bottom sheet | top corners 24 |

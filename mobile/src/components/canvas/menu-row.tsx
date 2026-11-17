@@ -43,7 +43,7 @@ export function MenuGroup({ title, children }: { title: string; children: React.
 const styles = StyleSheet.create({
   group: {
     backgroundColor: CanvasColors.surfaceDefault,
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: CanvasColors.borderSubtle,
     paddingHorizontal: 20,

@@ -147,7 +147,7 @@ export const CanvasRadius = {
   sheet: 24,
   actionBar: 20,
   /** Grouped cards on the High-Fidelity screens. */
-  card: 12,
+  card: 8,
 } as const;
 
 /** Fixed sizes (style guide 5.3 and 5.5). */
