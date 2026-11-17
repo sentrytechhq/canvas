@@ -95,6 +95,7 @@ export function BuyerOrdersScreen() {
       ) : (
         orders.map((order) => (
           <OrderCard
+            layout="totals"
             key={order.id}
             title={order.supplier}
             subtitle={`Order ${order.id} · ${order.placed}`}
