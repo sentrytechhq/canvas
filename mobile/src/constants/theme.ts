@@ -72,8 +72,10 @@ export const MaxContentWidth = 800;
  * Use these names in Canvas screens instead of raw hex values.
  */
 export const CanvasColors = {
-  /** Orange drawn on every v5 screen in Figma (prices, accents). Style guide still says #FF6800: rule conflict listed in the PR. */
+  /** Brand orange verified in Figma v5: back arrows, active tab indicators, badges, logo, launch surface, accents. */
   brandOrange: '#FE711D',
+  /** Product card price text only (Figma v5 and style guide 7.2). */
+  priceOrange: '#FF6800',
   /** Orange of the Canvas combination mark and the App launch screen (Figma 2513:25804). */
   logoOrange: '#FE711D',
   bgPrimary: '#F1F1F1',

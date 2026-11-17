@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     color: CanvasColors.textLink,
   },
   price: {
-    color: CanvasColors.brandOrange,
+    color: CanvasColors.textPrimary,
   },
   priceRow: {
     flexDirection: 'row',

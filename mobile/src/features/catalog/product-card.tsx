@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     color: CanvasColors.textPrimary,
   },
   price: {
-    color: CanvasColors.brandOrange,
+    color: CanvasColors.priceOrange,
   },
   muted: {
     color: CanvasColors.textSecondary,

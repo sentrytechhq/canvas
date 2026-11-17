@@ -59,7 +59,8 @@ These are the Figma variables in the collection **Canvas Color** (one mode: Ligh
 
 | Token | Hex | Use |
 |---|---|---|
-| `brand/orange` | #FF6800 | Brand accent. Product card price. Not for body text (see 7.2). |
+| `brand/orange` | #FF6800 | Product card price text only (verified in Figma v5). Not for other body text (see 7.2). |
+| `brand/orange-ui` | #FE711D | Every other orange on the Figma v5 screens: see the per-element list in 3.1a. Added 17 Nov 2026 from Figma; the Color Tokens frame still lists only #FF6800. |
 | `bg/primary` | #F1F1F1 | Screen background (60%). |
 | `surface/default` | #FFFFFF | Cards, sheets, fields (30%). |
 | `action/primary` | #C94D00 | Focus ring on fields, ticked checkbox, active tab underline. |
@@ -83,6 +84,24 @@ These are the Figma variables in the collection **Canvas Color** (one mode: Ligh
 | `status/warning/bg` · `/border` | #FFF7DB · #CC9600 | Warning banners. |
 | `status/info/bg` · `/border` · `/text` | #EDF4FD · #2F6FD1 · #1D478C | Info banners. |
 | `status/success/bg` · `/border` · `/text` | #EAF6EE · #1E9150 · #126632 | Success banners and chips. |
+
+### 3.1a Orange per element (verified in Figma v5, 17 Nov 2026)
+
+Checked on the High-Fidelity v5 page (about 1,500 orange fills and strokes). Two oranges are in use; do not force one everywhere.
+
+| Element | Color | Evidence |
+|---|---|---|
+| Product card price text (catalog, store grid) | #FF6800 | 52 price texts, all #FF6800 |
+| Product details price (Default) | #121212 (not orange) | SCR-B-04 2513:15555 |
+| Top bar back arrow icon | #FE711D | 282 icon vectors |
+| Bottom nav active indicator, status bar tint | #FE711D | Active indicator in every nav item |
+| Cart count and notification badges | #FE711D | Badge frames |
+| Canvas logo and wordmark, launch surface, illustrations | #FE711D | 2563:15195, launch frame 2513:25804 |
+| Selected thumbnail border, supplier card accents | #FE711D | 2517:12780, 2517:12786 |
+| Order status tab underline, buyer | #FE711D | Active indicator |
+| Order status tab underline, seller (`Tab / All`) | #FF6800 in the component, #FE711D on `Tab / Pending` | Inconsistent in Figma. The app uses #FE711D; design to confirm. |
+
+In code: `brandOrange` = #FE711D, `priceOrange` = #FF6800 (product card price only).
 
 ### 3.2 Raw scales (reference only)
 
