@@ -61,7 +61,7 @@ export function BuyerOrdersScreen() {
 
   return (
     <Screen
-      title="Orders"
+      title="My orders"
       header={
         <>
           <StatusTabs tabs={TABS} value={tab} onChange={setTab} />

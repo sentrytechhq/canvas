@@ -8,14 +8,14 @@ type OrderCardProps = {
   title: string;
   subtitle: string;
   amount: string;
-  method: string;
+  method?: string;
   status: { label: string; tone: StatusTone };
   payment?: { label: string; tone: StatusTone };
   onPress?: () => void;
 };
 
 /** Order card (Other UI Components, style guide 7.6): name, order line, amount, status and payment chips. */
-export function OrderCard({ title, subtitle, amount, method, status, payment, onPress }: OrderCardProps) {
+export function OrderCard({ title, subtitle, amount, status, payment, onPress }: OrderCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -26,12 +26,17 @@ export function OrderCard({ title, subtitle, amount, method, status, payment, on
         <StatusChip label={status.label} tone={status.tone} />
       </View>
       <Text style={[CanvasType.helper, styles.muted]}>{subtitle}</Text>
+      <View style={styles.divider} />
       <View style={styles.row}>
-        <Text style={[CanvasType.sectionTitle, styles.amount]}>
-          {amount} <Text style={[CanvasType.helper, styles.muted]}>{method}</Text>
-        </Text>
-        {payment ? <StatusChip label={payment.label} tone={payment.tone} /> : null}
+        <Text style={[CanvasType.sectionTitle, styles.title]}>Total</Text>
+        <Text style={[CanvasType.sectionTitle, styles.amount]}>{amount}</Text>
       </View>
+      {payment ? (
+        <View style={styles.row}>
+          <Text style={[CanvasType.bodySmall, styles.muted, styles.flex]}>Payment</Text>
+          <StatusChip label={payment.label} tone={payment.tone} />
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -59,8 +64,15 @@ const styles = StyleSheet.create({
     flex: 1,
     color: CanvasColors.textPrimary,
   },
-  amount: {
+  flex: {
     flex: 1,
+  },
+  divider: {
+    height: 1,
+    marginVertical: 4,
+    backgroundColor: CanvasColors.borderSubtle,
+  },
+  amount: {
     color: CanvasColors.textPrimary,
   },
   muted: {
