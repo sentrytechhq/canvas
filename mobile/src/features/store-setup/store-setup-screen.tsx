@@ -178,18 +178,18 @@ export function StoreSetupScreen() {
       ) : unpublished ? (
         <Banner tone="neutral" title="Store unpublished" message="Buyers cannot see it. Open orders continue until finished." />
       ) : todo.length ? (
-        <Banner tone="warning" title="Finish these to publish" message={`${todo.join(' and ').replace(/^./, (c) => c.toUpperCase())}.`} />
+        <Banner tone="info" title="Finish these to publish" message={`${todo.join(' and ').replace(/^./, (c) => c.toUpperCase())}.`} />
       ) : (
         <Banner tone="info" title="Ready to publish" message="Everything buyers need is filled in." />
       )}
 
       <Card title="Store details">
         <TextField label="Store name" value={profile.name} onChangeText={(t) => set('name', t)} error={errors.name} />
-        <FileUpload label="Logo (optional)" hint="Tap to upload a logo" helper="PNG or JPEG" files={profile.logo} onChange={(f) => set('logo', f)} sampleName="logo" />
+        <FileUpload label="Logo (optional)" helper="PNG or JPEG" helperInside files={profile.logo} onChange={(f) => set('logo', f)} sampleName="logo" />
         <FileUpload
           label="Banner (optional)"
-          hint="Tap to upload a banner"
           helper="PNG or JPEG"
+          helperInside
           files={profile.banner}
           onChange={(f) => set('banner', f)}
           sampleName="banner"
@@ -206,7 +206,7 @@ export function StoreSetupScreen() {
               upload a new one.
             </Text>
           )}
-          <Text accessibilityRole="button" onPress={() => toast.show('New permit uploaded (sample only).')} style={[CanvasType.label, styles.link]}>
+          <Text accessibilityRole="button" onPress={() => toast.show('New permit uploaded (sample only).')} style={[CanvasType.label, styles.permitLink]}>
             Upload new permit
           </Text>
         </View>
@@ -351,6 +351,10 @@ const styles = StyleSheet.create({
   },
   link: {
     color: CanvasColors.textLink,
+  },
+  permitLink: {
+    color: CanvasColors.textPrimary,
+    textDecorationLine: 'underline',
   },
   remove: {
     color: CanvasColors.statusErrorBorder,

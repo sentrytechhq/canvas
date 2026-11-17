@@ -11,6 +11,8 @@ type FileUploadProps = {
   hint?: string;
   /** Under the box, e.g. "Mayor's Permit, DTI or SEC · PNG, JPEG or PDF". */
   helper?: string;
+  /** Show the helper inside the box under the hint instead of below it (store setup). */
+  helperInside?: boolean;
   files: string[];
   onChange: (files: string[]) => void;
   /** Most files allowed; the box hides at the limit. */
@@ -28,6 +30,7 @@ export function FileUpload({
   label,
   hint = 'Tap to upload a photo or file',
   helper,
+  helperInside,
   files,
   onChange,
   max = 1,
@@ -63,9 +66,10 @@ export function FileUpload({
           style={({ pressed }) => [styles.box, error ? styles.boxError : null, pressed && styles.pressed]}>
           <Icon name="upload" size={24} color={CanvasColors.textPrimary} />
           <Text style={[CanvasType.label, styles.hint]}>{hint}</Text>
+          {helperInside && helper ? <Text style={[CanvasType.helper, styles.helper]}>{helper}</Text> : null}
         </Pressable>
       )}
-      {helper ? <Text style={[CanvasType.helper, styles.helper]}>{helper}</Text> : null}
+      {helper && !helperInside ? <Text style={[CanvasType.helper, styles.helper]}>{helper}</Text> : null}
       <FieldError message={error} />
     </View>
   );
