@@ -2,10 +2,16 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Banner, Icon, Screen, type StatusTone } from '@/components/canvas';
+import { DemoStatePicker, EmptyState, Icon, Screen, type StatusTone } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
+import { BUYER_NOTICES } from './buyer-notices';
 import { SUPPLIER_NOTICES } from './supplier-notices';
+
+const BUYER_STATES = [
+  { key: 'default', label: 'Default' },
+  { key: 'empty', label: 'Empty' },
+] as const;
 
 const ICON_BG: Record<StatusTone, { bg: string; fg: string }> = {
   info: { bg: CanvasColors.statusInfoBg, fg: CanvasColors.statusInfoText },
@@ -16,38 +22,56 @@ const ICON_BG: Record<StatusTone, { bg: string; fg: string }> = {
 };
 
 /**
- * SCR-C-05 Notifications (shared route). S8.1 supplier list (Figma 2513:21335): newest first,
- * Mark all as read, unread rows tinted with a blue dot; a row opens the screen it is about.
- * The buyer list belongs to B6.1. Role comes from the param until the session exists.
+ * SCR-C-05 Notifications (shared route): newest first, Mark all as read, unread rows tinted
+ * with a blue dot; a row opens the screen it is about. S8.1 supplier list (Figma 2513:21335).
+ * B6.1 buyer list (2513:21197) with Empty (2513:21404) and Item no longer exists (2513:21420).
+ * Role comes from the param until the session exists.
  */
 export function NotificationsScreen() {
   const { role } = useLocalSearchParams<{ role?: string }>();
   const [read, setRead] = useState<Set<string>>(new Set());
+  const [demo, setDemo] = useState<'default' | 'empty'>('default');
+  const [gone, setGone] = useState(false);
+  const buyer = role !== 'seller';
+  const notices = buyer ? (demo === 'empty' ? [] : BUYER_NOTICES) : SUPPLIER_NOTICES;
 
-  if (role !== 'seller') {
+  if (gone) {
     return (
-      <Screen title="Notifications" onBack={() => router.back()}>
-        <Banner tone="neutral" title="Placeholder" message="Buyer notifications come with B6.1." />
+      <Screen title="Notifications" onBack={() => setGone(false)}>
+        <EmptyState
+          icon="info"
+          title="This item is gone"
+          message="The order this notification is about is no longer available."
+          actionLabel="Back to notifications"
+          onAction={() => setGone(false)}
+        />
       </Screen>
     );
   }
 
-  const unreadCount = SUPPLIER_NOTICES.filter((n) => n.unread && !read.has(n.id)).length;
+  const unreadCount = notices.filter((n) => n.unread && !read.has(n.id)).length;
 
   return (
-    <Screen title="Notifications" onBack={() => router.back()}>
+    <Screen
+      title="Notifications"
+      onBack={() => router.back()}
+      header={buyer ? <DemoStatePicker states={BUYER_STATES} value={demo} onChange={setDemo} /> : undefined}>
+      {notices.length === 0 ? (
+        <EmptyState icon="notifications" title="No notifications yet" message="Updates about your orders will show here." />
+      ) : (
+        <>
       <View style={styles.headerRow}>
         <Text style={[CanvasType.bodySmall, styles.muted]}>Newest first</Text>
         <Text
           accessibilityRole="button"
           accessibilityState={{ disabled: unreadCount === 0 }}
-          onPress={() => setRead(new Set(SUPPLIER_NOTICES.map((n) => n.id)))}
+          onPress={() => setRead(new Set(notices.map((n) => n.id)))}
           style={[CanvasType.label, styles.markAll, unreadCount === 0 && styles.muted]}>
           Mark all as read
         </Text>
       </View>
       <View style={styles.list}>
-        {SUPPLIER_NOTICES.map((notice, index) => {
+        {notices.map((notice, index) => {
           const unread = notice.unread && !read.has(notice.id);
           const colors = ICON_BG[notice.tone];
           return (
@@ -57,7 +81,8 @@ export function NotificationsScreen() {
               accessibilityLabel={`${unread ? 'Unread. ' : ''}${notice.text} ${notice.time}`}
               onPress={() => {
                 setRead((prev) => new Set(prev).add(notice.id));
-                router.push(notice.href);
+                if (notice.href) router.push(notice.href);
+                else setGone(true);
               }}
               style={({ pressed }) => [
                 styles.row,
@@ -77,6 +102,8 @@ export function NotificationsScreen() {
           );
         })}
       </View>
+        </>
+      )}
     </Screen>
   );
 }

@@ -1,0 +1,148 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { BottomSheet, Button, Icon, Screen } from '@/components/canvas';
+import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
+
+import { SAMPLE_PLACES } from './address-store';
+
+/**
+ * SCR-B-16 Find address · Default (Figma 2595:15341): red pin and search bar,
+ * "Type to search for an address". SCR-B-17 · Results (2595:15395): matching addresses.
+ * Tapping one opens SCR-B-18 Confirm address (2595:15469), a bottom sheet with Back / Yes.
+ * Yes opens SCR-B-19 Add to saved places with the address filled in.
+ * Results come from a fixed sample list (no map or address service).
+ */
+export function FindAddressScreen() {
+  const params = useLocalSearchParams<{ returnTo?: string }>();
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<string | null>(null);
+
+  const q = query.trim().toLowerCase();
+  const results = q ? SAMPLE_PLACES.filter((p) => p.toLowerCase().includes(q)) : [];
+
+  return (
+    <Screen title="Find address" onBack={() => router.back()}>
+      <View style={styles.search}>
+        <Icon name="location_on" size={20} color={CanvasColors.statusErrorBorder} />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search for an address"
+          placeholderTextColor={CanvasColors.textPlaceholder}
+          accessibilityLabel="Search for an address"
+          autoFocus
+          style={[CanvasType.body, styles.input]}
+        />
+        {query ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={10} onPress={() => setQuery('')}>
+            <Icon name="close" size={20} color={CanvasColors.textSecondary} />
+          </Pressable>
+        ) : null}
+      </View>
+
+      {!q ? (
+        <Text style={[CanvasType.bodySmall, styles.muted, styles.center]}>Type to search for an address</Text>
+      ) : results.length === 0 ? (
+        <Text style={[CanvasType.bodySmall, styles.muted, styles.center]}>
+          No addresses match “{query.trim()}”. Check the spelling and try again.
+        </Text>
+      ) : (
+        <View style={styles.list}>
+          {results.map((place, i) => (
+            <Pressable
+              key={place}
+              accessibilityRole="button"
+              onPress={() => setPicked(place)}
+              style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && styles.pressed]}>
+              <Icon name="location_on" size={20} color={CanvasColors.textSecondary} />
+              <Text style={[CanvasType.bodySmall, styles.text]}>{place}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+
+      <BottomSheet
+        visible={picked !== null}
+        title="Confirm address"
+        onClose={() => setPicked(null)}
+        footer={
+          <View style={styles.buttons}>
+            <Button label="Back" type="secondary" onPress={() => setPicked(null)} style={styles.flex} />
+            <Button
+              label="Yes"
+              style={styles.flex}
+              onPress={() => {
+                const address = picked ?? '';
+                setPicked(null);
+                router.push({ pathname: '/address/new', params: { address, returnTo: params.returnTo ?? '/address' } });
+              }}
+            />
+          </View>
+        }>
+        <Text style={[CanvasType.body, styles.text]}>Are you sure this is the right address?</Text>
+        <Text style={[CanvasType.bodySmall, styles.muted, styles.picked]}>{picked}</Text>
+      </BottomSheet>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    height: 48,
+    paddingHorizontal: 12,
+    borderRadius: CanvasRadius.field,
+    borderWidth: 1,
+    borderColor: CanvasColors.borderControl,
+    backgroundColor: CanvasColors.surfaceDefault,
+  },
+  input: {
+    flex: 1,
+    color: CanvasColors.textPrimary,
+  },
+  list: {
+    backgroundColor: CanvasColors.surfaceDefault,
+    borderRadius: CanvasRadius.card,
+    borderWidth: 1,
+    borderColor: CanvasColors.borderSubtle,
+    paddingHorizontal: 16,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+  },
+  divider: {
+    borderTopWidth: 1,
+    borderTopColor: CanvasColors.borderSubtle,
+  },
+  pressed: {
+    opacity: 0.6,
+  },
+  text: {
+    flex: 1,
+    color: CanvasColors.textPrimary,
+  },
+  muted: {
+    color: CanvasColors.textSecondary,
+  },
+  center: {
+    textAlign: 'center',
+    paddingVertical: 24,
+  },
+  picked: {
+    marginTop: 8,
+  },
+  buttons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  flex: {
+    flex: 1,
+  },
+});

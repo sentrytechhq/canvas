@@ -13,12 +13,14 @@ type QuantityStepperProps = {
   max?: number;
   min?: number;
   error?: string;
+  /** Whole stepper off, e.g. an out-of-stock product (B3.1). */
+  disabled?: boolean;
 };
 
 /** `Form / Quantity stepper` (style guide 7.2): minus dimmed at the minimum, + stops at the maximum. */
-export function QuantityStepper({ label, value, onChange, max, min = 1, error }: QuantityStepperProps) {
-  const atMin = value <= min;
-  const atMax = max !== undefined && value >= max;
+export function QuantityStepper({ label, value, onChange, max, min = 1, error, disabled = false }: QuantityStepperProps) {
+  const atMin = disabled || value <= min;
+  const atMax = disabled || (max !== undefined && value >= max);
   const hasError = Boolean(error);
 
   return (
@@ -30,13 +32,14 @@ export function QuantityStepper({ label, value, onChange, max, min = 1, error }:
           accessibilityLabel={label}
           aria-invalid={hasError}
           value={String(value)}
+          editable={!disabled}
           keyboardType="number-pad"
           selectionColor={CanvasColors.actionPrimary}
           onChangeText={(text) => {
             const next = Number(text.replace(/\D/g, '') || '0');
             onChange(next);
           }}
-          style={[styles.input, hasError && styles.inputError]}
+          style={[styles.input, hasError && styles.inputError, disabled && styles.inputDisabled]}
         />
         <StepButton icon="add" label={`Increase ${label}`} disabled={atMax} onPress={() => onChange(value + 1)} />
       </View>
@@ -70,6 +73,10 @@ function StepButton({
 }
 
 const styles = StyleSheet.create({
+  inputDisabled: {
+    color: CanvasColors.textDisabled,
+    backgroundColor: CanvasColors.buttonDisabledFill,
+  },
   label: {
     color: CanvasColors.textPrimary,
     marginBottom: 8,

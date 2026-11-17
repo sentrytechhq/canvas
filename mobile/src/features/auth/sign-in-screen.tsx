@@ -3,9 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import {
+  Banner,
   BrandMark,
   Button,
   Checkbox,
+  DemoStatePicker,
   PasswordField,
   SegmentedControl,
   TextField,
@@ -22,6 +24,12 @@ const ROLES = [
   { key: 'seller', label: 'Seller' },
 ] as const;
 
+const STATES = [
+  { key: 'live', label: 'Live demo' },
+  { key: 'offline', label: 'No connection' },
+] as const;
+type StateKey = (typeof STATES)[number]['key'];
+
 const SUB_LINE: Record<Role, string> = {
   buyer: 'Order construction supplies from trusted local suppliers.',
   seller: 'Manage your store, products and orders in one place.',
@@ -30,7 +38,9 @@ const SUB_LINE: Record<Role, string> = {
 /**
  * SCR-C-01 Sign in, shared by B1.2 and S1.2 (Figma 2513:13139 Buyer tab, 2634:15378 Seller tab).
  * Also the landing screen after sign out (SCR-B-23, SCR-S-12): the form starts empty.
- * States: Default, Wrong email or password (2513:13166), Submitting (2513:13199).
+ * States: Default, Wrong email or password (2513:13166), Submitting (2513:13199),
+ * No connection (2513:13259: offline page banner, typed email kept, Try again).
+ * The Account suspended state (2513:13226) is 2nd Semester and is not built.
  * Frontend only: any email works; the password "wrong" shows the error state.
  */
 export function SignInScreen() {
@@ -41,6 +51,8 @@ export function SignInScreen() {
   const [remember, setRemember] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [demo, setDemo] = useState<StateKey>('live');
+  const [offline, setOffline] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toast = useToast();
 
@@ -56,9 +68,15 @@ export function SignInScreen() {
 
   function submit() {
     setWrong(false);
+    setOffline(false);
     setSubmitting(true);
     timer.current = setTimeout(() => {
       setSubmitting(false);
+      if (demo === 'offline') {
+        // Nothing was sent: what was typed stays so Try again can resend (NFRS-027, NFRS-033).
+        setOffline(true);
+        return;
+      }
       if (password === DEMO_WRONG_PASSWORD) {
         setWrong(true);
         setPassword('');
@@ -71,11 +89,31 @@ export function SignInScreen() {
 
   function createAccount() {
     if (role === 'buyer') router.push('/register-buyer');
-    else toast.show('Supplier registration comes with S1.1.');
+    else router.push('/register-supplier');
   }
 
   return (
-    <AuthLayout overlay={<Toast message={toast.message} tone={params.notice === 'password-changed' ? 'success' : 'info'} />}>
+    <AuthLayout
+      header={
+        <>
+          <DemoStatePicker
+            states={STATES}
+            value={demo}
+            onChange={(key) => {
+              setDemo(key);
+              setOffline(false);
+            }}
+          />
+          {offline ? (
+            <View style={styles.banner}>
+              <Banner tone="error" title="No internet connection. Nothing was sent.">
+                <Button label="Try again" type="secondary" compact onPress={submit} />
+              </Banner>
+            </View>
+          ) : null}
+        </>
+      }
+      overlay={<Toast message={toast.message} tone={params.notice === 'password-changed' ? 'success' : 'info'} />}>
       <View style={styles.header}>
         <BrandMark />
         <Text style={[CanvasType.heading, styles.title]} accessibilityRole="header">
@@ -146,6 +184,10 @@ export function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
+  banner: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
   header: {
     alignItems: 'center',
     gap: 8,

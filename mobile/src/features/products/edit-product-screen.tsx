@@ -13,7 +13,7 @@ import { products } from './products-store';
  */
 export function EditProductScreen() {
   const { productId } = useLocalSearchParams<{ productId: string }>();
-  const list = products.use();
+  const list = products.useValue();
   const product = list.find((p) => p.id === productId);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const toast = useToast();

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CanvasColors, CanvasType } from '@/constants/theme';
@@ -13,6 +14,8 @@ type ConfirmDialogProps = {
   destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Extra content under the message, e.g. an optional reason field (B5.2). */
+  children?: ReactNode;
 };
 
 /**
@@ -28,6 +31,7 @@ export function ConfirmDialog({
   destructive = false,
   onConfirm,
   onCancel,
+  children,
 }: ConfirmDialogProps) {
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onCancel}>
@@ -38,6 +42,7 @@ export function ConfirmDialog({
             {title}
           </Text>
           <Text style={[CanvasType.bodySmall, styles.message]}>{message}</Text>
+          {children}
           <View style={styles.buttons}>
             <Button label={cancelLabel} type="secondary" onPress={onCancel} style={styles.button} />
             <Button
