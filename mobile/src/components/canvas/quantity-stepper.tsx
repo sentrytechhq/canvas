@@ -15,17 +15,19 @@ type QuantityStepperProps = {
   error?: string;
   /** Whole stepper off, e.g. an out-of-stock product (B3.1). */
   disabled?: boolean;
+  /** Hide the visible label (still read aloud), as drawn on the Cart lines. */
+  hideLabel?: boolean;
 };
 
 /** `Form / Quantity stepper` (style guide 7.2): minus dimmed at the minimum, + stops at the maximum. */
-export function QuantityStepper({ label, value, onChange, max, min = 1, error, disabled = false }: QuantityStepperProps) {
+export function QuantityStepper({ label, value, onChange, max, min = 1, error, disabled = false, hideLabel = false }: QuantityStepperProps) {
   const atMin = disabled || value <= min;
   const atMax = disabled || (max !== undefined && value >= max);
   const hasError = Boolean(error);
 
   return (
     <View>
-      <Text style={[CanvasType.label, styles.label]}>{label}</Text>
+      {hideLabel ? null : <Text style={[CanvasType.label, styles.label]}>{label}</Text>}
       <View style={styles.row}>
         <StepButton icon="remove" label={`Decrease ${label}`} disabled={atMin} onPress={() => onChange(value - 1)} />
         <TextInput

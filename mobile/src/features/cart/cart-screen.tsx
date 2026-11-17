@@ -183,16 +183,19 @@ export function CartScreen() {
               </View>
               <QuantityStepper
                 label={`Quantity (${line.product.unitPlural})`}
+                hideLabel
                 value={line.qty}
                 max={line.product.stock}
                 onChange={(v) => changeQty(line.productId, v, line.product.stock)}
                 error={qtyErrors[line.productId]}
               />
               <View style={styles.lineBottom}>
-                <Text accessibilityRole="button" onPress={() => removeLine(line.productId)} style={[CanvasType.label, styles.remove]}>
+                <Text accessibilityRole="button" onPress={() => removeLine(line.productId)} style={[CanvasType.label, styles.removeLink]}>
                   Remove
                 </Text>
-                <Text style={[CanvasType.label, styles.text]}>Subtotal {formatPeso(price * line.qty)}</Text>
+                <Text style={[CanvasType.bodySmall, styles.muted]}>
+                  Subtotal <Text style={[CanvasType.sectionTitle, styles.text]}>{formatPeso(price * line.qty)}</Text>
+                </Text>
               </View>
             </View>
           );
@@ -241,6 +244,10 @@ const styles = StyleSheet.create({
   },
   remove: {
     color: CanvasColors.statusErrorText,
+  },
+  removeLink: {
+    color: CanvasColors.textPrimary,
+    textDecorationLine: 'underline',
   },
   flex: {
     flex: 1,
