@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { DemoStatePicker, EmptyState, Icon, Screen, type StatusTone } from '@/components/canvas';
+import { EmptyState, Icon, Screen, type StatusTone } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { BUYER_NOTICES } from './buyer-notices';
@@ -54,8 +54,7 @@ export function NotificationsScreen() {
   return (
     <Screen
       title="Notifications"
-      onBack={() => router.back()}
-      header={buyer ? <DemoStatePicker states={BUYER_STATES} value={demo} onChange={setDemo} /> : undefined}>
+      onBack={() => router.back()}>
       {notices.length === 0 ? (
         <EmptyState icon="notifications" title="No notifications yet" message="Updates about your orders will show here." />
       ) : (

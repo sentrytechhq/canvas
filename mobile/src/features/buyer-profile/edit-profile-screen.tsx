@@ -100,7 +100,6 @@ export function EditProfileScreen({ role = 'buyer' }: { role?: 'buyer' | 'seller
         {emailError ? null : (
           <Text style={[CanvasType.helper, styles.muted]}>A changed email needs a code sent to the new address first</Text>
         )}
-        <Text style={[CanvasType.helper, styles.demo]}>Demo only: type “{TAKEN_EMAIL}” to see the taken state.</Text>
       </Card>
     </Screen>
   );

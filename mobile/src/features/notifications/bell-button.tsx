@@ -8,14 +8,23 @@ import { CanvasColors } from '@/constants/theme';
  * Notifications bell with unread count (`Nav / Top bar` Main). The supplier has no bell drawn;
  * navigation.md gap G-02 suggests reusing it on supplier tab roots.
  */
-export function BellButton({ role, unread }: { role: 'buyer' | 'seller'; unread: number }) {
+export function BellButton({
+  role,
+  unread,
+  color,
+}: {
+  role: 'buyer' | 'seller';
+  unread: number;
+  /** Icon color; white on the orange Shop header. */
+  color?: string;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Notifications, ${unread} unread`}
       hitSlop={12}
       onPress={() => router.push({ pathname: '/notifications', params: { role } })}>
-      <Icon name="notifications" />
+      <Icon name="notifications" color={color} />
       {unread > 0 ? (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{unread}</Text>

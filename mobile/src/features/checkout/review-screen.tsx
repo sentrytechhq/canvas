@@ -9,7 +9,6 @@ import {
   Card,
   Checkbox,
   ConfirmDialog,
-  DemoStatePicker,
   Divider,
   EmptyState,
   Icon,
@@ -35,7 +34,7 @@ const STATES = [
   { key: 'offline', label: 'Connection lost' },
 ] as const;
 
-const SUBMIT_MS = 1400;
+const SUBMIT_MS = 0;
 /** Price-changed sample (Figma 2513:17221): Cement ₱340 -> ₱360, ABC delivery fee ₱250 -> ₱280. */
 const CHANGED = { productId: 'cement', newPrice: 360, supplierId: 'abc-hardware', newFee: 280 };
 /** Removed sample (Figma 2513:17477): the steel bar is no longer available. */
@@ -164,7 +163,6 @@ export function ReviewScreen() {
           onConfirm={place}
         />
       }>
-      <DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />
       <View>
         <Text style={[CanvasType.heading, styles.text]} accessibilityRole="header">
           Review and pay

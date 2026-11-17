@@ -8,7 +8,6 @@ import {
   Button,
   Card,
   ConfirmDialog,
-  DemoStatePicker,
   FileUpload,
   MobileNumberField,
   QuantityStepper,
@@ -139,7 +138,6 @@ export function StoreSetupScreen() {
   return (
     <Screen
       title="Store setup"
-      header={<DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />}
       footer={
         <ActionBar aboveTabBar row>
           <Button label="Save" type="secondary" style={styles.flex} onPress={() => toast.show('Store details saved.')} />

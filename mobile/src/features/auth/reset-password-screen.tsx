@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { Button, DemoStatePicker, PasswordField } from '@/components/canvas';
+import { Button, PasswordField } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { AuthLayout } from './auth-layout';
@@ -67,8 +67,7 @@ export function ResetPasswordScreen() {
   return (
     <AuthLayout
       title="Reset password"
-      onBack={() => router.back()}
-      header={<DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />}>
+      onBack={() => router.back()}>
       <Text style={[CanvasType.heading, styles.title]} accessibilityRole="header">
         Set a new password
       </Text>

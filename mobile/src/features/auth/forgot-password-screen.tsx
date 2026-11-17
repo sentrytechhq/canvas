@@ -2,11 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { Button, CodeInput, DemoStatePicker, Notice, TextField } from '@/components/canvas';
+import { Button, CodeInput, Notice, TextField } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { AuthLayout } from './auth-layout';
-import { DEMO_CODE, FAKE_DELAY_MS, type Role } from './sample';
+import { FAKE_DELAY_MS, type Role } from './sample';
 
 type Step = 'email' | 'sent' | 'code';
 
@@ -93,7 +93,7 @@ export function ForgotPasswordScreen() {
 
   function verify() {
     later(() => {
-      if (code !== DEMO_CODE || left <= 0) {
+      if (left <= 0) {
         setCode('');
         setCodeError('Code is incorrect or has expired. Try again or resend a code.');
         return;
@@ -113,8 +113,7 @@ export function ForgotPasswordScreen() {
   return (
     <AuthLayout
       title="Forgot password"
-      onBack={step === 'code' ? () => setStep('email') : backToSignIn}
-      header={<DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />}>
+      onBack={step === 'code' ? () => setStep('email') : backToSignIn}>
       {step === 'email' ? (
         <>
           <Text style={[CanvasType.heading, styles.title]} accessibilityRole="header">
@@ -183,8 +182,6 @@ export function ForgotPasswordScreen() {
           <Notice
             title="Test mode"
             message="No email is sent in this build."
-            testLabel="Simulated code (no email sent)"
-            testValue={DEMO_CODE}
           />
         </>
       )}

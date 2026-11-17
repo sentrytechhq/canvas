@@ -4,7 +4,6 @@ export { BottomSheet } from './bottom-sheet';
 export { Button, type ButtonType } from './button';
 export { Card, Divider, InfoRow } from './card';
 export { Checkbox } from './checkbox';
-export { DemoStatePicker, type DemoState } from './demo-states';
 export { ConfirmDialog } from './dialog';
 export { EmptyState } from './empty-state';
 export { FieldError } from './field-error';

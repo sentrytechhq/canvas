@@ -7,11 +7,9 @@ import {
   Banner,
   Button,
   Card,
-  DemoStatePicker,
   EmptyState,
   FileUpload,
   InfoRow,
-  RadioCard,
   Screen,
   SelectField,
   StatusChip,
@@ -30,13 +28,12 @@ const STATES = [
 
 /** Reason values are samples: the Figma dropdown values were not readable (spec gap 3). */
 const REASONS = ['Wrong item', 'Missing item', 'Damaged item', 'Defective item', 'Order not received'] as const;
-const OUTCOMES = ['Replace the item', 'Refund'] as const;
 
 /**
  * SCR-C-08 Report a problem, buyer (B7.1). Frames: Default 2513:21019, Order not received 2728:272,
  * Required field missing 2513:21056, Submitted 2513:21094, Window closed 2513:21122.
- * First build: reports are recorded only. Preferred outcome is a request; replacement and refund
- * themselves are a later release (spec gap 2). The messaging lines are not built.
+ * First build: reports are recorded only. The Preferred outcome choice (replacement or refund) is
+ * Release 2 and is not shown (user, 16.11.2026: Release 1 only). The messaging lines are not built.
  */
 export function ReportProblemScreen() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
@@ -46,12 +43,11 @@ export function ReportProblemScreen() {
   const [reason, setReason] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
-  const [outcome, setOutcome] = useState<string>(OUTCOMES[0]);
   const [errors, setErrors] = useState<{ reason?: string; description?: string }>({});
   const [submitted, setSubmitted] = useState(false);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/orders'));
-  const picker = <DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />;
+  const picker = null;
 
   function chooseDemo(key: StateKey) {
     setDemo(key);
@@ -184,13 +180,6 @@ export function ReportProblemScreen() {
           onChange={setPhotos}
           max={5}
         />
-      </Card>
-
-      <Card title="Preferred outcome (request)">
-        <Text style={[CanvasType.helper, styles.muted]}>A request only. The supplier decides in a later release.</Text>
-        {OUTCOMES.map((o) => (
-          <RadioCard key={o} label={o} selected={outcome === o} onPress={() => setOutcome(o)} />
-        ))}
       </Card>
     </Screen>
   );

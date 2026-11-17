@@ -31,7 +31,7 @@ export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
 ];
 
 /** Badge groups: the first four show, the rest open with "Show more" (Figma 2619:15291). */
-export const FILTER_CATEGORIES = ['Cement', 'Steel', 'Lumber', 'Tools', 'Electrical', 'Paints', 'Tiles'];
+export const FILTER_CATEGORIES = ['Cement', 'Steel', 'Lumber', 'Tools', 'Electrical', 'Paints', 'Tiles', 'Roofing'];
 export const FILTER_BRANDS = ['Sample Brand A', 'Sample Brand B', 'Sample Brand C', 'Sample Brand D', 'Cemex', 'Boysen', 'Makita'];
 export const FILTER_CITIES = ['Quezon City', 'Caloocan', 'Valenzuela', 'Pasig', 'Antipolo', 'Taytay'];
 

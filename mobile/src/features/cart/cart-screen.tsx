@@ -7,7 +7,6 @@ import {
   Banner,
   Button,
   Card,
-  DemoStatePicker,
   Divider,
   EmptyState,
   Icon,
@@ -118,7 +117,6 @@ export function CartScreen() {
           />
         </ActionBar>
       }>
-      <DemoStatePicker states={STATES} value={demo} onChange={chooseDemo} />
 
       {outOfReach ? (
         <Banner

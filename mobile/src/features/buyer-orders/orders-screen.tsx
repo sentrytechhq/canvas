@@ -4,7 +4,6 @@ import { useState } from 'react';
 import {
   Banner,
   Button,
-  DemoStatePicker,
   EmptyState,
   OrderCard,
   Screen,
@@ -65,7 +64,6 @@ export function BuyerOrdersScreen() {
       title="Orders"
       header={
         <>
-          <DemoStatePicker states={STATES} value={state} onChange={setState} />
           <StatusTabs tabs={TABS} value={tab} onChange={setTab} />
         </>
       }>

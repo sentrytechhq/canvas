@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 
-import { DemoStatePicker, EmptyState, OrderCard, Screen, SkeletonCard, StatusTabs, type StatusTone } from '@/components/canvas';
+import { EmptyState, OrderCard, Screen, SkeletonCard, StatusTabs, type StatusTone } from '@/components/canvas';
 import { formatPeso } from '@/utils/format';
 
 import { declinedOrders } from './declined-orders';
@@ -87,7 +87,6 @@ export function SupplierDashboardScreen({ topAction }: DashboardProps) {
       topAction={topAction}
       header={
         <>
-          <DemoStatePicker states={STATES} value={demo} onChange={setDemo} />
           <StatusTabs tabs={TABS} value={tab} onChange={setTab} />
         </>
       }>
