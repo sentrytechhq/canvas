@@ -1669,7 +1669,7 @@ SCR-B-11 --Report a problem--> SCR-C-08 (B7.1) --Submit--> SCR-B-11 Awaiting buy
 
 | # | Gap | Ref |
 |---|---|---|
-| 1 | Figma note still says "completes after 72 hours" and 7 days; SRS text sets 168 hours after a Submitted report (BR-101). Dates on screen are samples. | AC-B-161 |
+| 1 | Figma note still says "completes after 72 hours" next to 7 days. Decision 17 Nov 2026: the app keeps the frozen rule, 7 days (168 hours) after a Submitted report (BR-101); nothing changes in the app. The Figma text on SCR-B-11 Completed (2513:20467) and Report recorded must read "7 days". Dates on screen are samples. | AC-B-161 |
 | 2 | Delivered question card: confirm button label not read. | Figma |
 | 3 | Completed text cuts at "or Dec 13"; check the full wording. | Figma |
 
@@ -2820,7 +2820,7 @@ All gaps copied from the component sections. Fix in the Figma frames or decide i
 
 | # | Gap | Ref |
 |---|---|---|
-| 1 | Figma note still says "completes after 72 hours" and 7 days; SRS text sets 168 hours after a Submitted report (BR-101). Dates on screen are samples. | AC-B-161 |
+| 1 | Figma note still says "completes after 72 hours" next to 7 days. Decision 17 Nov 2026: the app keeps the frozen rule, 7 days (168 hours) after a Submitted report (BR-101); nothing changes in the app. The Figma text on SCR-B-11 Completed (2513:20467) and Report recorded must read "7 days". Dates on screen are samples. | AC-B-161 |
 | 2 | Delivered question card: confirm button label not read. | Figma |
 | 3 | Completed text cuts at "or Dec 13"; check the full wording. | Figma |
 
