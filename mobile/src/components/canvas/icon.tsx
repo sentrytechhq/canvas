@@ -27,6 +27,7 @@ const ICONS = {
   shield: { ios: 'shield.fill', android: 'shield', web: 'shield' },
   description: { ios: 'doc.text.fill', android: 'description', web: 'description' },
   notifications: { ios: 'bell', android: 'notifications', web: 'notifications' },
+  upload: { ios: 'square.and.arrow.up', android: 'upload', web: 'upload' },
   add: { ios: 'plus', android: 'add', web: 'add' },
   remove: { ios: 'minus', android: 'remove', web: 'remove' },
   schedule: { ios: 'clock', android: 'schedule', web: 'schedule' },

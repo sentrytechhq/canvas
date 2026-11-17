@@ -222,7 +222,7 @@ export function SupplierRegistrationScreen() {
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
-      <TopBar title="Create a seller account" onBack={busy ? undefined : back} />
+      <TopBar title="Apply to sell on Canvas" onBack={busy ? undefined : back} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView style={styles.flex} contentContainerStyle={[styles.body, { paddingBottom: 32 + insets.bottom }]} keyboardShouldPersistTaps="handled">
           <View style={styles.intro}>

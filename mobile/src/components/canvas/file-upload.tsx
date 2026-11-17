@@ -61,8 +61,8 @@ export function FileUpload({
           accessibilityLabel={`${label}. ${hint}`}
           onPress={add}
           style={({ pressed }) => [styles.box, error ? styles.boxError : null, pressed && styles.pressed]}>
-          <Icon name="photo" size={24} color={CanvasColors.actionPrimary} />
-          <Text style={[CanvasType.bodySmall, styles.hint]}>{hint}</Text>
+          <Icon name="upload" size={24} color={CanvasColors.textPrimary} />
+          <Text style={[CanvasType.label, styles.hint]}>{hint}</Text>
         </Pressable>
       )}
       {helper ? <Text style={[CanvasType.helper, styles.helper]}>{helper}</Text> : null}
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: CanvasColors.borderControl,
-    backgroundColor: CanvasColors.bgPrimary,
+    backgroundColor: CanvasColors.surfaceDefault,
   },
   boxError: {
     borderColor: CanvasColors.statusErrorBorder,
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   hint: {
-    color: CanvasColors.textLink,
+    color: CanvasColors.textPrimary,
   },
   helper: {
     color: CanvasColors.textSecondary,
