@@ -7,6 +7,8 @@ const IMAGES: Record<string, number> = {
   'rebar-g40': require('@/assets/images/products/steel-bar.jpg'),
   'rebar-g60': require('@/assets/images/products/steel-bar.jpg'),
   'roofing-galv': require('@/assets/images/products/roofing.jpg'),
+  p1: require('@/assets/images/products/cement.jpg'),
+  p2: require('@/assets/images/products/steel-bar.jpg'),
   'hollow-blocks': require('@/assets/images/products/hollow-blocks.jpg'),
 };
 
