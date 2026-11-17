@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, MenuGroup, MenuRow, Screen, Toast, useToast } from '@/components/canvas';
-import { LegalSheet, type LegalSheetKind } from '@/features/buyer-registration';
+import { LegalSheet, type LegalSheetKind } from '@/features/legal';
 
 import { signOut } from './sign-out';
 

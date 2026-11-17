@@ -1,9 +1,14 @@
 
-import { Link } from 'expo-router';
+import { Link, Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
-export default function HomeScreen() {
+/** The app opens on SCR-C-09 App launch (/launch). The API check below is kept, unused, for the team. */
+export default function Index() {
+  return <Redirect href="/launch" />;
+}
+
+export function HomeScreen() {
   const [message, setMessage] = useState('Connecting…');
 
   useEffect(() => {

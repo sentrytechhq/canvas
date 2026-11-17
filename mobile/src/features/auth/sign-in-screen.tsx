@@ -15,6 +15,7 @@ import {
   useToast,
 } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
+import { ConsentCheckbox, LegalSheet, type LegalSheetKind } from '@/features/legal';
 
 import { AuthLayout } from './auth-layout';
 import { DEMO_WRONG_PASSWORD, FAKE_DELAY_MS, type Role } from './sample';
@@ -41,6 +42,8 @@ const SUB_LINE: Record<Role, string> = {
  * States: Default, Wrong email or password (2513:13166), Submitting (2513:13199),
  * No connection (2513:13259: offline page banner, typed email kept, Try again).
  * The Account suspended state (2513:13226) is 2nd Semester and is not built.
+ * Consent line: "I agree to the Terms and Conditions and have read the Privacy Policy" on both
+ * tabs; the links open the shared Terms and Privacy sheets. Sign in is disabled until it is ticked.
  * Frontend only: any email works; the password "wrong" shows the error state.
  */
 export function SignInScreen() {
@@ -49,6 +52,10 @@ export function SignInScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
+  // Consent line on both tabs. Not in the B1.2/S1.2 spec or Figma yet: Sign in stays
+  // disabled until it is ticked (UI state only, nothing is recorded).
+  const [consent, setConsent] = useState(false);
+  const [sheet, setSheet] = useState<LegalSheetKind | null>(null);
   const [wrong, setWrong] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [demo, setDemo] = useState<StateKey>('live');
@@ -113,7 +120,12 @@ export function SignInScreen() {
           ) : null}
         </>
       }
-      overlay={<Toast message={toast.message} tone={params.notice === 'password-changed' ? 'success' : 'info'} />}>
+      overlay={
+        <>
+          <Toast message={toast.message} tone={params.notice === 'password-changed' ? 'success' : 'info'} />
+          <LegalSheet kind={sheet} onClose={() => setSheet(null)} />
+        </>
+      }>
       <View style={styles.header}>
         <BrandMark />
         <Text style={[CanvasType.heading, styles.title]} accessibilityRole="header">
@@ -162,10 +174,12 @@ export function SignInScreen() {
         </Text>
       </View>
 
+      <ConsentCheckbox checked={consent} onChange={setConsent} onOpen={setSheet} disabled={submitting} />
+
       <Button
         label={submitting ? 'Signing in…' : 'Sign in'}
         fullWidth
-        disabled={submitting || !email.trim() || !password}
+        disabled={submitting || !email.trim() || !password || !consent}
         onPress={submit}
       />
 

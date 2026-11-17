@@ -28,3 +28,4 @@ export { SegmentedControl } from './segmented-control';
 export { SelectField } from './select-field';
 export { TextArea } from './text-area';
 export { FileUpload } from './file-upload';
+export { Spinner } from './spinner';
