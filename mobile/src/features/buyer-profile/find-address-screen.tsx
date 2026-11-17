@@ -23,13 +23,13 @@ export function FindAddressScreen() {
   const results = q ? SAMPLE_PLACES.filter((p) => p.toLowerCase().includes(q)) : [];
 
   return (
-    <Screen title="Find address" onBack={() => router.back()}>
+    <Screen plain title="Find address" onBack={() => router.back()}>
       <View style={styles.search}>
-        <Icon name="location_on" size={20} color={CanvasColors.statusErrorBorder} />
+        <Icon name="search" size={20} color={CanvasColors.textSecondary} />
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search for an address"
+          placeholder="Search address"
           placeholderTextColor={CanvasColors.textPlaceholder}
           accessibilityLabel="Search for an address"
           autoFocus
@@ -94,10 +94,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     height: 48,
-    paddingHorizontal: 12,
-    borderRadius: CanvasRadius.field,
-    borderWidth: 1,
-    borderColor: CanvasColors.borderControl,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: CanvasColors.borderSubtle,
     backgroundColor: CanvasColors.surfaceDefault,
   },
   input: {
@@ -105,6 +104,7 @@ const styles = StyleSheet.create({
     color: CanvasColors.textPrimary,
   },
   list: {
+    margin: 16,
     backgroundColor: CanvasColors.surfaceDefault,
     borderRadius: CanvasRadius.card,
     borderWidth: 1,
@@ -134,6 +134,7 @@ const styles = StyleSheet.create({
   center: {
     textAlign: 'center',
     paddingVertical: 24,
+    paddingHorizontal: 16,
   },
   picked: {
     marginTop: 8,
