@@ -19,15 +19,17 @@ type ScreenProps = {
   overlay?: ReactNode;
   /** White page with flat rows instead of grey page with cards (Saved addresses, Find address). */
   plain?: boolean;
+  /** Replaces the standard top bar (Find address draws back arrow, pin and search in one row). */
+  topBar?: ReactNode;
   children: ReactNode;
 };
 
 /** Grey screen (#F1F1F1) with the Sub page top bar and scrolling cards (High-Fidelity layout). */
-export function Screen({ title, onBack, topAction, header, footer, overlay, plain, children }: ScreenProps) {
+export function Screen({ title, onBack, topAction, header, footer, overlay, plain, topBar, children }: ScreenProps) {
   return (
     <View style={[styles.screen, plain && styles.plainScreen]}>
       <StatusBar style="dark" />
-      <TopBar title={title} onBack={onBack} action={topAction} />
+      {topBar ?? <TopBar title={title} onBack={onBack} action={topAction} />}
       {header}
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, plain && styles.plainContent]} keyboardShouldPersistTaps="handled">
         {children}
