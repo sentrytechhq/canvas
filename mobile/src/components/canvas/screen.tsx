@@ -17,17 +17,19 @@ type ScreenProps = {
   footer?: ReactNode;
   /** Absolute layers such as a Toast. */
   overlay?: ReactNode;
+  /** White page with flat rows instead of grey page with cards (Saved addresses, Find address). */
+  plain?: boolean;
   children: ReactNode;
 };
 
 /** Grey screen (#F1F1F1) with the Sub page top bar and scrolling cards (High-Fidelity layout). */
-export function Screen({ title, onBack, topAction, header, footer, overlay, children }: ScreenProps) {
+export function Screen({ title, onBack, topAction, header, footer, overlay, plain, children }: ScreenProps) {
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, plain && styles.plainScreen]}>
       <StatusBar style="dark" />
       <TopBar title={title} onBack={onBack} action={topAction} />
       {header}
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, plain && styles.plainContent]} keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
       {footer}
@@ -37,6 +39,13 @@ export function Screen({ title, onBack, topAction, header, footer, overlay, chil
 }
 
 const styles = StyleSheet.create({
+  plainScreen: {
+    backgroundColor: CanvasColors.surfaceDefault,
+  },
+  plainContent: {
+    padding: 0,
+    gap: 0,
+  },
   screen: {
     flex: 1,
     backgroundColor: CanvasColors.bgPrimary,

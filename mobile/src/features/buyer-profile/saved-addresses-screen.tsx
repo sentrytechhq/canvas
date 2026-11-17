@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ConfirmDialog, Icon, Screen, Toast, useToast } from '@/components/canvas';
-import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
+import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { addressNotice, savedAddresses } from './address-store';
 
@@ -28,17 +28,22 @@ export function SavedAddressesScreen() {
   }, [notice, showToast]);
 
   return (
-    <Screen title="Saved addresses" onBack={() => router.back()} overlay={<Toast message={toast.message} />}>
+    <Screen plain title="Saved addresses" onBack={() => router.back()} overlay={<Toast message={toast.message} />}>
       <View style={styles.group}>
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push({ pathname: '/address/find', params: { returnTo: '/address' } })}
-          style={({ pressed }) => [styles.row, list.length > 0 && styles.divider, pressed && styles.pressed]}>
-          <Icon name="add" size={20} />
-          <Text style={[CanvasType.body, styles.text]}>Add new</Text>
+          style={({ pressed }) => [styles.row, styles.divider, pressed && styles.pressed]}>
+          <View style={styles.plus}>
+            <Icon name="add" size={16} color={CanvasColors.textSecondary} />
+          </View>
+          <View style={styles.body}>
+            <Text style={[CanvasType.label, styles.text]}>Add new</Text>
+            <Text style={[CanvasType.helper, styles.muted]}>Save your favorite places</Text>
+          </View>
         </Pressable>
         {list.map((entry, index) => (
-          <View key={entry.id} style={[styles.row, index < list.length - 1 && styles.divider]}>
+          <View key={entry.id} style={[styles.row, styles.divider]}>
             <Icon name="location_on" size={20} color={CanvasColors.statusErrorBorder} />
             <View style={styles.body}>
               <Text style={[CanvasType.label, styles.text]}>{entry.name}</Text>
@@ -87,11 +92,15 @@ export function SavedAddressesScreen() {
 
 const styles = StyleSheet.create({
   group: {
-    backgroundColor: CanvasColors.surfaceDefault,
-    borderRadius: CanvasRadius.card,
-    borderWidth: 1,
-    borderColor: CanvasColors.borderSubtle,
     paddingHorizontal: 16,
+  },
+  plus: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: CanvasColors.buttonDisabledFill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   row: {
     flexDirection: 'row',
@@ -124,5 +133,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     paddingVertical: 32,
+    paddingHorizontal: 16,
   },
 });
