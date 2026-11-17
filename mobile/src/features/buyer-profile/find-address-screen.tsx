@@ -2,6 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { BottomSheet, Button, Icon, Screen } from '@/components/canvas';
 import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
 
@@ -15,6 +17,7 @@ import { SAMPLE_PLACES } from './address-store';
  * Results come from a fixed sample list (no map or address service).
  */
 export function FindAddressScreen() {
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ returnTo?: string }>();
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
@@ -23,25 +26,35 @@ export function FindAddressScreen() {
   const results = q ? SAMPLE_PLACES.filter((p) => p.toLowerCase().includes(q)) : [];
 
   return (
-    <Screen title="Find address" onBack={() => router.back()}>
-      <View style={styles.search}>
-        <Icon name="location_on" size={20} color={CanvasColors.statusErrorBorder} />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search for an address"
-          placeholderTextColor={CanvasColors.textPlaceholder}
-          accessibilityLabel="Search for an address"
-          autoFocus
-          style={[CanvasType.body, styles.input]}
-        />
-        {query ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={10} onPress={() => setQuery('')}>
-            <Icon name="close" size={20} color={CanvasColors.textSecondary} />
-          </Pressable>
-        ) : null}
-      </View>
-
+    <Screen
+      plain
+      title="Find address"
+      onBack={() => router.back()}
+      topBar={
+        <View style={[styles.header, { paddingTop: insets.top }]}>
+          <View style={styles.headerRow}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()}>
+              <Icon name="arrow_back" color={CanvasColors.actionPrimary} />
+            </Pressable>
+            <Icon name="location_on" size={20} color={CanvasColors.statusErrorBorder} />
+            <Icon name="search" size={20} color={CanvasColors.textSecondary} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search address"
+              placeholderTextColor={CanvasColors.textPlaceholder}
+              accessibilityLabel="Search for an address"
+              autoFocus
+              style={[CanvasType.body, styles.input]}
+            />
+            {query ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={10} onPress={() => setQuery('')}>
+                <Icon name="close" size={20} color={CanvasColors.textSecondary} />
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
+      }>
       {!q ? (
         <Text style={[CanvasType.bodySmall, styles.muted, styles.center]}>Type to search for an address</Text>
       ) : results.length === 0 ? (
@@ -89,15 +102,26 @@ export function FindAddressScreen() {
 }
 
 const styles = StyleSheet.create({
+  header: {
+    backgroundColor: CanvasColors.surfaceDefault,
+    borderBottomWidth: 1,
+    borderBottomColor: CanvasColors.borderSubtle,
+  },
+  headerRow: {
+    height: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+  },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     height: 48,
-    paddingHorizontal: 12,
-    borderRadius: CanvasRadius.field,
-    borderWidth: 1,
-    borderColor: CanvasColors.borderControl,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: CanvasColors.borderSubtle,
     backgroundColor: CanvasColors.surfaceDefault,
   },
   input: {
@@ -105,6 +129,7 @@ const styles = StyleSheet.create({
     color: CanvasColors.textPrimary,
   },
   list: {
+    margin: 16,
     backgroundColor: CanvasColors.surfaceDefault,
     borderRadius: CanvasRadius.card,
     borderWidth: 1,
@@ -134,6 +159,7 @@ const styles = StyleSheet.create({
   center: {
     textAlign: 'center',
     paddingVertical: 24,
+    paddingHorizontal: 16,
   },
   picked: {
     marginTop: 8,

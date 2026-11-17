@@ -1,50 +1,28 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet } from 'react-native';
 
-import { CanvasColors } from '@/constants/theme';
+type BrandMarkProps = {
+  /** Display width; height follows the mark's 250 x 93 proportions. Figma lockup on Sign in is 119 wide. */
+  width?: number;
+};
 
 /**
- * Stand-in for the Canvas combination mark (basket icon + "Canvas" in Fugaz One).
- * The logo files are not exported from Figma yet, so it is drawn with text.
+ * Canvas combination mark (basket symbol + "Canvas" wordmark in Fugaz One), orange for white
+ * backgrounds. Exported whole from the Figma launch screen (2513:25817) as one SVG.
  */
-export function BrandMark() {
+export function BrandMark({ width = 119 }: BrandMarkProps) {
   return (
-    <View style={styles.row} accessibilityRole="image" accessibilityLabel="Canvas">
-      <View style={styles.icon}>
-        <Text style={styles.iconText}>C</Text>
-      </View>
-      <Text style={styles.word}>Canvas</Text>
-    </View>
+    <Image
+      source={require('@/assets/images/brand/canvas-mark-on-white.svg')}
+      contentFit="contain"
+      accessibilityLabel="Canvas"
+      style={[styles.mark, { width, height: Math.round((width * 93) / 250) + 2 }]}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  mark: {
     alignSelf: 'center',
-    gap: 8,
-  },
-  icon: {
-    width: 36,
-    height: 32,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-    borderTopLeftRadius: 3,
-    borderTopRightRadius: 3,
-    backgroundColor: CanvasColors.brandOrange,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconText: {
-    color: CanvasColors.actionOnPrimary,
-    fontSize: 20,
-    fontWeight: '800',
-    fontStyle: 'italic',
-  },
-  word: {
-    color: CanvasColors.brandOrange,
-    fontSize: 22,
-    fontWeight: '800',
-    fontStyle: 'italic',
   },
 });

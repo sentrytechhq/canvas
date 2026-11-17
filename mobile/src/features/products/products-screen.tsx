@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -13,6 +14,7 @@ import {
   type StatusTone,
 } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
+import { productImage } from '@/features/catalog/product-images';
 import { formatPeso } from '@/utils/format';
 
 import { CATEGORIES } from './catalog';
@@ -115,7 +117,11 @@ export function ProductsScreen() {
                 onPress={() => router.push({ pathname: '/seller-product/[productId]', params: { productId: p.id } })}
                 style={({ pressed }) => [styles.row, index > 0 && styles.divider, pressed && styles.pressed]}>
                 <View style={styles.thumb}>
-                  <Icon name="photo" color={CanvasColors.textSecondary} />
+                  {productImage(p.id) ? (
+                    <Image source={productImage(p.id)} contentFit="cover" style={styles.thumbImage} />
+                  ) : (
+                    <Icon name="photo" color={CanvasColors.textSecondary} />
+                  )}
                 </View>
                 <View style={styles.flex}>
                   <Text style={[CanvasType.sectionTitle, styles.name]} numberOfLines={1}>
@@ -188,7 +194,7 @@ const styles = StyleSheet.create({
   },
   list: {
     backgroundColor: CanvasColors.surfaceDefault,
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: CanvasColors.borderSubtle,
     overflow: 'hidden',
@@ -206,7 +212,12 @@ const styles = StyleSheet.create({
   pressed: {
     backgroundColor: CanvasColors.bgPrimary,
   },
+  thumbImage: {
+    width: 56,
+    height: 56,
+  },
   thumb: {
+    overflow: 'hidden',
     width: 56,
     height: 56,
     borderRadius: 6,

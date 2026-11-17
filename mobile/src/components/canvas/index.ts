@@ -22,6 +22,7 @@ export { RadioCard } from './radio-card';
 export { OrderCard } from './order-card';
 export { StatusTabs } from './status-tabs';
 export { BrandMark } from './brand-mark';
+export { Illustration, type IllustrationName } from './illustration';
 export { CodeInput } from './code-input';
 export { SegmentedControl } from './segmented-control';
 export { SelectField } from './select-field';

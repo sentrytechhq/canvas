@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Card, EmptyState, InfoRow, Screen, SkeletonCard } from '@/components/canvas';
+import { Card, EmptyState, Screen, SkeletonCard } from '@/components/canvas';
 import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
 import { deliveryAddress } from '@/features/buyer-profile';
 
@@ -60,20 +60,33 @@ export function StoreScreen({ previewId }: { previewId?: string } = {}) {
     <Screen title={store.name} onBack={back}>
       {picker}
       <View style={styles.banner} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <View style={styles.logo}>
-          <Text style={[CanvasType.heading, styles.logoText]}>{store.name.charAt(0)}</Text>
-        </View>
+        <Text style={[CanvasType.helper, styles.muted]}>Store banner image</Text>
       </View>
       <Card>
-        <Text style={[CanvasType.heading, styles.text]} accessibilityRole="header">
-          {store.name}
-        </Text>
-        <Text style={[CanvasType.bodySmall, styles.muted]}>{store.city}</Text>
-        {address ? <CoverageChip coverage={store.coverage} /> : null}
+        <View style={styles.head}>
+          <View style={styles.logo}>
+            <Text style={[CanvasType.heading, styles.logoText]}>{store.name.charAt(0)}</Text>
+          </View>
+          <View style={styles.headText}>
+            <Text style={[CanvasType.sectionTitle, styles.text]} accessibilityRole="header">
+              {store.name}
+            </Text>
+            {address ? <CoverageChip coverage={store.coverage} /> : null}
+          </View>
+        </View>
         <Text style={[CanvasType.bodySmall, styles.text]}>{store.description}</Text>
-        <InfoRow label="Address" value={store.address} />
-        <InfoRow label="Contact" value={store.contact} />
-        <InfoRow label="Hours" value={store.hours} />
+        {(
+          [
+            ['Address', store.address],
+            ['Contact', store.contact],
+            ['Hours', store.hours],
+          ] as const
+        ).map(([label, value]) => (
+          <View key={label} style={styles.infoRow}>
+            <Text style={[CanvasType.helper, styles.muted, styles.infoLabel]}>{label}</Text>
+            <Text style={[CanvasType.helper, styles.text, styles.infoValue]}>{value}</Text>
+          </View>
+        ))}
         <View style={styles.permit}>
           <Text style={[CanvasType.helper, expired ? styles.error : styles.text]}>
             {expired ? 'Business permit expired' : 'Business permit on file · Not verified by Canvas'}
@@ -112,20 +125,40 @@ const styles = StyleSheet.create({
   banner: {
     height: 96,
     borderRadius: CanvasRadius.card,
-    backgroundColor: CanvasColors.buttonPrimary,
+    backgroundColor: CanvasColors.buttonDisabledFill,
     justifyContent: 'flex-end',
     padding: 12,
+  },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  headText: {
+    flex: 1,
+    gap: 4,
+    alignItems: 'flex-start',
   },
   logo: {
     width: 56,
     height: 56,
-    borderRadius: 28,
-    backgroundColor: CanvasColors.surfaceDefault,
+    borderRadius: CanvasRadius.field,
+    backgroundColor: CanvasColors.brandOrange,
     alignItems: 'center',
     justifyContent: 'center',
   },
   logoText: {
-    color: CanvasColors.actionPrimary,
+    color: CanvasColors.actionOnPrimary,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  infoLabel: {
+    width: 56,
+  },
+  infoValue: {
+    flex: 1,
   },
   text: {
     color: CanvasColors.textPrimary,

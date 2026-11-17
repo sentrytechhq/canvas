@@ -20,6 +20,7 @@
 | SCR-B-13 | Password changed | [2513:21936](https://www.figma.com/design/MaqDL8Nk9ToODXvMnTAwMX/Canvas---Design-System?node-id=2513-21936) | Success toast | AC-B-035 |
 | SCR-B-15 Saved addresses | Empty | [2595:15294](https://www.figma.com/design/MaqDL8Nk9ToODXvMnTAwMX/Canvas---Design-System?node-id=2595-15294) | "Add new" row, "Save your favorite places" | AC-B-032 |
 | SCR-B-16 Find address | Default | [2595:15341](https://www.figma.com/design/MaqDL8Nk9ToODXvMnTAwMX/Canvas---Design-System?node-id=2595-15341) | Red pin and search bar, "Type to search for an address" | AC-B-032 |
+| SCR-B-16 / 17 header | Both | (same frames) | White header row (17 Nov 2026 build note): back arrow, red pin, search icon and "Search address" in one row, no title, no grey page behind the results. Behavior unchanged. | AC-B-032 |
 | SCR-B-17 Find address | Results | [2595:15395](https://www.figma.com/design/MaqDL8Nk9ToODXvMnTAwMX/Canvas---Design-System?node-id=2595-15395) | List of matching addresses | AC-B-032 |
 | SCR-B-18 Confirm address | Bottom sheet | [2595:15469](https://www.figma.com/design/MaqDL8Nk9ToODXvMnTAwMX/Canvas---Design-System?node-id=2595-15469) | "Are you sure this is the right address?" Back / Yes | AC-B-032 |
 | SCR-B-19 Add to saved places | Default | [2596:15279](https://www.figma.com/design/MaqDL8Nk9ToODXvMnTAwMX/Canvas---Design-System?node-id=2596-15279) | Form with address prefilled | AC-B-032 |

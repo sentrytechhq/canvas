@@ -1,84 +1,95 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Icon } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 const STEPS = ['Catalog', 'Cart', 'Checkout'] as const;
 
-/** Checkout step bar (SCR-B-05, Figma draws 3 steps). Steps before `current` show a check. */
+/**
+ * Step bar on Cart and Checkout (Figma SCR-B-05): three numbered circles on a line, labels
+ * underneath. Steps up to the current one are dark; the rest are grey and the line stays grey.
+ */
 export function StepBar({ current }: { current: (typeof STEPS)[number] }) {
   const at = STEPS.indexOf(current);
   return (
     <View style={styles.bar} accessibilityLabel={`Step ${at + 1} of ${STEPS.length}: ${current}`}>
-      {STEPS.map((step, i) => {
-        const done = i < at;
-        const active = i === at;
-        return (
-          <View key={step} style={styles.step}>
-            <View style={[styles.dot, (done || active) && styles.dotOn]}>
-              {done ? (
-                <Icon name="check" size={14} color={CanvasColors.actionOnPrimary} />
-              ) : (
-                <Text style={[CanvasType.helper, active ? styles.dotTextOn : styles.dotText]}>{i + 1}</Text>
-              )}
+      <View style={styles.track}>
+        {STEPS.map((step, i) => (
+          <View key={step} style={styles.trackPart}>
+            <View style={[styles.dot, i <= at ? styles.dotOn : styles.dotOff]}>
+              <Text style={[CanvasType.label, i <= at ? styles.dotTextOn : styles.dotTextOff]}>{i + 1}</Text>
             </View>
-            <Text style={[CanvasType.helper, active ? styles.labelOn : styles.label]}>{step}</Text>
-            {i < STEPS.length - 1 ? <View style={[styles.line, done && styles.lineOn]} /> : null}
+            {i < STEPS.length - 1 ? <View style={[styles.line, i < at && styles.lineOn]} /> : null}
           </View>
-        );
-      })}
+        ))}
+      </View>
+      <View style={styles.labels}>
+        {STEPS.map((step, i) => (
+          <Text
+            key={step}
+            style={[CanvasType.helper, styles.label, i === at && styles.labelOn, { textAlign: i === 0 ? 'left' : i === 1 ? 'center' : 'right' }]}>
+            {step}
+          </Text>
+        ))}
+      </View>
     </View>
   );
 }
 
+const DOT = 28;
+
 const styles = StyleSheet.create({
   bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 12,
+    gap: 6,
     backgroundColor: CanvasColors.surfaceDefault,
     borderBottomWidth: 1,
     borderBottomColor: CanvasColors.borderSubtle,
   },
-  step: {
-    flex: 1,
+  track: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+  },
+  trackPart: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
   },
   dot: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: CanvasColors.borderControl,
+    width: DOT,
+    height: DOT,
+    borderRadius: DOT / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   dotOn: {
-    backgroundColor: CanvasColors.actionPrimary,
-    borderColor: CanvasColors.actionPrimary,
+    backgroundColor: CanvasColors.buttonPrimary,
   },
-  dotText: {
-    color: CanvasColors.textSecondary,
+  dotOff: {
+    backgroundColor: CanvasColors.borderSubtle,
   },
   dotTextOn: {
     color: CanvasColors.actionOnPrimary,
   },
+  dotTextOff: {
+    color: CanvasColors.textSecondary,
+  },
+  line: {
+    flex: 1,
+    height: 2,
+    backgroundColor: CanvasColors.borderSubtle,
+  },
+  lineOn: {
+    backgroundColor: CanvasColors.buttonPrimary,
+  },
+  labels: {
+    flexDirection: 'row',
+  },
   label: {
+    flex: 1,
     color: CanvasColors.textSecondary,
   },
   labelOn: {
     color: CanvasColors.textPrimary,
-    fontWeight: '500',
-  },
-  line: {
-    flex: 1,
-    height: 1,
-    backgroundColor: CanvasColors.borderSubtle,
-  },
-  lineOn: {
-    backgroundColor: CanvasColors.actionPrimary,
   },
 });

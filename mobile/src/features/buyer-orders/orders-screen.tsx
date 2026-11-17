@@ -61,7 +61,7 @@ export function BuyerOrdersScreen() {
 
   return (
     <Screen
-      title="Orders"
+      title="My orders"
       header={
         <>
           <StatusTabs tabs={TABS} value={tab} onChange={setTab} />
@@ -95,6 +95,7 @@ export function BuyerOrdersScreen() {
       ) : (
         orders.map((order) => (
           <OrderCard
+            layout="totals"
             key={order.id}
             title={order.supplier}
             subtitle={`Order ${order.id} · ${order.placed}`}

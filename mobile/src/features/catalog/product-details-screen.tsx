@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -23,6 +24,7 @@ import { formatPeso } from '@/utils/format';
 
 import { leadLabel, productById, supplierById } from './catalog-data';
 import { CoverageChip } from './coverage-chip';
+import { productImage } from './product-images';
 
 type StateKey = 'default' | 'out-of-stock';
 
@@ -48,6 +50,7 @@ export function ProductDetailsScreen() {
   const [demo, setDemo] = useState<StateKey>(product && product.stock <= 0 ? 'out-of-stock' : 'default');
   const [quantity, setQuantity] = useState(1);
   const [photo, setPhoto] = useState(0);
+  const image = product ? productImage(product.id) : undefined;
   const toast = useToast();
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
@@ -126,7 +129,11 @@ export function ProductDetailsScreen() {
       }>
       <View>
         <View style={styles.photo} accessibilityLabel={`Photo ${photo + 1} of ${PHOTO_COUNT}`}>
-          <Icon name="photo" size={48} color={CanvasColors.textDisabled} />
+          {image ? (
+            <Image source={image} contentFit="cover" style={styles.photoImage} />
+          ) : (
+            <Icon name="photo" size={48} color={CanvasColors.textDisabled} />
+          )}
           <Text style={[CanvasType.helper, styles.counter]}>
             {photo + 1} / {PHOTO_COUNT}
           </Text>
@@ -138,8 +145,9 @@ export function ProductDetailsScreen() {
               accessibilityRole="button"
               accessibilityLabel={`Show photo ${i + 1}`}
               onPress={() => setPhoto(i)}
-              style={[styles.thumb, i === photo && styles.thumbActive]}
-            />
+              style={[styles.thumb, i === photo && styles.thumbActive]}>
+              {image ? <Image source={image} contentFit="cover" style={styles.thumbImage} /> : null}
+            </Pressable>
           ))}
         </ScrollView>
       </View>
@@ -217,6 +225,14 @@ export function ProductDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
+  photoImage: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: CanvasRadius.card,
+  },
+  thumbImage: {
+    flex: 1,
+    borderRadius: 6,
+  },
   photo: {
     height: 220,
     borderRadius: CanvasRadius.card,
@@ -258,7 +274,7 @@ const styles = StyleSheet.create({
     color: CanvasColors.textLink,
   },
   price: {
-    color: CanvasColors.brandOrange,
+    color: CanvasColors.textPrimary,
   },
   priceRow: {
     flexDirection: 'row',

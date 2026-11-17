@@ -9,6 +9,7 @@ import {
   Card,
   Divider,
   Icon,
+  Illustration,
   InfoRow,
   Screen,
   StatusChip,
@@ -89,9 +90,7 @@ export function ConfirmationScreen() {
         </ActionBar>
       }>
       <View style={styles.hero}>
-        <View style={styles.illustration} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Icon name="check_circle" size={72} color={CanvasColors.statusSuccessBorder} />
-        </View>
+        <Illustration name="order-placed" />
         <Text style={[CanvasType.heading, styles.center]} accessibilityRole="header">
           Thank you, your order was placed
         </Text>

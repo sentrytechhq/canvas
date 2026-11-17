@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -19,6 +20,7 @@ import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
 import { formatPeso } from '@/utils/format';
 
 import { cartLines, removeLine, setLineQty, supplierCarts } from './cart-store';
+import { productImage } from '@/features/catalog/product-images';
 import { StepBar } from './step-bar';
 
 type StateKey = 'default' | 'address' | 'unavailable' | 'price' | 'invalid';
@@ -159,7 +161,11 @@ export function CartScreen() {
               <Divider />
               <View style={styles.lineTop}>
                 <View style={styles.thumb}>
-                  <Icon name="photo" size={24} color={CanvasColors.textDisabled} />
+                  {productImage(line.productId) ? (
+                    <Image source={productImage(line.productId)} contentFit="cover" style={styles.thumbImage} />
+                  ) : (
+                    <Icon name="photo" size={24} color={CanvasColors.textDisabled} />
+                  )}
                 </View>
                 <View style={styles.flex}>
                   <Text style={[CanvasType.label, styles.text]}>{line.product.name}</Text>
@@ -177,16 +183,19 @@ export function CartScreen() {
               </View>
               <QuantityStepper
                 label={`Quantity (${line.product.unitPlural})`}
+                hideLabel
                 value={line.qty}
                 max={line.product.stock}
                 onChange={(v) => changeQty(line.productId, v, line.product.stock)}
                 error={qtyErrors[line.productId]}
               />
               <View style={styles.lineBottom}>
-                <Text accessibilityRole="button" onPress={() => removeLine(line.productId)} style={[CanvasType.label, styles.remove]}>
+                <Text accessibilityRole="button" onPress={() => removeLine(line.productId)} style={[CanvasType.label, styles.removeLink]}>
                   Remove
                 </Text>
-                <Text style={[CanvasType.label, styles.text]}>Subtotal {formatPeso(price * line.qty)}</Text>
+                <Text style={[CanvasType.bodySmall, styles.muted]}>
+                  Subtotal <Text style={[CanvasType.sectionTitle, styles.text]}>{formatPeso(price * line.qty)}</Text>
+                </Text>
               </View>
             </View>
           );
@@ -236,6 +245,10 @@ const styles = StyleSheet.create({
   remove: {
     color: CanvasColors.statusErrorText,
   },
+  removeLink: {
+    color: CanvasColors.textPrimary,
+    textDecorationLine: 'underline',
+  },
   flex: {
     flex: 1,
   },
@@ -251,7 +264,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
   },
+  thumbImage: {
+    width: 72,
+    height: 72,
+  },
   thumb: {
+    overflow: 'hidden',
     width: 72,
     height: 72,
     borderRadius: CanvasRadius.field,

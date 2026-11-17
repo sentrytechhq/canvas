@@ -122,7 +122,7 @@ export function DeliveryScreen() {
       header={<StepBar current="Checkout" />}
       footer={
         <ActionBar>
-          <Button label="Continue" fullWidth disabled={blockedByLimit || blockedByReach} onPress={next} />
+          <Button label="Continue to review" fullWidth disabled={blockedByLimit || blockedByReach} onPress={next} />
         </ActionBar>
       }
       overlay={<Toast message={toast.message} tone="error" bottom={120} />}>
@@ -268,8 +268,8 @@ export function DeliveryScreen() {
           hours of grace.
         </Text>
         <TextArea
-          label="Delivery note (optional)"
-          placeholder="Gate color, who receives the order, best time to call"
+          label="Notes to supplier (optional)"
+          placeholder="Gate code, who to call on arrival"
           value={note}
           onChangeText={setNote}
           maxLength={200}

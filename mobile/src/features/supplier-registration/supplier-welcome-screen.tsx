@@ -3,12 +3,11 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Icon, TopBar } from '@/components/canvas';
+import { Button, Illustration, TopBar } from '@/components/canvas';
 import { CanvasColors, CanvasRadius, CanvasSize, CanvasType } from '@/constants/theme';
 
 /**
  * SCR-S-13 Registration successful, supplier (S1.1, Figma 2652:15848).
- * The Figma illustration is not exported yet, so a check mark stands in for it.
  * The back arrow drawn in Figma is left out: going back would return to the
  * code screen, and "Set up your store" clears the history (navigation.md 2.2).
  */
@@ -21,9 +20,7 @@ export function SupplierWelcomeScreen() {
       <TopBar title="Create a seller account" />
 
       <View style={styles.body}>
-        <View style={styles.illustration} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Icon name="check_circle" size={72} color={CanvasColors.statusSuccessBorder} />
-        </View>
+        <Illustration name="welcome-supplier" style={styles.illustration} />
         <Text style={[CanvasType.heading, styles.title]} accessibilityRole="header">
           You are registered
         </Text>
@@ -57,12 +54,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   illustration: {
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    backgroundColor: CanvasColors.statusSuccessBg,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: 12,
   },
   title: {

@@ -11,6 +11,8 @@ type FileUploadProps = {
   hint?: string;
   /** Under the box, e.g. "Mayor's Permit, DTI or SEC · PNG, JPEG or PDF". */
   helper?: string;
+  /** Show the helper inside the box under the hint instead of below it (store setup). */
+  helperInside?: boolean;
   files: string[];
   onChange: (files: string[]) => void;
   /** Most files allowed; the box hides at the limit. */
@@ -28,6 +30,7 @@ export function FileUpload({
   label,
   hint = 'Tap to upload a photo or file',
   helper,
+  helperInside,
   files,
   onChange,
   max = 1,
@@ -61,11 +64,12 @@ export function FileUpload({
           accessibilityLabel={`${label}. ${hint}`}
           onPress={add}
           style={({ pressed }) => [styles.box, error ? styles.boxError : null, pressed && styles.pressed]}>
-          <Icon name="photo" size={24} color={CanvasColors.actionPrimary} />
-          <Text style={[CanvasType.bodySmall, styles.hint]}>{hint}</Text>
+          <Icon name="upload" size={24} color={CanvasColors.textPrimary} />
+          <Text style={[CanvasType.label, styles.hint]}>{hint}</Text>
+          {helperInside && helper ? <Text style={[CanvasType.helper, styles.helper]}>{helper}</Text> : null}
         </Pressable>
       )}
-      {helper ? <Text style={[CanvasType.helper, styles.helper]}>{helper}</Text> : null}
+      {helper && !helperInside ? <Text style={[CanvasType.helper, styles.helper]}>{helper}</Text> : null}
       <FieldError message={error} />
     </View>
   );
@@ -87,7 +91,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: CanvasColors.borderControl,
-    backgroundColor: CanvasColors.bgPrimary,
+    backgroundColor: CanvasColors.surfaceDefault,
   },
   boxError: {
     borderColor: CanvasColors.statusErrorBorder,
@@ -96,7 +100,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   hint: {
-    color: CanvasColors.textLink,
+    color: CanvasColors.textPrimary,
   },
   helper: {
     color: CanvasColors.textSecondary,

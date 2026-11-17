@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { Button, CodeInput, Notice, TextField } from '@/components/canvas';
+import { Button, CodeInput, TextField } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { AuthLayout } from './auth-layout';
@@ -179,10 +179,6 @@ export function ForgotPasswordScreen() {
           <Text accessibilityRole="link" onPress={() => setStep('email')} style={[CanvasType.bodySmall, styles.muted]}>
             Wrong email? Go back and edit it.
           </Text>
-          <Notice
-            title="Test mode"
-            message="No email is sent in this build."
-          />
         </>
       )}
     </AuthLayout>

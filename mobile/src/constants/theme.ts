@@ -72,7 +72,10 @@ export const MaxContentWidth = 800;
  * Use these names in Canvas screens instead of raw hex values.
  */
 export const CanvasColors = {
-  brandOrange: '#FF6800',
+  /** Brand orange verified in Figma v5: back arrows, active tab indicators, badges, logo, launch surface, accents. */
+  brandOrange: '#FE711D',
+  /** Product card price text only (Figma v5 and style guide 7.2). */
+  priceOrange: '#FF6800',
   /** Orange of the Canvas combination mark and the App launch screen (Figma 2513:25804). */
   logoOrange: '#FE711D',
   bgPrimary: '#F1F1F1',
@@ -146,7 +149,7 @@ export const CanvasRadius = {
   sheet: 24,
   actionBar: 20,
   /** Grouped cards on the High-Fidelity screens. */
-  card: 12,
+  card: 8,
 } as const;
 
 /** Fixed sizes (style guide 5.3 and 5.5). */

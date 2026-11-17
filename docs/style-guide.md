@@ -59,7 +59,8 @@ These are the Figma variables in the collection **Canvas Color** (one mode: Ligh
 
 | Token | Hex | Use |
 |---|---|---|
-| `brand/orange` | #FF6800 | Brand accent. Product card price. Not for body text (see 7.2). |
+| `brand/orange` | #FF6800 | Product card price text only (verified in Figma v5). Not for other body text (see 7.2). |
+| `brand/orange-ui` | #FE711D | Every other orange on the Figma v5 screens: see the per-element list in 3.1a. Added 17 Nov 2026 from Figma; the Color Tokens frame still lists only #FF6800. |
 | `bg/primary` | #F1F1F1 | Screen background (60%). |
 | `surface/default` | #FFFFFF | Cards, sheets, fields (30%). |
 | `action/primary` | #C94D00 | Focus ring on fields, ticked checkbox, active tab underline. |
@@ -83,6 +84,24 @@ These are the Figma variables in the collection **Canvas Color** (one mode: Ligh
 | `status/warning/bg` · `/border` | #FFF7DB · #CC9600 | Warning banners. |
 | `status/info/bg` · `/border` · `/text` | #EDF4FD · #2F6FD1 · #1D478C | Info banners. |
 | `status/success/bg` · `/border` · `/text` | #EAF6EE · #1E9150 · #126632 | Success banners and chips. |
+
+### 3.1a Orange per element (verified in Figma v5, 17 Nov 2026)
+
+Checked on the High-Fidelity v5 page (about 1,500 orange fills and strokes). Two oranges are in use; do not force one everywhere.
+
+| Element | Color | Evidence |
+|---|---|---|
+| Product card price text (catalog, store grid) | #FF6800 | 52 price texts, all #FF6800 |
+| Product details price (Default) | #121212 (not orange) | SCR-B-04 2513:15555 |
+| Top bar back arrow icon | #FE711D | 282 icon vectors |
+| Bottom nav active indicator, status bar tint | #FE711D | Active indicator in every nav item |
+| Cart count and notification badges | #FE711D | Badge frames |
+| Canvas logo and wordmark, launch surface, illustrations | #FE711D | 2563:15195, launch frame 2513:25804 |
+| Selected thumbnail border, supplier card accents | #FE711D | 2517:12780, 2517:12786 |
+| Order status tab underline, buyer | #FE711D | Active indicator |
+| Order status tab underline, seller (`Tab / All`) | #FF6800 in the component, #FE711D on `Tab / Pending` | Inconsistent in Figma. The app uses #FE711D; design to confirm. |
+
+In code: `brandOrange` = #FE711D, `priceOrange` = #FF6800 (product card price only).
 
 ### 3.2 Raw scales (reference only)
 
@@ -183,6 +202,7 @@ Edge-to-edge rules: backgrounds reach the screen edges; the status bar takes the
 |---|---|
 | Button | 8 |
 | Text field, dropdown, text area | 8 |
+| Card (grouped cards, order cards, list groups) | 8 (Figma v5; replaces the 12 used in the first build) |
 | Checkbox box | 4 (focus ring 6) |
 | Toast | 8 |
 | Bottom sheet | top corners 24 |
@@ -320,6 +340,8 @@ These are drawn frames, not Figma components: product card, order card, store ca
 ### 7.8 Icons
 
 Material Symbols names are used (for example `person`, `home`, `arrow_back`, `close`, `search`, `shopping_cart`, `check`, `error`, `schedule`). The App Bars page says the Shop, Store, Orders and Products icons are placeholders to swap for Material Symbols `home`, `storefront`, `receipt_long`, `inventory_2`.
+
+Decision 17 Nov 2026: all icons in the app are the outline style on every platform (iOS no longer uses filled SF Symbols), so one screen never mixes filled and outline icons. Figma v5 draws some icons filled (Account list: person, pin, lock, shield, document; notification type icons). The app keeps outline there; the Figma frames can be redrawn as outline when design chooses. Placeholders for photos use the camera outline; the upload box uses the upload arrow.
 
 ---
 
@@ -1668,7 +1690,7 @@ SCR-B-11 --Report a problem--> SCR-C-08 (B7.1) --Submit--> SCR-B-11 Awaiting buy
 
 | # | Gap | Ref |
 |---|---|---|
-| 1 | Figma note still says "completes after 72 hours" and 7 days; SRS text sets 168 hours after a Submitted report (BR-101). Dates on screen are samples. | AC-B-161 |
+| 1 | Figma note still says "completes after 72 hours" next to 7 days. Decision 17 Nov 2026: the app keeps the frozen rule, 7 days (168 hours) after a Submitted report (BR-101); nothing changes in the app. Figma text edited 17 Nov 2026 (72 hours changed to 7 days on 2513:19808, 2513:19816, 2513:20465, 2513:18717, 2513:19902 and the matching copies 2517:14689, 2517:14697, 2517:14784); the 72-hour redelivery and pickup texts are other rules and were not touched. Dates on screen are samples. | AC-B-161 |
 | 2 | Delivered question card: confirm button label not read. | Figma |
 | 3 | Completed text cuts at "or Dec 13"; check the full wording. | Figma |
 
@@ -2819,7 +2841,7 @@ All gaps copied from the component sections. Fix in the Figma frames or decide i
 
 | # | Gap | Ref |
 |---|---|---|
-| 1 | Figma note still says "completes after 72 hours" and 7 days; SRS text sets 168 hours after a Submitted report (BR-101). Dates on screen are samples. | AC-B-161 |
+| 1 | Figma note still says "completes after 72 hours" next to 7 days. Decision 17 Nov 2026: the app keeps the frozen rule, 7 days (168 hours) after a Submitted report (BR-101); nothing changes in the app. Figma text edited 17 Nov 2026 (72 hours changed to 7 days on 2513:19808, 2513:19816, 2513:20465, 2513:18717, 2513:19902 and the matching copies 2517:14689, 2517:14697, 2517:14784); the 72-hour redelivery and pickup texts are other rules and were not touched. Dates on screen are samples. | AC-B-161 |
 | 2 | Delivered question card: confirm button label not read. | Figma |
 | 3 | Completed text cuts at "or Dec 13"; check the full wording. | Figma |
 

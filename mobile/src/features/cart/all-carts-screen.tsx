@@ -89,6 +89,7 @@ export function AllCartsScreen() {
       {carts.length === 0 ? (
         <EmptyState
           icon="shopping_cart"
+          illustration="carts-empty"
           title="Still looking?"
           message="You haven’t added anything to your cart"
           actionLabel="Browse products"

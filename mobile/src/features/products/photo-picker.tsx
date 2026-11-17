@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -5,6 +6,7 @@ import { BottomSheet, FieldError, Icon } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 const MAX_PHOTOS = 9;
+const SAMPLE_PHOTO = require('@/assets/images/products/cement.jpg');
 
 type PhotoPickerProps = {
   count: number;
@@ -31,7 +33,7 @@ export function PhotoPicker({ count, onChange, error }: PhotoPickerProps) {
             accessibilityLabel={`Photo ${i + 1}${i === 0 ? ', cover' : ''}. Remove`}
             onPress={() => onChange(count - 1)}
             style={styles.photo}>
-            <Icon name="photo" color={CanvasColors.textSecondary} />
+            <Image source={SAMPLE_PHOTO} contentFit="cover" style={StyleSheet.absoluteFill} />
             {i === 0 ? <Text style={[CanvasType.helper, styles.cover]}>Cover</Text> : null}
           </Pressable>
         ))}
@@ -94,6 +96,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 8,
+    overflow: 'hidden',
     backgroundColor: CanvasColors.bgPrimary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -101,7 +104,9 @@ const styles = StyleSheet.create({
   cover: {
     position: 'absolute',
     bottom: 2,
-    color: CanvasColors.textSecondary,
+    color: CanvasColors.actionOnPrimary,
+    textShadowColor: CanvasColors.scrim,
+    textShadowRadius: 4,
   },
   add: {
     borderWidth: 1,
