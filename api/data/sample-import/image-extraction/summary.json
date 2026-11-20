@@ -1,0 +1,12 @@
+{
+  "product_rows": 150,
+  "unique_source_urls": 149,
+  "downloaded_product_images": 49,
+  "failed_product_images": 88,
+  "pending_product_images": 13,
+  "status_counts": {
+    "downloaded": 49,
+    "failed": 88,
+    "pending": 13
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "checkedAt": "2026-11-20T02:47:32.279Z",
+  "scope": "Read-only real database and route handlers; test-supplied identity. Device login and visual acceptance pending.",
+  "checks": [
+    {
+      "name": "Installed active catalog validates all 50 products",
+      "status": "passed",
+      "detail": {
+        "version": "canvas-product-catalog-20261120-v2",
+        "definitions": 199
+      }
+    },
+    {
+      "name": "Supplier list contains all 50 with four inactive",
+      "status": "passed",
+      "detail": {
+        "total": 50,
+        "active": 46,
+        "inactive": 4
+      }
+    },
+    {
+      "name": "Buyer sees exactly the 46 approved active products",
+      "status": "passed",
+      "detail": {
+        "visible": 46,
+        "synonymVersion": "canvas-search-synonyms-draft-v1"
+      }
+    },
+    {
+      "name": "All active detail responses and mobile mappings preserve imported values",
+      "status": "passed",
+      "detail": {
+        "detailsChecked": 46
+      }
+    },
+    {
+      "name": "Inactive details remain unavailable to buyers",
+      "status": "passed",
+      "detail": {
+        "hidden": 4
+      }
+    },
+    {
+      "name": "Store details provide hours and fulfillment",
+      "status": "passed",
+      "detail": {
+        "hours": 7,
+        "fulfillment": {
+          "lead_time_days": 6,
+          "offers_delivery": true,
+          "offers_pickup": false
+        }
+      }
+    },
+    {
+      "name": "Exact product search returns the expected product",
+      "status": "passed",
+      "detail": {
+        "matches": 12
+      }
+    },
+    {
+      "name": "Typo-tolerant search finds the door closer",
+      "status": "passed",
+      "detail": {
+        "matches": 4
+      }
+    },
+    {
+      "name": "Supplier-name search finds all 46 active listings",
+      "status": "passed"
+    },
+    {
+      "name": "Full, partial, case-insensitive and mistyped store names work through the mobile route alias",
+      "status": "passed",
+      "detail": {
+        "queries": 6,
+        "alias": "/catalog/products",
+        "unmatchedQueryEmpty": true
+      }
+    },
+    {
+      "name": "Category and brand filters return exact matching sets",
+      "status": "passed",
+      "detail": {
+        "categories": 11
+      }
+    },
+    {
+      "name": "Price filters and ascending/descending sorts work",
+      "status": "passed"
+    },
+    {
+      "name": "Pagination returns all 46 exactly once",
+      "status": "passed"
+    },
+    {
+      "name": "Shop options expose BuilderHunt categories and brands",
+      "status": "passed"
+    },
+    {
+      "name": "New synonym proposals remain uninstalled",
+      "status": "passed"
+    },
+    {
+      "name": "All 50 public image URLs return original image bytes",
+      "status": "passed",
+      "detail": {
+        "verified": 50
+      }
+    }
+  ]
+}

@@ -4,9 +4,17 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "dev": "tsx watch src/server.ts",
-    "typecheck": "tsc --noEmit --strict --module nodenext --target es2022 src/server.ts src/check-db.ts"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
+    "test:live": "tsx tests/live-database.ts --canvas-dev",
+    "worker": "tsx src/workers/run.ts",
+    "audit:verify": "tsx src/workers/audit-check.ts",
+    "worker:watch": "tsx src/workers/run.ts --watch",
+    "storage:configure": "tsx scripts/configure-storage.ts",
+    "start": "node dist/src/server.js",
+    "reference:import": "tsx scripts/import-reference-data.ts"
   },
   "keywords": [],
   "author": "",

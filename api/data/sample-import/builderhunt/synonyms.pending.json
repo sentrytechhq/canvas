@@ -1,0 +1,51 @@
+{
+  "kind": "synonyms",
+  "version": "canvas-search-synonyms-builderhunt-pending-v1",
+  "owner": "CANVAS",
+  "frozenOn": "2026-11-20",
+  "sources": [
+    {
+      "title": "BuilderHunt proposed search additions",
+      "reference": "4A review; activation requires separate approval.",
+      "retrievedOn": "2026-11-20"
+    }
+  ],
+  "rows": [
+    {
+      "term": "pinto",
+      "synonyms": [
+        "door"
+      ]
+    },
+    {
+      "term": "pintuan",
+      "synonyms": [
+        "door"
+      ]
+    },
+    {
+      "term": "bintana",
+      "synonyms": [
+        "window"
+      ]
+    },
+    {
+      "term": "doorknob",
+      "synonyms": [
+        "door knob"
+      ]
+    },
+    {
+      "term": "doorcloser",
+      "synonyms": [
+        "door closer"
+      ]
+    },
+    {
+      "term": "doorstopper",
+      "synonyms": [
+        "door stopper"
+      ]
+    }
+  ]
+}

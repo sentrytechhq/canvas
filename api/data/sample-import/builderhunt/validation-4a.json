@@ -1,0 +1,68 @@
+{
+  "products": 50,
+  "unique_ids": 50,
+  "unique_uuids": 50,
+  "unique_names": 50,
+  "missing_columns_values": [],
+  "csv_excel_mismatches": [],
+  "image_count": 50,
+  "missing_images": [],
+  "extra_images": [],
+  "uuid_mapping_issues": [],
+  "image_mapping_issues": [],
+  "categories": {
+    "Door Closers and Springs": 4,
+    "Door Signs and Plates": 2,
+    "Door Stops and Guards": 3,
+    "Door Viewers": 1,
+    "Hybrid Doors": 12,
+    "Laminated Doors": 2,
+    "Locks and Handles": 9,
+    "PVC Doors": 5,
+    "Steel and Exit Doors": 5,
+    "Windows": 1,
+    "Wooden Doors": 6
+  },
+  "brands": {
+    "Hafele": 15,
+    "Jbosch": 12,
+    "Ultra": 2,
+    "Generic": 2,
+    "Euro Ace": 1,
+    "King\u2019s Knight": 2,
+    "Prime": 5,
+    "Steelyes": 4,
+    "Maxim": 1,
+    "Kengi": 6
+  },
+  "units": {
+    "piece": 40,
+    "set": 10
+  },
+  "price_range": [
+    249.0,
+    34500.0
+  ],
+  "stock_range": [
+    80,
+    150
+  ],
+  "delivery_range": [
+    10,
+    40
+  ],
+  "total_stock": 5714,
+  "invalid_numeric": [],
+  "range_prices": 28,
+  "mojibake": [
+    {
+      "id": "CVS-002-011",
+      "name": "King\u00e2\u20ac\u2122s Knight High Door Lock Brass"
+    },
+    {
+      "id": "CVS-002-010",
+      "name": "King\u00e2\u20ac\u2122s Knight High Door Lock Stainless"
+    }
+  ],
+  "overlength_names": []
+}
