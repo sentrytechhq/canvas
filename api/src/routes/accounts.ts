@@ -1,3 +1,4 @@
+import { emailConfigured } from "../services/email";
 import {
   Router,
   type Request,
@@ -49,8 +50,7 @@ export function accountsRouter(pool: Pool) {
       if (
         !process.env.CANVAS_CODE_SECRET ||
         Buffer.byteLength(process.env.CANVAS_CODE_SECRET) < 32 ||
-        !process.env.GMAIL_USER ||
-        !process.env.GMAIL_APP_PASSWORD
+        !emailConfigured()
       )
         throw new ApiError(
           503,

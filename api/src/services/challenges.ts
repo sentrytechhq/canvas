@@ -1,27 +1,10 @@
 import type { Pool } from "pg";
-import nodemailer from "nodemailer";
+import { sendVerificationEmail } from "./email";
 import { randomUUID } from "node:crypto";
 import { transaction } from "../core/db";
 import { codeDigest, generateCode, matchesDigest } from "../core/crypto";
 import { ApiError } from "../core/errors";
 import { codeRequestLimit } from "../core/code-request-limit";
-let mailTransport: ReturnType<typeof nodemailer.createTransport> | undefined;
-
-function verificationMailer() {
-  return mailTransport ??= nodemailer.createTransport({
-    pool: true,
-    maxConnections: 2,
-    maxMessages: 100,
-    service: "gmail",
-    connectionTimeout: 15000,
-    greetingTimeout: 15000,
-    socketTimeout: 20000,
-    auth: {
-      user: process.env.GMAIL_USER,
-      pass: process.env.GMAIL_APP_PASSWORD,
-    },
-  });
-}
 function secret(): string {
   const value = process.env.CANVAS_CODE_SECRET;
   if (!value || Buffer.byteLength(value) < 32)
@@ -68,29 +51,7 @@ export async function issue(
       [id, userId, sessionId, purpose, digest, context],
     );
   });
-  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD)
-    throw new ApiError(
-      503,
-      "MAIL_UNAVAILABLE",
-      "Email delivery is unavailable; no business access has been granted.",
-    );
-  try {
-    const sent = await verificationMailer().sendMail({
-        from: process.env.GMAIL_USER,
-        to: email,
-        subject: "Canvas verification code",
-        text: `Your Canvas code is ${code}. It expires in five minutes.`,
-      });
-    if (!sent.accepted?.some((recipient: string | { address: string }) =>
-      (typeof recipient === "string" ? recipient : recipient.address).toLowerCase() === email.toLowerCase(),
-    )) throw new Error("Recipient was not accepted.");
-  } catch {
-    throw new ApiError(
-      503,
-      "MAIL_UNAVAILABLE",
-      "Email could not be sent; no business access has been granted.",
-    );
-  }
+  await sendVerificationEmail(email, code);
   await pool.query(
     "update canvas_private.email_challenges set delivered_at=clock_timestamp() where challenge_id=$1",
     [id],

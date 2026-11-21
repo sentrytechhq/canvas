@@ -1,3 +1,4 @@
+import { emailConfigured } from "../services/email";
 import express, { Router } from "express";
 import type { Pool } from "pg";
 import { z } from "zod";
@@ -152,8 +153,7 @@ export function supplierRegistrationRouter(pool: Pool) {
       if (
         !process.env.CANVAS_CODE_SECRET ||
         Buffer.byteLength(process.env.CANVAS_CODE_SECRET) < 32 ||
-        !process.env.GMAIL_USER ||
-        !process.env.GMAIL_APP_PASSWORD
+        !emailConfigured()
       )
         throw new ApiError(
           503,
