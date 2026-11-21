@@ -2,12 +2,15 @@ import { Pool, type PoolClient } from "pg";
 import { readFileSync } from "node:fs";
 import { measure } from './timing';
 export function createPool(): Pool {
-  if (!process.env.DATABASE_URL || !process.env.DATABASE_CA_PATH)
+  const inlineCa = process.env.DATABASE_CA_CERT?.trim();
+  const caPath = process.env.DATABASE_CA_PATH?.trim();
+  if (!process.env.DATABASE_URL || (!inlineCa && !caPath))
     throw new Error("Database connection and CA configuration required.");
   return new Pool({
     connectionString: process.env.DATABASE_URL,
     ssl: {
-      ca: readFileSync(process.env.DATABASE_CA_PATH, "utf8"),
+      // Hosted environments can supply PEM directly; local development can use a file.
+      ca: inlineCa ? inlineCa.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n') : readFileSync(caPath!, "utf8"),
       rejectUnauthorized: true,
     },
     max: 10,
