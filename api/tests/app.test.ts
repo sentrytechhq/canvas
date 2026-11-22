@@ -8,7 +8,7 @@ const fake = {
 it("preserves health without database access", async () => {
   const r = await request(createApp(fake)).get("/health");
   expect(r.status).toBe(200);
-  expect(r.body).toEqual({ ok: true, service: "canvas-api", signInPolicy: "email-otp" });
+  expect(r.body).toEqual({ ok: true, service: "canvas-api", signInPolicy: "email-otp", searchVersion: "sea-v3" });
 });
 it("denies profile reads before a bearer identity", async () => {
   const r = await request(createApp(fake)).get("/v1/buyer/profile");

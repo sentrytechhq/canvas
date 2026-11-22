@@ -15,8 +15,14 @@ it('formats string weekday codes in Monday-to-Sunday order without mutating data
 it('handles missing and malformed hours without undefined labels',()=>{
  expect(helpers.storeHours([])).toBe('Hours not provided');expect(helpers.storeHours([{day_of_week:'unknown',is_closed:false,opening_time:null,closing_time:'invalid'}])).toBe('Day not provided: Not provided–Not provided');
 });
-it('maps tiles to exact categories instead of matching the wrong prefix',()=>{
- expect(helpers.categoryForTile('Tiles')).toBe('Tiles and Flooring');expect(helpers.categoryForTile('Doors & hardware')).toBe('Hardware and Fasteners');expect(helpers.categoryForTile('Lumber')).toBe('Lumber and Wood');expect(helpers.categoryForTile('Cement')).toBe('Cement and Concrete');expect(helpers.categoryForTile('Tile Adhesives')).toBe('Tile Adhesives');
+it('groups available categories without exposing empty or invented categories',()=>{
+ const available=['Hybrid Doors','Locks and Handles','Tile Grout','Windows','New category'];
+ const groups=helpers.availableCategoryGroups(available);
+ expect(groups.find((g:any)=>g.name==='Doors & hardware').categories).toEqual(['Hybrid Doors','Locks and Handles']);
+ expect(groups.find((g:any)=>g.name==='Tiles & flooring').categories).toEqual(['Tile Grout']);
+ expect(groups.some((g:any)=>g.name==='Cement & masonry')).toBe(false);
+ expect(groups.flatMap((g:any)=>g.categories).sort()).toEqual([...available].sort());
+ expect(helpers.availableCategoryGroups([])).toEqual([]);
 });
 it.each(['buyer','supplier'] as const)('counts all unread %s notifications independently of list limit',async role=>{
  vi.mocked(identify).mockResolvedValue({id:'owner-id',role,sessionId:'session',token:''});

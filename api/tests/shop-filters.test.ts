@@ -38,7 +38,9 @@ describe('Shop catalog filters', () => {
     const [sql, params] = database.query.mock.calls[0] as unknown as [string, unknown[]];
     expect(sql).toContain('a.buyer_id=$19::uuid');
     expect(sql).toContain('zone.zone_count=1');
-    expect(params.slice(11)).toEqual([['Cement'], ['Brand A'], ['Antipolo City'], '100', '500', 'both', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', true]);
+    expect(params.slice(11, 20)).toEqual([['Cement'], ['Brand A'], ['Antipolo City'], '100', '500', 'both', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', true]);
+    expect(sql).toContain('search.document @@');
+    expect(sql).not.toContain('limit 500');
   });
   it('rejects coverage without an address and reversed price bounds', async () => {
     await expect(invoke({coverageOnly: 'true'})).rejects.toThrow('Choose a delivery address');

@@ -33,6 +33,14 @@
     {
       "file": "20261117182351_canvas_support_indexes.sql",
       "hostedVersion": "20261117182351"
+    },
+    {
+      "file": "20261122120223_catalog_search_algorithms.sql",
+      "hostedVersion": "20261122120223"
+    },
+    {
+      "file": "20261122123958_search_spelling_prefix.sql",
+      "hostedVersion": "20261122123958"
     }
   ]
 }

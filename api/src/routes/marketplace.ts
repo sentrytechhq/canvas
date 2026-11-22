@@ -7,7 +7,7 @@ import { uuid, mobile, money } from "../core/validation";
 import { ApiError, requireCondition as must } from "../core/errors";
 import { transaction } from "../core/db";
 import { catalog, location } from "../services/datasets";
-import { rank, searchExpression, tokens } from "../services/search";
+import { appliedSynonyms, correctQuery, rank, SEARCH_VERSION, searchExpression, spellingLookups, tokens } from "../services/search";
 import { cents } from "../core/money";
 import { audit } from "../core/audit";
 import { fingerprint } from "../core/crypto";
@@ -102,6 +102,8 @@ export function marketplaceRouter(pool: Pool) {
         }
       }
       const filterHash = fingerprint({
+        searchVersion: SEARCH_VERSION,
+        synonymDataset: process.env.CANVAS_SYNONYM_DATASET_VERSION ?? null,
         q: b.q,
         category: b.category,
         itemType: b.itemType,
@@ -124,38 +126,87 @@ export function marketplaceRouter(pool: Pool) {
         ).rows;
         synonyms = Object.fromEntries(terms.map((t) => [t.term, t.synonyms]));
       }
-      const expanded = searchExpression(normalizedQuery, synonyms);
-      // Bounded SQL candidate set followed by public-field TF-IDF/cosine ranking.
-      const rows = (
-        await pool.query(
-          `select p.*,s.store_name,${shopColumns},extensions.similarity(lower(p.name),lower($1)) as typo_score from public.product p join public.store s using(store_id) ${shopJoins}
-   where s.is_published and canvas_private.supplier_agreements(s.supplier_id,$9,$10,$11) and p.status in ('active','out_of_stock') and ($2::text is null or p.category=$2) and ($3::uuid is null or p.store_id=$3)
+      const parameters: unknown[] = [
+        normalizedQuery,
+        b.category ?? null,
+        b.storeId ?? null,
+        searchExpression(normalizedQuery, synonyms),
+        b.itemType ?? null,
+        JSON.stringify(specifications),
+        b.deliveryOnly === "true",
+        b.sort,
+        ...policyVersions(),
+        b.categories?.length ? b.categories : null, b.brands?.length ? b.brands : null, b.cities?.length ? b.cities : null, b.minPrice ?? null, b.maxPrice ?? null, b.shipping, b.addressId ?? null, buyer.id, b.coverageOnly === "true",
+      ];
+      const source = `from public.product p join public.store s using(store_id) ${shopJoins}`;
+      const eligible = `where s.is_published and canvas_private.supplier_agreements(s.supplier_id,$9,$10,$11) and p.status in ('active','out_of_stock') and ($2::text is null or p.category=$2) and ($3::uuid is null or p.store_id=$3)
    and ($5::text is null or p.item_type=$5) and p.specifications @> $6::jsonb and ($7::boolean=false or (p.max_deliverable_qty>0 and exists(select 1 from public.delivery_settings d where d.store_id=p.store_id and d.offers_delivery)))
    and ($12::text[] is null or p.category=any($12)) and ($13::text[] is null or p.brand=any($13)) and ($14::text[] is null or s.city_municipality=any($14))
    and ($15::numeric is null or p.price_per_pack>=$15) and ($16::numeric is null or p.price_per_pack<=$16)
    and ($17='any' or ($17='pickup' and d.offers_pickup and (not d.offers_delivery or p.max_deliverable_qty=0)) or ($17='delivery' and d.offers_delivery and not d.offers_pickup and p.max_deliverable_qty>0) or ($17='both' and d.offers_delivery and d.offers_pickup and p.max_deliverable_qty>0))
-   and ($20::boolean=false or (d.offers_delivery and p.max_deliverable_qty>0 and zone.zone_count=1))
-   and ($1='' or strpos(lower(p.name),$1)>0 or strpos(trim(regexp_replace(lower(normalize(s.store_name,NFKC)),'[^[:alnum:]]+',' ','g')),$1)>0 or to_tsvector('simple',p.name||' '||p.brand||' '||p.category||' '||p.description||' '||p.specifications::text||' '||s.store_name) @@ to_tsquery('simple',$4) or extensions.similarity(lower(p.name),lower($1))>=0.3 or extensions.word_similarity($1,lower(s.store_name))>=0.6)
-   order by case when $8='latest' then p.created_at end desc,case when $8='price_asc' then p.price_per_pack end asc,case when $8='price_desc' then p.price_per_pack end desc,case when $8='name' then p.name end asc,typo_score desc,p.product_id limit 500`,
-          [
-            normalizedQuery,
-            b.category ?? null,
-            b.storeId ?? null,
-            expanded,
-            b.itemType ?? null,
-            JSON.stringify(specifications),
-            b.deliveryOnly === "true",
-            b.sort,
-            ...policyVersions(),
-            b.categories?.length ? b.categories : null, b.brands?.length ? b.brands : null, b.cities?.length ? b.cities : null, b.minPrice ?? null, b.maxPrice ?? null, b.shipping, b.addressId ?? null, buyer.id, b.coverageOnly === "true",
-          ],
-        )
-      ).rows;
+   and ($20::boolean=false or (d.offers_delivery and p.max_deliverable_qty>0 and zone.zone_count=1))`;
+      const sql = `select p.*,s.store_name,${shopColumns},extensions.similarity(lower(p.name),lower($1)) as typo_score
+        ${source}
+        ${eligible}
+        and ($1='' or p.product_id in (
+          select search.product_id from canvas_private.product_search_documents search
+            where search.document @@ to_tsquery('simple',$4)
+          union
+          select search.product_id from canvas_private.product_search_documents search
+            where search.search_text like $21 escape '!'
+          union
+          select fuzzy.product_id from public.product fuzzy
+            join canvas_private.product_search_documents document using(product_id)
+            where lower(fuzzy.name) OPERATOR(extensions.%) $1
+              and extensions.similarity(lower(fuzzy.name),$1)>=0.65
+              and ($22='' or document.document @@ to_tsquery('simple',$22))
+        ))
+        order by case when $8='latest' then p.created_at end desc,
+          case when $8='price_asc' then p.price_per_pack end asc,
+          case when $8='price_desc' then p.price_per_pack end desc,
+          case when $8='name' then p.name end asc,p.product_id`;
+      const find = async (query: string) => {
+        const values = [...parameters];
+        values[0] = query;
+        values[3] = searchExpression(query, synonyms);
+        const escaped = query.replaceAll('!', '!!').replaceAll('%', '!%').replaceAll('_', '!_');
+        const requiredWords = tokens(query).filter(term => !/\d/u.test(term)).join(" ");
+        return (await pool.query(sql, [...values, '%' + escaped + '%', searchExpression(requiredWords, synonyms)])).rows;
+      };
+      let effectiveQuery = normalizedQuery;
+      let suggestion: string | null = null;
+      const queryTerms = spellingLookups(b.q);
+      if (queryTerms.length) {
+        const prefixes = [...new Set(tokens(b.q)
+          .filter(term => term.length >= 4 && term.length <= 100 && !/\d/u.test(term))
+          .map(term => [...term][0]! + "%"))];
+        const prefixConditions = prefixes.map((_, index) => `v.term like $${22 + index}`).join(" or ");
+        const vocabulary = (await pool.query(
+          `select v.term,count(distinct v.product_id)::int as frequency
+           ${source} join canvas_private.product_search_terms v on v.product_id=p.product_id
+           ${eligible} and $1::text<>'' and $4::text is not null and $8::text is not null
+           and (v.term=any($21::text[]) or v.term OPERATOR(extensions.%) any($21::text[]) or ${prefixConditions})
+           group by v.term order by v.term`,
+          [...parameters, queryTerms, ...prefixes],
+        )).rows;
+        suggestion = correctQuery(b.q, vocabulary, synonyms);
+      }
+      let rows = await find(suggestion ?? normalizedQuery);
+      if (suggestion && rows.length) effectiveQuery = suggestion;
+      else if (suggestion) {
+        suggestion = null;
+        rows = await find(normalizedQuery);
+      }
+      // Rank the complete eligible result set before slicing a page.
       const ranked = rank(
-        b.q,
+        effectiveQuery,
         rows.map((p) => ({
           id: p.product_id,
-          text: [p.name, p.brand, p.category, p.description, JSON.stringify(p.specifications), p.store_name].join(" "),
+          text: p.description,
+          fields: {
+            name: p.name, brand: p.brand, category: p.category, itemType: p.item_type,
+            specifications: JSON.stringify(p.specifications), store: p.store_name,
+          },
         })),
         synonyms,
       );
@@ -164,9 +215,9 @@ export function marketplaceRouter(pool: Pool) {
         b.sort === "latest"
           ? new Date(b2.created_at).getTime() - new Date(a.created_at).getTime() || a.product_id.localeCompare(b2.product_id)
           : b.sort === "price_asc"
-          ? Number(cents(a.price_per_pack) - cents(b2.price_per_pack))
+          ? Number(cents(a.price_per_pack) - cents(b2.price_per_pack)) || a.product_id.localeCompare(b2.product_id)
           : b.sort === "price_desc"
-            ? Number(cents(b2.price_per_pack) - cents(a.price_per_pack))
+            ? Number(cents(b2.price_per_pack) - cents(a.price_per_pack)) || a.product_id.localeCompare(b2.product_id)
             : b.sort === "name"
               ? a.name.localeCompare(b2.name) ||
                 a.product_id.localeCompare(b2.product_id)
@@ -178,7 +229,15 @@ export function marketplaceRouter(pool: Pool) {
       res.json({
         items: rows.slice(offset, offset + b.limit).map(withImages),
         nextCursor: next === null ? null : pageCursor(next, filterHash),
-        candidateLimit: 500,
+        candidateLimit: null,
+        total: rows.length,
+        search: {
+          version: SEARCH_VERSION,
+          query: b.q,
+          effectiveQuery,
+          suggestion,
+          synonyms: rows.length ? appliedSynonyms(effectiveQuery, synonyms) : [],
+        },
         synonymDataset: process.env.CANVAS_SYNONYM_DATASET_VERSION ?? null,
       });
     }),

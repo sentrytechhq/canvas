@@ -12,10 +12,23 @@ export function storeHours(hours?: StoreHour[]) {
   return [...hours].sort((a,b) => DAYS.indexOf(a.day_of_week) - DAYS.indexOf(b.day_of_week))
     .map(day => `${DAY_NAMES[day.day_of_week] ?? 'Day not provided'}: ${day.is_closed ? 'Closed' : time(day.opening_time) + '–' + time(day.closing_time)}`).join('\n');
 }
-/** Display tile labels map to exact catalog names, never prefix guesses. */
-const TILE_CATEGORIES: Record<string, string> = {
- Cement: 'Cement and Concrete', Steel: 'Steel Reinforcement', Lumber: 'Lumber and Wood', Roofing: 'Roofing',
- Plumbing: 'Plumbing', Electrical: 'Electrical', Paints: 'Paints and Coatings', Tiles: 'Tiles and Flooring',
- 'Doors & hardware': 'Hardware and Fasteners', Tools: 'Tools and Equipment', Safety: 'Safety Equipment', Other: 'Other',
-};
-export function categoryForTile(label: string) { return TILE_CATEGORIES[label] ?? label; }
+/** Groups use exact catalog categories, filtered against available products. */
+export const SHOP_CATEGORY_GROUPS = [
+  {name: 'Doors & hardware', icon: 'doors', categories: ['Hybrid Doors', 'Laminated Doors', 'PVC Doors', 'Steel and Exit Doors', 'Wooden Doors', 'Locks and Handles', 'Door Closers and Springs', 'Door Signs and Plates', 'Door Stops and Guards', 'Door Viewers']},
+  {name: 'Paints & wall preparation', icon: 'paints', categories: ['Paints and Coatings', 'Wall Preparation']},
+  {name: 'Boards & panels', icon: 'lumber', categories: ['Boards and Panels']},
+  {name: 'Tiles & flooring', icon: 'tiles', categories: ['Tile Adhesives', 'Tile Grout', 'Floor Adhesives', 'Floor Finishing']},
+  {name: 'Sealants & waterproofing', icon: 'plumbing', categories: ['Sealants and Firestopping', 'Waterproofing and Sealing']},
+  {name: 'Cement & masonry', icon: 'cement', categories: ['Cement and Concrete', 'Mortar and Plaster Additives', 'Sand and Aggregates', 'Concrete Formwork']},
+  {name: 'Safety equipment', icon: 'safety', categories: ['Safety Equipment']},
+  {name: 'Steel reinforcement', icon: 'steel', categories: ['Steel Reinforcement']},
+  {name: 'Windows', icon: 'doors', categories: ['Windows']},
+  {name: 'Furnishings & hygiene', icon: 'other', categories: ['Furnishings', 'Hygiene Equipment']},
+] as const;
+
+export function availableCategoryGroups(available: readonly string[]) {
+  const groups = SHOP_CATEGORY_GROUPS.map(group => ({...group, categories: group.categories.filter(category => available.includes(category)) as string[]}))
+    .filter(group => group.categories.length > 0);
+  const grouped = new Set<string>(SHOP_CATEGORY_GROUPS.flatMap(group => [...group.categories]));
+  return [...groups, ...available.filter(category => !grouped.has(category)).map(name => ({name, icon: 'other' as const, categories: [name]}))];
+}

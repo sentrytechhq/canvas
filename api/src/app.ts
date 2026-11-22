@@ -11,6 +11,7 @@ import { requestTiming } from './core/timing';
 import { authClient, budget, identify } from "./core/security";
 import { uuid, email } from "./core/validation";
 import { issue, verify } from "./services/challenges";
+import { SEARCH_VERSION } from "./services/search";
 import { commerceRouter } from "./routes/commerce";
 import { accountsRouter } from "./routes/accounts";
 import { marketplaceRouter } from "./routes/marketplace";
@@ -40,7 +41,7 @@ export function createApp(pool: Pool, testing?: TestingHarness) {
   app.use(requestTiming);
   app.use(express.json({ limit: "1mb" }));
   app.get("/health", (_req, res) =>
-    res.json({ ok: true, service: "canvas-api", signInPolicy: "email-otp" }),
+    res.json({ ok: true, service: "canvas-api", signInPolicy: "email-otp", searchVersion: SEARCH_VERSION }),
   );
   app.use("/v1", (req, _res, next) => {
     budget(pool, `ip:${req.ip}`, 100, 60).then(() => next(), next);

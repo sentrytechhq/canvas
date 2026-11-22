@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { Banner, BottomSheet, Button, Icon, Screen, SkeletonCard, StatusChip } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 import { useCanvasData } from '@/hooks/use-canvas-data';
+import { useActiveTabReset } from '@/hooks/use-active-tab-reset';
 import { formatPeso } from '@/utils/format';
 
 import { ProductEditorScreen, type EditableProduct } from './product-editor';
@@ -19,6 +20,13 @@ export function LiveProductsScreen() {
   const [category, setCategory] = useState('All');
   const [status, setStatus] = useState('All');
   const [filter, setFilter] = useState<'category' | 'status' | null>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  useActiveTabReset(useCallback(() => {
+    setCategory('All');
+    setStatus('All');
+    setFilter(null);
+    scroll.current?.scrollTo({y: 0, animated: false});
+  }, []));
   const store = useCanvasData<{province?: string; city_municipality?: string; barangay?: string; street?: string; contact_number?: string} | null>('/supplier/store');
   const fulfillment = useCanvasData<Record<string, unknown> | null>('/supplier/store/fulfillment');
   const incomplete = store.data === null || fulfillment.data === null || Boolean(store.data && (!store.data.province || !store.data.city_municipality || !store.data.barangay || !store.data.street || !store.data.contact_number));
@@ -26,6 +34,7 @@ export function LiveProductsScreen() {
   const visible = items.filter(product => (category === 'All' || product.category === category) && (status === 'All' || statusOf(product) === status));
   const options = filter === 'category' ? ['All', ...new Set(items.map(product => product.category))] : ['All', 'Active', 'Inactive', 'Out of stock'];
   return <Screen title="Products" topAction={<Button label="Add product" compact disabled={incomplete || store.loading || fulfillment.loading || Boolean(store.error || fulfillment.error)} onPress={() => router.push('/seller-product/new')} />}
+    scrollRef={scroll}
     header={items.length ? <View style={styles.filters}>{(['category', 'status'] as const).map(key => <Pressable key={key} accessibilityRole="button" accessibilityLabel={`Filter by ${key}`} onPress={() => setFilter(key)} style={styles.filter}>
       <Text style={styles.small}>{key === 'category' ? 'Category' : 'Status'}: {(key === 'category' ? category : status).replaceAll('_', ' ')}</Text><Icon name="expand_more" size={16} />
     </Pressable>)}</View> : undefined}

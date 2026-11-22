@@ -42,7 +42,18 @@ export type StoreRecord = {
   fulfillment?: { lead_time_days: number; offers_delivery: boolean; offers_pickup: boolean };
 };
 
-export type CatalogPage = { items: ProductRecord[]; nextCursor: string | null };
+export type CatalogPage = {
+  items: ProductRecord[];
+  nextCursor: string | null;
+  total?: number;
+  search?: {
+    version?: string;
+    query: string;
+    effectiveQuery: string;
+    suggestion: string | null;
+    synonyms: { term: string; alternatives: string[] }[];
+  };
+};
 
 export function catalogProduct(row: ProductRecord): CatalogProduct {
   return {
