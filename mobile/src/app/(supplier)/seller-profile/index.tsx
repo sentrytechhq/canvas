@@ -1,6 +1,3 @@
-import { EditProfileScreen } from '@/features/buyer-profile';
+import { LiveProfileScreen } from '@/features/buyer-profile/live-profile';
 
-/** SCR-S-11 Edit profile, supplier (S1.5). Same screen as the buyer, without Full name. */
-export default function SellerProfileRoute() {
-  return <EditProfileScreen role="seller" />;
-}
+export default function ProfileRoute() { return <LiveProfileScreen role="supplier" />; }

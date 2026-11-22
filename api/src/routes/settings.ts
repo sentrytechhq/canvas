@@ -2,7 +2,7 @@ import { Router } from "express";
 import type { Pool } from "pg";
 import { z } from "zod";
 import { wrap, actorFor } from "../core/http";
-import { uuid, mobile } from "../core/validation";
+import { uuid, mobile, savedAddress } from "../core/validation";
 import { ApiError, requireCondition as must } from "../core/errors";
 import { transaction } from "../core/db";
 import { location } from "../services/datasets";
@@ -40,23 +40,15 @@ export function settingsRouter(pool: Pool) {
       res.json({version, items: rows.map(row => row.name)});
     }),
   );
-  const address = z
-    .object({
-      province: z.string().trim().min(1).max(100),
-      cityMunicipality: z.string().trim().min(1).max(100),
-      barangay: z.string().trim().min(1).max(100),
-      street: z.string().trim().min(1).max(255),
-    })
-    .strict();
   r.patch(
     "/buyer/addresses/:id",
     wrap(async (req, res) => {
       const a = await actorFor(pool, req, "buyer"),
-        b = address.parse(req.body);
+        b = savedAddress.parse(req.body);
       await location(pool, b);
       const out = (
         await pool.query(
-          "update public.delivery_address set province=$3,city_municipality=$4,barangay=$5,street=$6 where address_id=$1 and buyer_id=$2 and archived_at is null returning *",
+          "update public.delivery_address set province=$3,city_municipality=$4,barangay=$5,street=$6,address_details=case when $7::boolean then $8 else address_details end where address_id=$1 and buyer_id=$2 and archived_at is null returning *",
           [
             uuid.parse(req.params.id),
             a.id,
@@ -64,6 +56,8 @@ export function settingsRouter(pool: Pool) {
             b.cityMunicipality,
             b.barangay,
             b.street,
+            b.addressDetails !== undefined,
+            b.addressDetails || null,
           ],
         )
       ).rows[0];

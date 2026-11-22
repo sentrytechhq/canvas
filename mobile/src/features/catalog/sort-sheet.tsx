@@ -1,6 +1,7 @@
-import { View, StyleSheet } from 'react-native';
+import { Pressable, Text, View, StyleSheet } from 'react-native';
 
-import { BottomSheet, RadioCard } from '@/components/canvas';
+import { BottomSheet } from '@/components/canvas';
+import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { SORT_OPTIONS, type SortKey } from './filters';
 
@@ -17,7 +18,9 @@ export function SortSheet({ visible, value, onPick, onClose }: SortSheetProps) {
     <BottomSheet visible={visible} title="Sort by" onClose={onClose}>
       <View style={styles.list} accessibilityRole="radiogroup">
         {SORT_OPTIONS.map((o) => (
-          <RadioCard key={o.key} label={o.label} selected={o.key === value} onPress={() => onPick(o.key)} />
+          <Pressable key={o.key} accessibilityRole="radio" accessibilityState={{selected: o.key === value}} onPress={() => onPick(o.key)} style={styles.option}>
+            <Text style={CanvasType.body}>{o.label}</Text><View style={[styles.radio, o.key === value && {borderColor: CanvasColors.brandOrange}]}>{o.key === value ? <View style={styles.dot} /> : null}</View>
+          </Pressable>
         ))}
       </View>
     </BottomSheet>
@@ -25,6 +28,9 @@ export function SortSheet({ visible, value, onPick, onClose }: SortSheetProps) {
 }
 
 const styles = StyleSheet.create({
+  option: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12},
+  radio: {width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: CanvasColors.borderControl, alignItems: 'center', justifyContent: 'center'},
+  dot: {width: 10, height: 10, borderRadius: 5, backgroundColor: CanvasColors.brandOrange},
   list: {
     gap: 8,
   },

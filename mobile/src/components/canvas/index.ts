@@ -27,5 +27,6 @@ export { CodeInput } from './code-input';
 export { SegmentedControl } from './segmented-control';
 export { SelectField } from './select-field';
 export { TextArea } from './text-area';
+export { DateOfBirthField } from './date-of-birth-field';
 export { FileUpload } from './file-upload';
 export { Spinner } from './spinner';

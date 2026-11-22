@@ -10,6 +10,7 @@ import { authClient, budget } from "../core/security";
 import { fingerprint, codeDigest, matchesDigest } from "../core/crypto";
 import { issue } from "../services/challenges";
 import { audit } from "../core/audit";
+import { sendEmailChangeNotice } from "../services/email";
 import { recoveryRequestPolicy } from "../core/code-request-limit";
 async function capability(
   pool: Pool,
@@ -288,7 +289,14 @@ async function apply(
       "Verification is expired, already used or unavailable.",
     );
   // Reserve once before external work. Ambiguous provider failure requires fresh verification.
-  const result = await authClient().auth.admin.updateUserById(
+  const client = authClient();
+  let oldEmail: string | undefined;
+  if (purpose === "email_change") {
+    const previous = await client.auth.admin.getUserById(cap.user_id);
+    oldEmail = previous.data.user?.email;
+    if (previous.error || !oldEmail) throw new ApiError(503, "ACCOUNT_CHANGE_UNAVAILABLE", "Verify again before retrying.");
+  }
+  const result = await client.auth.admin.updateUserById(
     cap.user_id,
     change ?? { email: cap.context.newEmail, email_confirm: true },
   );
@@ -313,4 +321,8 @@ async function apply(
       "ACCOUNT_CHANGE_UNAVAILABLE",
       "Account change could not be confirmed. Verify again before retrying.",
     );
+  if (oldEmail && oldEmail !== cap.context.newEmail) {
+    try { await sendEmailChangeNotice(oldEmail); }
+    catch { await transaction(pool, c => audit(c, {actor: cap.user_id, action: "email_change_notice_failed"})); }
+  }
 }

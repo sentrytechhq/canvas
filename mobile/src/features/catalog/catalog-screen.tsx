@@ -1,347 +1,96 @@
+import { KeyboardFrame, KeyboardScrollView } from '@/components/canvas/keyboard-layout';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
-
-import { Icon } from '@/components/canvas';
-import { CanvasColors, CanvasRadius, CanvasSize, CanvasType } from '@/constants/theme';
-
-import { CATEGORY_CHIPS, CATEGORY_TILES, SHOP_PICTURE_ORDER, TOP_BRANDS, searchProducts, type CatalogProduct } from './catalog-data';
+import { StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Banner, Button, SkeletonCard } from '@/components/canvas';
+import { CanvasColors, CanvasType } from '@/constants/theme';
+import { useCanvasData } from '@/hooks/use-canvas-data';
 import { CatalogHeader } from './catalog-header';
-import { FilterSheet } from './filter-sheet';
-import { NO_FILTERS, activeFilterCount, applyFilters, type Filters } from './filters';
+import { catalogProduct, type CatalogPage } from './live-catalog';
 import { ProductCard } from './product-card';
+import { FilterSheet } from './filter-sheet';
+import { SortSheet } from './sort-sheet';
+import { activeFilterCount, NO_FILTERS, type Filters, type SortKey } from './filters';
+import { ShopHero, ShopHomeSections, type ShopOptions } from './shop-home';
+import { ShopIcon } from './shop-assets';
+import { categoryForTile } from './shop-data';
+import { useUnreadNotifications } from '@/features/notifications/use-notifications';
 
-/**
- * SCR-B-02 Shop tab, buyer home (B2.1, B2.2). Follows the two Shop pictures of 16.11.2026:
- * - Default: orange header (search, bell, category chips, filter button), sample ad on orange,
- *   white sheet with "Shop by category" (two scrolling rows) and a "Top brands" card, then
- *   "Browse products" in a staggered two-column grid.
- * - Search results: same header with the typed words and the same grid, nothing else.
- * Only the main design is shown: no sample-state picker, loading or no-connection variants.
- * The ad leaves out "Try Project Costing" (Project Costing removed 07.11.2026); its button
- * scrolls to Browse products instead.
- */
+/** Connected SCR-B-02; US-B-006 / US-B-007, high fidelity v5/v6. */
 export function CatalogScreen() {
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
-  const [category, setCategory] = useState<string>('All');
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [filterOpen, setFilterOpen] = useState(false);
-  const scrollRef = useRef<ScrollViewInstance>(null);
+  const [sortOpen, setSortOpen] = useState(false);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [sort, setSort] = useState<SortKey>('relevance');
+  const [pages, setPages] = useState<{query: string; cursors: string[]}>();
+  const scroll = useRef<ScrollViewInstance>(null);
   const browseY = useRef(0);
-  const sheetY = useRef(0);
-
-  function changeQuery(text: string) {
-    setQuery(text);
-    if (!text) setSubmitted('');
-  }
-
-  function chooseCategory(name: string) {
-    setCategory(name);
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }
-
-  const filterCount = activeFilterCount(filters);
-  const browsing = !submitted && category === 'All' && filterCount === 0;
-  const found = searchProducts(submitted, category);
-  const results = applyFilters(found.results, filters, 'relevance');
-  const shown = browsing ? pictureOrder(results) : results;
-  const left = shown.filter((_, i) => i % 2 === 0);
-  const right = shown.filter((_, i) => i % 2 === 1);
-
-  const openProduct = (id: string) => router.push({ pathname: '/product/[productId]', params: { productId: id } });
-  const openStore = (id: string) => router.push({ pathname: '/store/[storeId]', params: { storeId: id } });
-
-  function card(p: CatalogProduct, index: number) {
-    return (
-      <ProductCard
-        key={p.id}
-        product={p}
-        showCoverage={false}
-        showInStock
-        specMatch={found.specMatch}
-        photoHeight={PHOTO_HEIGHTS[index % PHOTO_HEIGHTS.length]}
-        onPress={() => openProduct(p.id)}
-        onSupplierPress={() => openStore(p.supplierId)}
-      />
-    );
-  }
-
-  const grid = (
-    <View style={styles.masonry}>
-      <View style={styles.column}>{left.map((p, i) => card(p, i * 2))}</View>
-      <View style={styles.column}>{right.map((p, i) => card(p, i * 2 + 1))}</View>
-    </View>
-  );
-
-  return (
-    <View style={styles.screen}>
-      <CatalogHeader
-        query={query}
-        onChangeQuery={changeQuery}
-        onSubmit={() => setSubmitted(query.trim())}
-        unread={3}
-        chips={CATEGORY_CHIPS}
-        chip={category}
-        onChip={chooseCategory}
-        filterCount={filterCount}
-        onFilter={() => setFilterOpen(true)}
-      />
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        {browsing ? (
-          <>
-            <View style={styles.orange}>
-              <View style={styles.ad} accessibilityLabel="Sample ad">
-                <View style={styles.adBody}>
-                  <View style={styles.adTag}>
-                    <Text style={styles.adTagText}>SAMPLE AD</Text>
-                  </View>
-                  <Text style={[CanvasType.sectionTitle, styles.strong]}>Start your project with Canvas</Text>
-                  <Text style={[CanvasType.helper, styles.muted]}>Find building materials from suppliers near you.</Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => scrollRef.current?.scrollTo({ y: browseY.current, animated: true })}
-                    style={styles.adButton}>
-                    <Text style={[CanvasType.button, styles.adButtonText]}>Browse products</Text>
-                  </Pressable>
-                </View>
-                <View style={styles.adArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <Icon name="home" size={36} color={CanvasColors.actionPrimary} />
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.sheet} onLayout={(e) => (sheetY.current = e.nativeEvent.layout.y)}>
-              <View style={styles.section}>
-                <View style={styles.headRow}>
-                  <Text style={[CanvasType.sectionTitle, styles.strong]} accessibilityRole="header">
-                    Shop by category
-                  </Text>
-                  <Text style={[CanvasType.helper, styles.muted]}>Sample tiles</Text>
-                </View>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  <View style={styles.tileRows}>
-                    {[CATEGORY_TILES.slice(0, 6), CATEGORY_TILES.slice(6)].map((row, r) => (
-                      <View key={r} style={styles.tileRow}>
-                        {row.map((tile) => (
-                          <Pressable
-                            key={tile.name}
-                            accessibilityRole="button"
-                            onPress={() => chooseCategory(tile.name)}
-                            style={styles.tile}>
-                            <View style={styles.tileIcon}>
-                              <Icon name={tile.icon} size={24} color={CanvasColors.actionPrimary} />
-                            </View>
-                            <Text style={styles.tileText} numberOfLines={2}>
-                              {tile.name}
-                            </Text>
-                          </Pressable>
-                        ))}
-                      </View>
-                    ))}
-                  </View>
-                </ScrollView>
-
-                <View style={styles.brandCard}>
-                  <Text style={[CanvasType.sectionTitle, styles.strong]} accessibilityRole="header">
-                    Top brands
-                  </Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.brandRow}>
-                    {TOP_BRANDS.map((brand) => (
-                      <View key={brand.name} style={styles.brand}>
-                        <View style={styles.brandLogo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                          <Icon name="storefront" size={28} color={CanvasColors.actionPrimary} />
-                        </View>
-                        <Text style={[CanvasType.label, styles.strong]} numberOfLines={1}>
-                          {brand.name}
-                        </Text>
-                        <Text style={[CanvasType.helper, styles.muted]}>{brand.lead}</Text>
-                      </View>
-                    ))}
-                  </ScrollView>
-                </View>
-              </View>
-
-              <View style={styles.products} onLayout={(e) => (browseY.current = sheetY.current + e.nativeEvent.layout.y)}>
-                <Text style={[CanvasType.sectionTitle, styles.strong]} accessibilityRole="header">
-                  Browse products
-                </Text>
-                {grid}
-              </View>
-            </View>
-          </>
-        ) : (
-          <View style={styles.products}>{grid}</View>
-        )}
-      </ScrollView>
-      {filterOpen ? (
-        <FilterSheet
-          visible
-          value={filters}
-          onClose={() => setFilterOpen(false)}
-          onApply={(next) => {
-            setFilterOpen(false);
-            setFilters(next);
-          }}
-        />
-      ) : null}
-    </View>
-  );
-}
-
-/** Photo heights that make the two columns stagger like the picture (cement short, roofing tall). */
-const PHOTO_HEIGHTS = [110, 150, 150, 170, 130, 120];
-
-function pictureOrder(list: CatalogProduct[]) {
-  const rank = (id: string) => {
-    const i = SHOP_PICTURE_ORDER.indexOf(id);
-    return i === -1 ? SHOP_PICTURE_ORDER.length : i;
+  const options = useCanvasData<ShopOptions>('/buyer/shop-options');
+  const unreadNotifications = useUnreadNotifications('buyer');
+  const addresses = useCanvasData<{items: {address_id: string; city_municipality: string}[]}>('/buyer/addresses');
+  const [chosenAddress, setChosenAddress] = useState<string>();
+  const address = addresses.data?.items.find(item => item.address_id === chosenAddress) ?? addresses.data?.items[0];
+  const count = activeFilterCount(filters);
+  const isHome = !submitted && !count && sort === 'relevance';
+  const search = new URLSearchParams({limit: '100', q: submitted, sort: {'relevance': 'relevance', latest: 'latest', 'price-low': 'price_asc', 'price-high': 'price_desc'}[sort]});
+  if (filters.categories.length) search.set('categories', JSON.stringify(filters.categories));
+  if (filters.brands.length) search.set('brands', JSON.stringify(filters.brands));
+  if (filters.cities.length) search.set('cities', JSON.stringify(filters.cities));
+  if (filters.minPrice) search.set('minPrice', filters.minPrice);
+  if (filters.maxPrice) search.set('maxPrice', filters.maxPrice);
+  search.set('shipping', filters.shipping);
+  search.set('coverageOnly', String(filters.deliversOnly));
+  if (address) search.set('addressId', address.address_id);
+  const path = '/catalog/products?' + search;
+  const cursors = pages?.query === path ? pages.cursors : [];
+  const cursor = cursors.at(-1);
+  const result = useCanvasData<CatalogPage>(cursor ? path + '&cursor=' + encodeURIComponent(cursor) : path);
+  const shown = (result.data?.items ?? []).map(catalogProduct);
+  const chip = filters.categories.length === 1 ? filters.categories[0] : 'All';
+  const chooseCategory = (name: string) => {
+    const value = options.data?.categories.includes(name) ? name : categoryForTile(name);
+    setFilters(previous => ({...previous, categories: name === 'All' ? [] : [value]}));
   };
-  return [...list].sort((a, b) => rank(a.id) - rank(b.id));
+  function card(p: ReturnType<typeof catalogProduct>, index: number) {
+    const match = submitted && p.specs.find(spec => spec.value.toLowerCase().includes(submitted.toLowerCase()));
+    return <ProductCard key={p.id} product={p} showCoverage={Boolean(address)} showInStock specMatch={match ? match.value : undefined}
+      photoHeight={[110, 150, 150, 170, 130, 120][index % 6]}
+      onPress={() => router.push({pathname: '/product/[productId]', params: {productId: p.id, ...(address ? {addressId: address.address_id} : {})}})}
+      onSupplierPress={() => router.push({pathname: '/store/[storeId]', params: {storeId: p.supplierId, ...(address ? {addressId: address.address_id} : {})}})} />;
+  }
+  return <KeyboardFrame style={styles.screen}>
+    <KeyboardScrollView ref={scroll} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <View style={[styles.header, isHome && styles.homeHeader]}>
+        {isHome ? <Image source={require('../../../assets/images/shop/header-gradient.svg')} style={StyleSheet.absoluteFill} contentFit="fill" accessibilityLabel="" /> : null}
+        <CatalogHeader query={query} onChangeQuery={text => {setQuery(text); if (!text) setSubmitted('');}} onSubmit={() => setSubmitted(query.trim())}
+            unread={unreadNotifications} chips={['All', ...(options.data?.categories ?? ['Cement', 'Steel', 'Lumber', 'Tools', 'Electrical'])]} chip={chip} onChip={chooseCategory}
+          filterCount={count} onFilter={() => setFilterOpen(true)} onSort={!isHome ? () => setSortOpen(true) : undefined} transparent={isHome} />
+        {isHome ? <ShopHero onBrowse={() => scroll.current?.scrollTo({y: browseY.current, animated: true})} /> : null}
+      </View>
+      <View style={isHome ? styles.homeBody : undefined}>
+        {isHome ? <ShopHomeSections options={options.data} onCategory={chooseCategory} onBrand={brand => setFilters(previous => ({...previous, brands: [brand]}))} /> : null}
+        <View style={styles.products} onLayout={event => {browseY.current = event.nativeEvent.layout.y + (isHome ? 330 : 0);}}>
+          {isHome ? <Text style={styles.sectionTitle}>Browse products</Text> : null}
+          {result.loading ? <View style={styles.masonry}><View style={styles.column}><SkeletonCard /><SkeletonCard /></View><View style={styles.column}><SkeletonCard /><SkeletonCard /></View></View>
+            : result.error ? <Banner tone="error" title="Could not load products" message={result.error}><Button label="Try again" type="secondary" onPress={result.reload} /></Banner>
+            : shown.length ? <View style={styles.masonry}><View style={styles.column}>{shown.filter((_, i) => i % 2 === 0).map((p, i) => card(p, i * 2))}</View><View style={styles.column}>{shown.filter((_, i) => i % 2 === 1).map((p, i) => card(p, i * 2 + 1))}</View></View>
+            : <View style={styles.empty}><View style={styles.emptyIcon}><ShopIcon name="empty-search" size={32} /></View><Text style={styles.emptyTitle}>{submitted ? 'No results for “' + submitted + '”' : 'No products found'}</Text><Text style={styles.message}>Check the spelling or clear your filters.</Text><Button label="Clear filters" type="secondary" onPress={() => {setQuery(''); setSubmitted(''); setFilters(NO_FILTERS); setSort('relevance');}} /></View>}
+          {cursor ? <Button type="secondary" label="Previous page" onPress={() => setPages({query: path, cursors: cursors.slice(0, -1)})} /> : null}
+          {result.data?.nextCursor ? <Button type="secondary" label="Next page" onPress={() => setPages({query: path, cursors: [...cursors, result.data!.nextCursor!]})} /> : null}
+        </View>
+      </View>
+    </KeyboardScrollView>
+    {filterOpen ? <FilterSheet visible value={filters} options={options.data} addresses={addresses.data?.items} addressId={address?.address_id} onAddress={setChosenAddress} onApply={value => {setFilters(value); setFilterOpen(false);}} onClose={() => setFilterOpen(false)} /> : null}
+    <SortSheet visible={sortOpen} value={sort} onPick={value => {setSort(value); setSortOpen(false);}} onClose={() => setSortOpen(false)} />
+  </KeyboardFrame>;
 }
-
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: CanvasColors.bgPrimary,
-  },
-  scroll: {
-    paddingBottom: 32,
-  },
-  orange: {
-    backgroundColor: CanvasColors.logoOrange,
-    paddingHorizontal: CanvasSize.screenGutter,
-    paddingBottom: 36,
-  },
-  ad: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 16,
-    borderRadius: CanvasRadius.card,
-    backgroundColor: '#FFF3EA',
-  },
-  adBody: {
-    flex: 1,
-    gap: 4,
-    alignItems: 'flex-start',
-  },
-  adTag: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-    backgroundColor: CanvasColors.buttonPrimary,
-  },
-  adTagText: {
-    color: CanvasColors.actionOnPrimary,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  adButton: {
-    marginTop: 6,
-    paddingHorizontal: 14,
-    height: CanvasSize.buttonCompact,
-    justifyContent: 'center',
-    borderRadius: CanvasRadius.button,
-    backgroundColor: CanvasColors.buttonPrimary,
-  },
-  adButtonText: {
-    color: CanvasColors.actionOnPrimary,
-  },
-  adArt: {
-    width: 84,
-    height: 84,
-    borderRadius: CanvasRadius.card,
-    backgroundColor: '#FFE0C9',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sheet: {
-    marginTop: -20,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    overflow: 'hidden',
-    backgroundColor: CanvasColors.bgPrimary,
-  },
-  section: {
-    gap: 16,
-    padding: CanvasSize.screenGutter,
-    backgroundColor: CanvasColors.surfaceDefault,
-  },
-  products: {
-    gap: 12,
-    padding: CanvasSize.screenGutter,
-  },
-  headRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 8,
-  },
-  strong: {
-    color: CanvasColors.textPrimary,
-    fontWeight: '500',
-  },
-  muted: {
-    color: CanvasColors.textSecondary,
-  },
-  tileRows: {
-    gap: 12,
-  },
-  tileRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  tile: {
-    width: 64,
-    alignItems: 'center',
-    gap: 6,
-  },
-  tileIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: CanvasRadius.card,
-    backgroundColor: '#FFF0E5',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tileText: {
-    fontFamily: CanvasType.helper.fontFamily,
-    fontSize: 11,
-    lineHeight: 14,
-    color: CanvasColors.textPrimary,
-    textAlign: 'center',
-  },
-  brandCard: {
-    gap: 12,
-    padding: 16,
-    borderRadius: CanvasRadius.card,
-    borderWidth: 1,
-    borderColor: CanvasColors.borderSubtle,
-    backgroundColor: CanvasColors.surfaceDefault,
-  },
-  brandRow: {
-    gap: 12,
-  },
-  brand: {
-    width: 92,
-    gap: 2,
-  },
-  brandLogo: {
-    height: 84,
-    borderRadius: CanvasRadius.card,
-    backgroundColor: '#FFF0E5',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
-  },
-  masonry: {
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'flex-start',
-  },
-  column: {
-    flex: 1,
-    gap: 12,
-  },
+  screen: {flex: 1, backgroundColor: CanvasColors.bgPrimary}, scroll: {paddingBottom: 32}, header: {backgroundColor: CanvasColors.logoOrange}, homeHeader: {paddingBottom: 40},
+  homeBody: {marginTop: -24, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden'}, products: {gap: 12, padding: 16},
+  sectionTitle: {...CanvasType.sectionTitle, lineHeight: 21}, masonry: {flexDirection: 'row', alignItems: 'flex-start', gap: 12}, column: {flex: 1, minWidth: 0, gap: 12},
+  empty: {alignItems: 'center', paddingVertical: 72, gap: 16}, emptyIcon: {width: 72, height: 72, borderRadius: 36, backgroundColor: '#F0EEEB', alignItems: 'center', justifyContent: 'center'},
+  emptyTitle: {...CanvasType.title, textAlign: 'center'}, message: {...CanvasType.bodySmall, textAlign: 'center', color: CanvasColors.textSecondary},
 });

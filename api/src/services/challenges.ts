@@ -33,10 +33,10 @@ export async function issue(
       [userId],
     );
     const { rows } = await c.query(
-      `select (count(*) filter(where issued_at>clock_timestamp()-interval '15 minutes'))::int as sends,coalesce(max(issued_at)>clock_timestamp()-interval '60 seconds',false) as recent,coalesce(max(cooldown_until)>clock_timestamp(),false) as cooling from canvas_private.email_challenges where user_id=$1`,
-      [userId],
+      `select (count(*) filter(where issued_at>clock_timestamp()-interval '15 minutes' and ((purpose='login')=($2='login'))))::int as sends,coalesce(max(issued_at)>clock_timestamp()-interval '60 seconds',false) as recent,coalesce(max(cooldown_until)>clock_timestamp(),false) as cooling from canvas_private.email_challenges where user_id=$1`,
+      [userId, purpose],
     );
-    if (rows[0].sends >= codeRequestLimit(email) || rows[0].recent || rows[0].cooling)
+    if (rows[0].sends >= codeRequestLimit(purpose) || rows[0].recent || rows[0].cooling)
       throw new ApiError(
         429,
         "CODE_LIMIT",
@@ -95,6 +95,21 @@ export async function verify(
       r.attempts >= 5
     )
       return false;
+    // Account lock serializes failures across replacement codes and parallel devices.
+    if (r.purpose === "login") {
+      const failures = await c.query(
+        "select coalesce(sum(attempts),0)::int as failures from canvas_private.email_challenges where user_id=$1 and purpose='login' and issued_at>clock_timestamp()-interval '15 minutes' and issued_at>coalesce((select max(consumed_at) from canvas_private.email_challenges where user_id=$1 and purpose='login'),'-infinity'::timestamptz)",
+        [userId],
+      );
+      if (failures.rows[0].failures >= 5) return false;
+      if (!matchesDigest(digest, r.digest)) {
+        await c.query(
+          "update canvas_private.email_challenges set attempts=attempts+1,cooldown_until=case when $2>=4 then clock_timestamp()+interval '15 minutes' else cooldown_until end where challenge_id=$1",
+          [id, failures.rows[0].failures],
+        );
+        return false;
+      }
+    }
     if (!matchesDigest(digest, r.digest)) {
       await c.query(
         `update canvas_private.email_challenges set attempts=attempts+1,cooldown_until=case when attempts=4 then clock_timestamp()+interval '15 minutes' else cooldown_until end where challenge_id=$1`,
@@ -106,11 +121,11 @@ export async function verify(
       "update canvas_private.email_challenges set consumed_at=clock_timestamp() where challenge_id=$1",
       [id],
     );
-    await c.query(
-      "update canvas_private.verified_sessions set verified_at=clock_timestamp(),last_activity_at=clock_timestamp() where session_id=$1 and user_id=$2 and revoked_at is null",
-      [sessionId, userId],
+    const session = await c.query(
+      "update canvas_private.verified_sessions set verified_at=clock_timestamp(),last_activity_at=clock_timestamp(),absolute_expires_at=case when $3 then clock_timestamp()+interval '30 days' else absolute_expires_at end where session_id=$1 and user_id=$2 and revoked_at is null and absolute_expires_at>clock_timestamp() returning session_id",
+      [sessionId, userId, r.purpose === "login" && r.context?.remember === true],
     );
-    return true;
+    return Boolean(session.rowCount);
   });
   if (!outcome)
     throw new ApiError(

@@ -1,14 +1,18 @@
+import { KeyboardFrame, KeyboardScrollView } from '@/components/canvas/keyboard-layout';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   Button,
-  FileUpload,
+  Banner,
+  FieldError,
+  Icon,
+  Checkbox,
   MobileNumberField,
-  Notice,
+  DateOfBirthField,
   PasswordField,
   SelectField,
   TextField,
@@ -16,14 +20,16 @@ import {
 } from '@/components/canvas';
 import { CanvasColors, CanvasSize, CanvasType } from '@/constants/theme';
 import {
-  DEMO_TAKEN_EMAIL,
-  MESSAGES,
   checkField,
   formatDate,
   formatMobile,
   type RegistrationValues,
 } from '@/features/buyer-registration';
+import { SUPPLIER_AGREEMENT_VERSION } from '@/features/legal/supplier-agreement';
+import { buyerAgreements, errorMessage, isoDate, request, setChallenge, type Challenge } from '@/utils/canvas-api';
+import { selectCanvasFile } from '@/utils/canvas-files';
 import { ConsentCheckbox, LegalSheet, type LegalSheetKind } from '@/features/legal';
+import { permitFileError } from './permit-file';
 
 type Values = {
   email: string;
@@ -62,33 +68,18 @@ const TEXT = {
   storeName: 'Enter your store name.',
   storeTaken: 'This store name is already used. Try another name.',
   documentType: 'Choose a document type.',
-  document: 'Upload your business document.',
+  document: 'Upload your business permit to continue.',
   fileType: 'This file type is not accepted. Upload a PDF, PNG or JPEG file.',
   expiry: 'Enter the expiry date as MM/DD/YYYY.',
   expiryPast: 'This permit has expired. Upload a current permit.',
-  consent: 'Please tick the agreement to continue',
+  consent: 'Please click the agreement to continue',
 } as const;
-
-type StateKey = 'live' | 'field-errors' | 'password-errors' | 'terms' | 'file-type' | 'under-18';
-
-const STATES = [
-  { key: 'live', label: 'Live demo' },
-  { key: 'field-errors', label: 'Field errors' },
-  { key: 'password-errors', label: 'Password errors' },
-  { key: 'terms', label: 'Terms not ticked' },
-  { key: 'file-type', label: 'Wrong file type' },
-  { key: 'under-18', label: 'Under 18' },
-] as const;
-
-const UPLOAD_MS = 0;
-const SUBMIT_MS = 0;
-const CODE_SENT_MS = 2500;
 
 function parseDate(value: string) {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
   if (!m) return null;
   const d = new Date(Number(m[3]), Number(m[1]) - 1, Number(m[2]));
-  return d.getMonth() === Number(m[1]) - 1 ? d : null;
+  return d.getFullYear() === Number(m[3]) && d.getMonth() === Number(m[1]) - 1 && d.getDate() === Number(m[2]) ? d : null;
 }
 
 function check(field: Field, v: Values): string | undefined {
@@ -109,7 +100,8 @@ function check(field: Field, v: Values): string | undefined {
     case 'expiry': {
       const d = parseDate(v.expiry);
       if (!d) return TEXT.expiry;
-      return d < new Date() ? TEXT.expiryPast : undefined;
+      const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+      return isoDate(v.expiry) < today ? TEXT.expiryPast : undefined;
     }
     case 'consent':
       return v.consent ? undefined : TEXT.consent;
@@ -123,116 +115,163 @@ const ORDER: Field[] = ['email', 'mobile', 'dateOfBirth', 'storeName', 'password
  * Password errors 2747:41575, Terms not ticked 2513:22185, Wrong file type 2513:22214, Upload in
  * progress 2513:22239, Submitting 2513:22264, Under 18 2788:1218, Code sent 2729:5315, Supplier
  * Terms sheet 2874:12391, Privacy sheet 2874:12442. Then SCR-C-02 code and SCR-S-13 welcome.
- * Frontend only: demo email taken@email.com shows the taken state; nothing is uploaded.
  */
 export function SupplierRegistrationScreen() {
   const insets = useSafeAreaInsets();
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
-  const [demo, setDemo] = useState<StateKey>('live');
-  const [uploading, setUploading] = useState(false);
-  const [phase, setPhase] = useState<'editing' | 'submitting' | 'codeSent'>('editing');
+  const [phase, setPhase] = useState<'editing' | 'submitting'>('editing');
   const [sheet, setSheet] = useState<LegalSheetKind | null>(null);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
-  }, []);
+  const [supplierConsent, setSupplierConsent] = useState(false);
+  const [acceptedDocs, setAcceptedDocs] = useState({terms: false, privacy: false});
+  const [reviewed, setReviewed] = useState(false);
+  const [failure, setFailure] = useState<string>();
+  const selectedFile = useRef<{name: string; bytes: ArrayBuffer} | undefined>(undefined);
+  const attempt = useRef<{attemptId: string; capability: string; uploaded: boolean; expiresAt: number} | undefined>(undefined);
+  const running = useRef(false);
+  const touched = useRef(new Set<Field>());
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const [permitY, setPermitY] = useState(0);
+  const [fieldsY, setFieldsY] = useState(0);
+  const [permitStatus, setPermitStatus] = useState<'selected' | 'uploading' | 'uploaded'>('selected');
 
   const busy = phase !== 'editing';
   const set = <K extends Field>(field: K, value: Values[K]) => {
     setValues((v) => ({ ...v, [field]: value }));
-    setErrors((e) => ({ ...e, [field]: undefined }));
+    setErrors((e) => ({ ...e, [field]: field === 'email' || touched.current.has(field) ? check(field, {...values, [field]: value}) : undefined }));
   };
 
-  function chooseDemo(key: StateKey) {
-    setDemo(key);
-    const filled: Values = {
-      email: 'name@business.com',
-      mobile: '917 123 4567',
-      dateOfBirth: '01/15/1990',
-      storeName: 'ABC Hardware Store',
-      password: 'Canvas2026',
-      confirmPassword: 'Canvas2026',
-      documentType: "Mayor's Permit",
-      documents: ['permit-1.jpg'],
-      expiry: '01/03/2027',
-      consent: true,
-    };
-    if (key === 'live') {
-      setValues(EMPTY);
-      setErrors({});
-    } else if (key === 'field-errors') {
-      setValues({ ...filled, email: DEMO_TAKEN_EMAIL, storeName: 'BuildMart Supply', expiry: '01/03/2025' });
-      setErrors({ email: TEXT.emailTaken, mobile: TEXT.mobileTaken, storeName: TEXT.storeTaken, expiry: TEXT.expiryPast });
-    } else if (key === 'password-errors') {
-      setValues({ ...filled, password: 'short', confirmPassword: 'shorter' });
-      setErrors({ password: MESSAGES.passwordRule, confirmPassword: MESSAGES.passwordMismatch });
-    } else if (key === 'terms') {
-      setValues({ ...filled, consent: false });
-      setErrors({ consent: TEXT.consent });
-    } else if (key === 'file-type') {
-      setValues({ ...filled, documents: [] });
-      setErrors({ documents: TEXT.fileType });
-    } else {
-      setValues({ ...filled, dateOfBirth: '03/10/2012' });
-      setErrors({ dateOfBirth: MESSAGES.under18 });
+  async function pickPermit() {
+    if (running.current) return;
+    running.current = true;
+    setPhase('submitting');
+    setFailure(undefined);
+    try {
+      const file = await selectCanvasFile('permit');
+      if (file) {
+        const invalid = permitFileError(file.bytes);
+        if (invalid) {
+          setErrors(previous => ({...previous, documents: invalid}));
+          return;
+        }
+        selectedFile.current = file;
+        attempt.current = undefined;
+        setPermitStatus('selected');
+        set('documents', [file.name]);
+      }
+    } catch (error) {
+      setErrors(previous => ({...previous, documents: errorMessage(error)}));
+    } finally {
+      running.current = false;
+      setPhase('editing');
     }
   }
 
-  function upload(files: string[]) {
-    if (files.length > values.documents.length && demo === 'file-type') {
-      setErrors((e) => ({ ...e, documents: TEXT.fileType }));
+  function removePermit() {
+    if (running.current) return;
+    selectedFile.current = undefined;
+    attempt.current = undefined;
+    setPermitStatus('selected');
+    set('documents', []);
+    setErrors(previous => ({...previous, documents: TEXT.document}));
+    setFailure(undefined);
+  }
+
+  async function submit() {
+    if (running.current) return;
+    const found: Errors = {};
+    ORDER.forEach(field => touched.current.add(field));
+    ORDER.forEach(field => {
+      const message = check(field, values);
+      if (message) found[field] = message;
+    });
+    if (!supplierConsent) found.consent = 'Accept the Supplier agreement to continue.';
+    if (!selectedFile.current) found.documents = TEXT.document;
+    setErrors(found);
+    if (Object.keys(found).length || !selectedFile.current || !reviewed) {
+      if (found.email || found.mobile) scrollRef.current?.scrollTo({y: fieldsY, animated: true});
+      else if (found.documents) scrollRef.current?.scrollTo({y: fieldsY + permitY, animated: true});
       return;
     }
-    set('documents', files);
-    if (files.length > values.documents.length) {
-      setUploading(true);
-      timers.current.push(setTimeout(() => setUploading(false), UPLOAD_MS));
-    }
-  }
-
-  function submit() {
-    const found: Errors = {};
-    ORDER.forEach((f) => {
-      const message = check(f, values);
-      if (message) found[f] = message;
-    });
-    if (!found.email && values.email.trim().toLowerCase() === DEMO_TAKEN_EMAIL) found.email = TEXT.emailTaken;
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    running.current = true;
     setPhase('submitting');
-    timers.current.push(
-      setTimeout(() => {
-        setPhase('codeSent');
-        timers.current.push(
-          setTimeout(() => {
-            setPhase('editing');
-            router.push({ pathname: '/verify-code', params: { purpose: 'register-supplier', role: 'seller', email: values.email.trim() } });
-          }, CODE_SENT_MS),
-        );
-      }, SUBMIT_MS),
-    );
+    setFailure(undefined);
+    try {
+      if (!attempt.current || attempt.current.expiresAt <= Date.now()) {
+        const staged = await request<{attemptId: string; capability: string}>('/auth/suppliers/registration-attempts', 'POST', {
+          acceptances: [...buyerAgreements, {documentType: 'supplier_terms', version: SUPPLIER_AGREEMENT_VERSION}],
+        });
+        attempt.current = {...staged, uploaded: false, expiresAt: Date.now() + 55 * 60000};
+      }
+      const staged = attempt.current;
+      if (!staged.uploaded) {
+        setPermitStatus('uploading');
+        const status = await request<{uploaded: boolean}>('/auth/suppliers/registration-attempts/' + staged.attemptId,
+          'GET', undefined, undefined, {'Registration-Capability': staged.capability});
+        if (!status.uploaded) {
+          await request('/auth/suppliers/registration-attempts/' + staged.attemptId + '/permit', 'POST',
+            selectedFile.current.bytes, undefined, {'Registration-Capability': staged.capability});
+        }
+        staged.uploaded = true;
+      }
+      setPermitStatus('uploaded');
+      const challenge = await request<Challenge>('/auth/suppliers/register', 'POST', {
+        attemptId: staged.attemptId, capability: staged.capability,
+        email: values.email.trim(), mobile: '+63' + values.mobile.replace(/\D/g, ''),
+        dateOfBirth: isoDate(values.dateOfBirth), storeName: values.storeName.trim(),
+        password: values.password, passwordConfirmation: values.confirmPassword, expiryDate: isoDate(values.expiry),
+      });
+      if (challenge.delivery !== 'sent' || !challenge.challengeId) throw new Error('Missing challenge');
+      setChallenge({challenge, role: 'supplier', remember: false});
+      setValues(previous => ({...previous, password: '', confirmPassword: ''}));
+      router.push({pathname: '/verify-code', params: {purpose: 'register-supplier', role: 'seller', email: values.email.trim()}});
+    } catch (error) {
+      setFailure(errorMessage(error));
+      if (!attempt.current?.uploaded) {
+        setPermitStatus('selected');
+        setErrors(previous => ({...previous, documents: errorMessage(error)}));
+        scrollRef.current?.scrollTo({y: fieldsY + permitY, animated: true});
+      } else {
+        scrollRef.current?.scrollToEnd({animated: true});
+      }
+    } finally {
+      running.current = false;
+      setPhase('editing');
+    }
   }
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/sign-in'));
   const common = (f: Field) => ({ error: errors[f], disabled: busy });
+  function changeGeneralConsent(checked: boolean) {
+    if (checked) setSheet(!acceptedDocs.terms ? 'terms' : 'privacy');
+  }
 
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
       <TopBar title="Apply to sell on Canvas" onBack={busy ? undefined : back} />
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView style={styles.flex} contentContainerStyle={[styles.body, { paddingBottom: 32 + insets.bottom }]} keyboardShouldPersistTaps="handled">
+      <KeyboardFrame style={styles.flex}>
+        <KeyboardScrollView ref={scrollRef} style={styles.flex} contentContainerStyle={[styles.body, { paddingBottom: 32 + insets.bottom }]} keyboardShouldPersistTaps="handled">
           <View style={styles.intro}>
             <Text style={[CanvasType.heading, styles.text]} accessibilityRole="header">
-              Tell us about your business
+              {reviewed ? 'Tell us about your business' : 'Before you get started'}
             </Text>
-            <Text style={[CanvasType.bodySmall, styles.muted]}>Your documents are stored with your application.</Text>
+            <Text style={[CanvasType.bodySmall, styles.muted]}>
+              {reviewed ? 'Your documents are stored with your application.' : 'Please open each document below and scroll until you finish reading.'}
+            </Text>
           </View>
 
-          <View style={styles.fields}>
+          {!reviewed ? <>
+            <Button label="Read Terms and Conditions" onPress={() => setSheet('terms')} />
+            <Button label="Read Privacy Notice" onPress={() => setSheet('privacy')} />
+            <Button label="Read Supplier agreement" onPress={() => setSheet('supplier_terms')} />
+            <ConsentCheckbox checked={values.consent} onChange={changeGeneralConsent} onOpen={setSheet} />
+            <Checkbox checked={supplierConsent} onChange={checked => {
+              if (checked) setSheet('supplier_terms');
+            }} label="I agree to the Supplier development agreement" />
+            <Button label="Continue to registration" disabled={!values.consent || !supplierConsent} onPress={() => setReviewed(true)} />
+          </> : <>
+          <View style={styles.fields} onLayout={event => setFieldsY(event.nativeEvent.layout.y)}>
             <TextField
               label="Business email"
               placeholder="name@business.com"
@@ -241,17 +280,26 @@ export function SupplierRegistrationScreen() {
               keyboardType="email-address"
               autoCapitalize="none"
               autoComplete="email"
+              autoCorrect={false}
+              onBlur={() => {
+                touched.current.add('email');
+                setErrors(previous => ({...previous, email: check('email', values)}));
+              }}
               {...common('email')}
             />
             <MobileNumberField
               label="Mobile number"
-              placeholder="000 000 0000"
+              placeholder="912 345 6789"
               value={values.mobile}
               onChangeText={(t) => set('mobile', formatMobile(t))}
               maxLength={12}
+              onBlur={() => {
+                touched.current.add('mobile');
+                setErrors(previous => ({...previous, mobile: check('mobile', values)}));
+              }}
               {...common('mobile')}
             />
-            <TextField
+            <DateOfBirthField
               label="Date of birth"
               placeholder="MM/DD/YYYY"
               value={values.dateOfBirth}
@@ -286,17 +334,32 @@ export function SupplierRegistrationScreen() {
               error={errors.documentType}
               disabled={busy}
             />
-            <FileUpload
-              label="Business document"
-              hint="Tap to upload a photo or file"
-              helper={uploading ? `Uploading ${values.documents[values.documents.length - 1]}… Submit waits until it is done.` : "Mayor's Permit, DTI or SEC · PDF, PNG or JPEG"}
-              files={values.documents}
-              onChange={upload}
-              sampleName="permit"
-              error={errors.documents}
-            />
+            <View onLayout={event => setPermitY(event.nativeEvent.layout.y)} style={{gap: 8}}>
+              <Text style={[CanvasType.label, styles.text]}>Business Document</Text>
+              {!values.documents[0] ? <Text style={[CanvasType.helper, styles.muted]}>Required · PDF, PNG or JPEG · Maximum 10 MB</Text> : null}
+              {values.documents[0] ? <>
+                <Text style={[CanvasType.bodySmall, styles.text]}>{values.documents[0]}</Text>
+                {permitStatus !== 'selected' ? <Text accessibilityLiveRegion="polite" style={[CanvasType.helper, styles.muted]}>
+                  {permitStatus === 'uploaded' ? 'Uploaded successfully.' : 'Uploading document…'}
+                </Text> : null}
+                <Button label="Replace file" type="secondary" disabled={busy} onPress={() => void pickPermit()} />
+                <Button label="Remove file" type="tertiary" disabled={busy} onPress={removePermit} />
+              </> : <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Business document, required. Tap to upload a photo or file."
+                accessibilityState={{disabled: busy}}
+                disabled={busy}
+                onPress={() => void pickPermit()}
+                style={({pressed}) => [styles.uploadBox, errors.documents ? styles.uploadBoxError : null, (pressed || busy) && styles.uploadBoxMuted]}>
+                <Icon name="upload" size={24} color={CanvasColors.textPrimary} />
+                <Text style={[CanvasType.label, styles.text]}>Tap to upload a photo or file</Text>
+                <Text style={[CanvasType.helper, styles.muted]}>Mayor&apos;s Permit, DTI or SEC</Text>
+              </Pressable>}
+              <FieldError message={errors.documents} />
+            </View>
             <Text style={[CanvasType.helper, styles.muted]}>Only you and authorized Canvas team members can see your permit.</Text>
-            <TextField
+            <DateOfBirthField
+              datePurpose="expiry"
               label="Document expiry date"
               placeholder="MM/DD/YYYY"
               value={values.expiry}
@@ -306,10 +369,9 @@ export function SupplierRegistrationScreen() {
               {...common('expiry')}
             />
             <ConsentCheckbox
-              supplier
               checked={values.consent}
               disabled={busy}
-              onChange={(c) => set('consent', c)}
+              onChange={changeGeneralConsent}
               error={errors.consent}
               onOpen={setSheet}
             />
@@ -319,10 +381,11 @@ export function SupplierRegistrationScreen() {
             </Text>
           </View>
 
+          {failure && failure !== 'Check the submitted values.' ? <Banner tone="error" title={failure} /> : null}
           <Button
             label={busy ? 'Submitting application' : 'Submit application'}
             fullWidth
-            disabled={busy || uploading}
+            disabled={busy}
             onPress={submit}
             style={styles.submit}
           />
@@ -332,23 +395,35 @@ export function SupplierRegistrationScreen() {
               Sign in
             </Text>
           </Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          </>}
+        </KeyboardScrollView>
+      </KeyboardFrame>
 
-      {phase === 'codeSent' ? (
-        <View style={[styles.noticeWrap, { top: insets.top + 8 }]} pointerEvents="none">
-          <Notice
-            title="Canvas"
-            message={`We sent a 6-digit code to ${values.email.trim()}. It expires in 5 minutes.`}
-          />
-        </View>
-      ) : null}
-      <LegalSheet kind={sheet} supplier onClose={() => setSheet(null)} />
+      <LegalSheet kind={sheet} supplier onClose={() => setSheet(null)} onAccept={kind => {
+        if (kind === 'supplier_terms') { setSupplierConsent(true); return; }
+        const next = {...acceptedDocs, [kind]: true};
+        setAcceptedDocs(next);
+        set('consent', next.terms && next.privacy);
+      }} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  uploadBox: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 20,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderRadius: 8,
+    borderColor: CanvasColors.borderControl,
+    backgroundColor: CanvasColors.surfaceDefault,
+  },
+  uploadBoxError: {borderColor: CanvasColors.statusErrorBorder},
+  uploadBoxMuted: {opacity: 0.7},
   screen: {
     flex: 1,
     backgroundColor: CanvasColors.surfaceDefault,

@@ -83,7 +83,7 @@ export const TERMS: LegalDocument = {
     li('Users are responsible for keeping their account and contact information accurate and updated.'),
     sh('3.3 Sign-In and Verification'),
     p(
-      'Canvas uses a six-digit email one-time passcode (OTP) for sign-in verification. The OTP expires after five (5) minutes. Users must use their own account credentials and verification code. Canvas may display non-specific sign-in error messages as part of its account security design.',
+      'Canvas uses email codes for sign-in, registration, password recovery, password changes and email changes. The OTP expires after five (5) minutes. Users must use their own account credentials and verification code. Canvas may display non-specific sign-in error messages as part of its account security design.',
     ),
     p(
       'BR-130 also applies the proposed 18-or-older date-of-birth check to supplier registrants, with business suppliers represented by an adult. These age and acknowledgement arrangements remain subject to adviser review. Mobile numbers are not verified in Release 1. If no email service is connected, displayed OTPs must be labelled "Simulated code (no email sent)" and are not real verification.',
@@ -453,7 +453,7 @@ export const PRIVACY: LegalDocument = {
       'The security measures attributed above to the SRS are retained from Version 1. Their precise implementation, backup arrangements and link validity must be verified against the approved SRS and deployed application; Business Rules v5 does not independently confirm every technical value.',
     ),
     p(
-      'Under BR-105, users sign in with a password and a six-digit email OTP. If no email service is connected, the prototype labels an on-screen code "Simulated code (no email sent)"; it is not real email verification. Mobile numbers are not verified in Release 1. Changed email addresses require verification at the new address (BR-127).',
+      'Buyers and suppliers sign in with email, password and an email code. Remember me keeps a verified device session for up to 30 days. If no email service is connected, the prototype labels an on-screen code "Simulated code (no email sent)"; it is not real email verification. Mobile numbers are not verified in Release 1. Changed email addresses require verification at the new address (BR-127).',
     ),
     p(
       'BR-128 additionally requires server-enforced permissions, validated uploads, least-privilege named team accounts, and protected server-timestamped logs. Passwords, OTPs and payment secrets must not be logged. Authorized team views/downloads of addresses, permits and report photos are logged without copying the personal data itself. Password resets end other sessions.',

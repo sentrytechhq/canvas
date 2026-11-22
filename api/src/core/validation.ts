@@ -1,5 +1,12 @@
 import { z } from "zod";
 export const uuid = z.uuid();
+export const savedAddress = z.object({
+  province: z.string().trim().min(1).max(100),
+  cityMunicipality: z.string().trim().min(1).max(100),
+  barangay: z.string().trim().min(1).max(100),
+  street: z.string().trim().min(1).max(255),
+  addressDetails: z.string().trim().max(255).optional(),
+}).strict();
 export const password = z
   .string()
   .min(8)

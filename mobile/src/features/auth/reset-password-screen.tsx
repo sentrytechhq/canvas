@@ -1,19 +1,13 @@
+import { errorMessage, request, clearSession, resetCapability } from '@/utils/canvas-api';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { Button, PasswordField } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { AuthLayout } from './auth-layout';
-import { FAKE_DELAY_MS, type Role } from './sample';
-
-const STATES = [
-  { key: 'default', label: 'Default' },
-  { key: 'mismatch', label: 'Passwords do not match' },
-  { key: 'rule', label: 'Breaks the rule' },
-] as const;
-type DemoKey = (typeof STATES)[number]['key'];
+import { type Role } from './sample';
 
 /** SRS password rule (B1.3 gap 1): 8 to 72 characters, at least one letter and one number. */
 function breaksRule(password: string) {
@@ -32,22 +26,7 @@ export function ResetPasswordScreen() {
   const [ruleError, setRuleError] = useState<string | undefined>();
   const [matchError, setMatchError] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
-  const [demo, setDemo] = useState<DemoKey>('default');
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
-
-  function chooseDemo(key: DemoKey) {
-    setDemo(key);
-    setPassword('');
-    setConfirm('');
-    setRuleError(key === 'rule' ? 'Your new password breaks the password rule. Nothing was saved.' : undefined);
-    setMatchError(key === 'mismatch' ? 'Passwords don’t match' : undefined);
-  }
-
-  function save() {
+  async function save() {
     const rule = breaksRule(password) ? 'Your new password breaks the password rule. Nothing was saved.' : undefined;
     const match = password !== confirm ? 'Passwords don’t match' : undefined;
     setRuleError(rule);
@@ -58,10 +37,20 @@ export function ResetPasswordScreen() {
       return;
     }
     setSaving(true);
-    timer.current = setTimeout(() => {
+    try {
+      if (!resetCapability) {
+        setRuleError('Request and verify a recovery code first.');
+        return;
+      }
+      await request<void>('/auth/recovery/reset', 'POST', { resetCapability, newPassword: password, passwordConfirmation: confirm });
+      await clearSession();
       if (router.canDismiss()) router.dismissAll();
       router.replace({ pathname: '/sign-in', params: { role: params.role ?? 'buyer', notice: 'password-changed' } });
-    }, FAKE_DELAY_MS);
+    } catch (error) {
+      setRuleError(errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (

@@ -33,6 +33,13 @@ export type CatalogProduct = {
   category: string;
   brand: string;
   supplierId: string;
+  supplierName?: string;
+  imageUrls?: string[];
+  supplierCity?: string;
+  leadDays?: number;
+  coverage?: Coverage | null;
+  deliveryFee?: string | null;
+  deliveryCity?: string | null;
   /** Shown on the details screen (B3.1) and used by search on spec values (AC-B-044). */
   specs: { name: string; value: string }[];
   /** Newer first for the "Latest" sort; a plain counter, not a date. */

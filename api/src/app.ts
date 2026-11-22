@@ -40,7 +40,7 @@ export function createApp(pool: Pool, testing?: TestingHarness) {
   app.use(requestTiming);
   app.use(express.json({ limit: "1mb" }));
   app.get("/health", (_req, res) =>
-    res.json({ ok: true, service: "canvas-api" }),
+    res.json({ ok: true, service: "canvas-api", signInPolicy: "email-otp" }),
   );
   app.use("/v1", (req, _res, next) => {
     budget(pool, `ip:${req.ip}`, 100, 60).then(() => next(), next);
@@ -50,7 +50,7 @@ export function createApp(pool: Pool, testing?: TestingHarness) {
     "/v1/auth/login",
     route(async (req, res) => {
       const body = z
-        .object({ email, password: z.string().min(1).max(1024), role: z.enum(["buyer", "supplier"]) })
+        .object({ email, password: z.string().min(1).max(1024), role: z.enum(["buyer", "supplier"]), remember: z.boolean().default(false) })
         .strict()
         .parse(req.body);
       await budget(pool, `login-ip:${req.ip}`, 10, 900);
@@ -70,7 +70,7 @@ export function createApp(pool: Pool, testing?: TestingHarness) {
         ).toString(),
       );
       const identity = await pool.query(
-        "select role from canvas_private.identity_registry where user_id=$1",
+        `select role, exists(select 1 from canvas_private.email_challenges where user_id=$1 and purpose in ('registration','login') and consumed_at is not null and delivered_at is not null) as email_verified from canvas_private.identity_registry where user_id=$1`,
         [data.user.id],
       );
       if (!identity.rows[0])
@@ -86,17 +86,15 @@ export function createApp(pool: Pool, testing?: TestingHarness) {
         throw new ApiError(403, "LOGIN_ROLE_MISMATCH",
           `This account is registered as a ${label.toLowerCase()}. Please use ${label} sign-in.`);
       }
+      if (!identity.rows[0].email_verified) {
+        await client.auth.admin.signOut(data.session.access_token, "local");
+        throw new ApiError(403, "EMAIL_VERIFICATION_REQUIRED", "Complete registration email verification before signing in.");
+      }
       await pool.query(
-        `insert into canvas_private.verified_sessions(session_id,user_id,absolute_expires_at) values($1,$2,clock_timestamp()+interval '8 hours') on conflict(session_id) do nothing`,
+        `insert into canvas_private.verified_sessions(session_id,user_id,absolute_expires_at) values($1,$2,clock_timestamp()+interval '8 hours')`,
         [claims.session_id, data.user.id],
       );
-      const challenge = await issue(
-        pool,
-        data.user.id,
-        claims.session_id,
-        "login",
-        body.email,
-      );
+      const challenge = await issue(pool, data.user.id, claims.session_id, "login", body.email, { remember: body.remember });
       res.status(202).json({
         ...challenge,
         accessToken: data.session.access_token,
@@ -125,7 +123,7 @@ export function createApp(pool: Pool, testing?: TestingHarness) {
       const actor = await identify(pool, req.headers.authorization, false);
       const id = uuid.parse(req.params.challengeId);
       const { rows } = await pool.query(
-        "select purpose from canvas_private.email_challenges where challenge_id=$1 and user_id=$2 and session_id=$3",
+        "select purpose,context from canvas_private.email_challenges where challenge_id=$1 and user_id=$2 and session_id=$3",
         [id, actor.id, actor.sessionId],
       );
       if (!rows[0] || !["login", "registration"].includes(rows[0].purpose))
@@ -142,6 +140,7 @@ export function createApp(pool: Pool, testing?: TestingHarness) {
             actor.sessionId,
             rows[0].purpose,
             data.user.email,
+            rows[0].context,
           ),
         );
     }),

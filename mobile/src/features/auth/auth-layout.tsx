@@ -1,6 +1,7 @@
+import { KeyboardFrame, KeyboardScrollView } from '@/components/canvas/keyboard-layout';
 import type { ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TopBar } from '@/components/canvas';
@@ -24,14 +25,14 @@ export function AuthLayout({ title, onBack, header, overlay, children }: AuthLay
       <StatusBar style="dark" />
       {title ? <TopBar title={title} onBack={onBack} /> : <View style={{ height: insets.top }} />}
       {header}
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
+      <KeyboardFrame style={styles.flex}>
+        <KeyboardScrollView
           style={styles.flex}
           contentContainerStyle={[styles.content, { paddingBottom: 32 + insets.bottom }]}
           keyboardShouldPersistTaps="handled">
           {children}
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardScrollView>
+      </KeyboardFrame>
       {overlay}
     </View>
   );

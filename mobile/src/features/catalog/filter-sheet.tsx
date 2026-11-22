@@ -1,10 +1,12 @@
+import { KeyboardScrollView } from '@/components/canvas/keyboard-layout';
 import { useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 
-import { BottomSheet, Button, RadioCard } from '@/components/canvas';
+import { BottomSheet, Button, SelectField } from '@/components/canvas';
 import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
 
-import { FILTER_BRANDS, FILTER_CATEGORIES, FILTER_CITIES, NO_FILTERS, type Filters, type Shipping } from './filters';
+import { NO_FILTERS, type Filters, type Shipping } from './filters';
+import type { ShopOptions } from './shop-home';
 
 type Section = 'price' | 'shipping' | 'category' | 'coverage' | 'brand' | 'city';
 
@@ -28,6 +30,10 @@ type FilterSheetProps = {
   value: Filters;
   onApply: (next: Filters) => void;
   onClose: () => void;
+  options?: ShopOptions;
+  addresses?: {address_id: string; city_municipality: string}[];
+  addressId?: string;
+  onAddress?: (id: string) => void;
 };
 
 /**
@@ -37,10 +43,12 @@ type FilterSheetProps = {
  * Mount it only while open, so each opening starts from the filters in use.
  * Price range, Shipping option, Brand and Shipped from are drawn but not backed by an AC (spec gap 1).
  */
-export function FilterSheet({ visible, value, onApply, onClose }: FilterSheetProps) {
+export function FilterSheet({ visible, value, onApply, onClose, options, addresses, addressId, onAddress }: FilterSheetProps) {
   const [draft, setDraft] = useState<Filters>(value);
+  const [draftAddress, setDraftAddress] = useState(addressId);
   const [active, setActive] = useState<Section>('price');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const invalidPrice = Boolean((draft.minPrice && !/^\d+(\.\d{1,2})?$/.test(draft.minPrice)) || (draft.maxPrice && !/^\d+(\.\d{1,2})?$/.test(draft.maxPrice)) || (draft.minPrice && draft.maxPrice && Number(draft.minPrice) > Number(draft.maxPrice)));
   const scroll = useRef<ScrollViewInstance>(null);
   const offsets = useRef<Partial<Record<Section, number>>>({});
 
@@ -109,7 +117,7 @@ export function FilterSheet({ visible, value, onApply, onClose }: FilterSheetPro
       footer={
         <View style={styles.footer}>
           <Button label="Reset" type="secondary" style={styles.flex} onPress={() => setDraft(NO_FILTERS)} />
-          <Button label="Apply" style={styles.flex} onPress={() => onApply(draft)} />
+          <Button label="Search" disabled={invalidPrice || (draft.deliversOnly && !draftAddress)} style={styles.flex} onPress={() => {if (draftAddress) onAddress?.(draftAddress); onApply(draft);}} />
         </View>
       }>
       <View style={styles.body}>
@@ -128,14 +136,14 @@ export function FilterSheet({ visible, value, onApply, onClose }: FilterSheetPro
             );
           })}
         </View>
-        <ScrollView ref={scroll} style={styles.panel} contentContainerStyle={styles.panelContent} nestedScrollEnabled>
+        <KeyboardScrollView ref={scroll} style={styles.panel} contentContainerStyle={styles.panelContent} nestedScrollEnabled>
           {section(
             'price',
             'Price range',
             <View style={styles.priceRow}>
               <TextInput
                 value={draft.minPrice}
-                onChangeText={(t) => setDraft((d) => ({ ...d, minPrice: t.replace(/[^0-9]/g, '') }))}
+                onChangeText={(t) => setDraft((d) => ({ ...d, minPrice: t.replace(/[^0-9.]/g, '') }))}
                 placeholder="₱ Min"
                 placeholderTextColor={CanvasColors.textPlaceholder}
                 keyboardType="number-pad"
@@ -145,7 +153,7 @@ export function FilterSheet({ visible, value, onApply, onClose }: FilterSheetPro
               <Text style={styles.muted}>–</Text>
               <TextInput
                 value={draft.maxPrice}
-                onChangeText={(t) => setDraft((d) => ({ ...d, maxPrice: t.replace(/[^0-9]/g, '') }))}
+                onChangeText={(t) => setDraft((d) => ({ ...d, maxPrice: t.replace(/[^0-9.]/g, '') }))}
                 placeholder="₱ Max"
                 placeholderTextColor={CanvasColors.textPlaceholder}
                 keyboardType="number-pad"
@@ -159,20 +167,21 @@ export function FilterSheet({ visible, value, onApply, onClose }: FilterSheetPro
             'Shipping option',
             <View style={styles.radios}>
               {SHIPPING.map((o) => (
-                <RadioCard
+                <Pressable
                   key={o.key}
-                  label={o.label}
-                  selected={draft.shipping === o.key}
+                  accessibilityRole="radio"
+                  accessibilityState={{selected: draft.shipping === o.key}}
+                  style={[styles.badge, draft.shipping === o.key && styles.badgeSelected]}
                   onPress={() => setDraft((d) => ({ ...d, shipping: d.shipping === o.key ? 'any' : o.key }))}
-                />
+                ><Text style={[CanvasType.helper, draft.shipping === o.key ? styles.badgeTextSelected : styles.text]}>{o.label}</Text></Pressable>
               ))}
             </View>,
           )}
-          {section('category', 'Category', group('categories', FILTER_CATEGORIES))}
+          {section('category', 'Category', group('categories', options?.categories ?? []))}
           {section(
             'coverage',
             'Delivery coverage',
-            <View style={styles.switchRow}>
+            <View style={{gap: 12}}><View style={styles.switchRow}>
               <Text style={[CanvasType.bodySmall, styles.text, styles.flex]}>Show only stores that deliver to me</Text>
               <Switch
                 value={draft.deliversOnly}
@@ -180,11 +189,12 @@ export function FilterSheet({ visible, value, onApply, onClose }: FilterSheetPro
                 trackColor={{ true: CanvasColors.actionPrimary, false: CanvasColors.borderSubtle }}
                 accessibilityLabel="Show only stores that deliver to me"
               />
-            </View>,
+            </View>{addresses?.length ? <SelectField label="Delivery address" options={addresses.map((item, i) => `${i + 1}. ${item.city_municipality}`)} value={draftAddress ? `${addresses.findIndex(item => item.address_id === draftAddress) + 1}. ${addresses.find(item => item.address_id === draftAddress)?.city_municipality}` : null} onChange={value => {const item = addresses[Number(value.split('.')[0]) - 1]; if (item) setDraftAddress(item.address_id);}} /> : <Text style={styles.muted}>Add a delivery address in Account to check coverage.</Text>}</View>,
           )}
-          {section('brand', 'Brand', group('brands', FILTER_BRANDS))}
-          {section('city', 'Shipped from', group('cities', FILTER_CITIES))}
-        </ScrollView>
+          {section('brand', 'Brand', group('brands', options?.brands.map(brand => brand.name) ?? []))}
+          {section('city', 'Shipped from', group('cities', options?.cities ?? []))}
+          {invalidPrice ? <Text accessibilityRole="alert">Enter a valid price range; minimum must not exceed maximum.</Text> : null}
+        </KeyboardScrollView>
       </View>
     </BottomSheet>
   );
@@ -197,7 +207,7 @@ const styles = StyleSheet.create({
     height: 440,
   },
   menu: {
-    width: 104,
+    width: 92,
     gap: 4,
   },
   menuItem: {
@@ -249,6 +259,8 @@ const styles = StyleSheet.create({
     color: CanvasColors.textPrimary,
   },
   radios: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   badges: {
@@ -257,16 +269,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   badge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
     borderWidth: 1,
     borderColor: CanvasColors.borderSubtle,
     backgroundColor: CanvasColors.bgPrimary,
   },
   badgeSelected: {
-    backgroundColor: CanvasColors.actionPrimary,
-    borderColor: CanvasColors.actionPrimary,
+    backgroundColor: CanvasColors.textPrimary,
+    borderColor: CanvasColors.textPrimary,
   },
   badgeTextSelected: {
     color: CanvasColors.actionOnPrimary,

@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 /**
  * B1.1 Buyer Registration: on-screen form checks only (frontend sample).
  *
@@ -34,16 +36,19 @@ export const EMPTY_REGISTRATION: RegistrationValues = {
 /** Error text as drawn in Figma (specs/B1.1-buyer-registration/design-spec.md, section 3 and 7). */
 export const MESSAGES = {
   fullName: 'Enter your full name.',
-  email: 'Enter a valid email address, like name@email.com',
+  email: 'Enter a complete email address, including @ and the domain, like name@example.com.',
+  emailEmpty: 'Enter your email address.',
+  emailTypo: 'Check your email ending. Did you mean @gmail.com?',
   emailTaken: 'This email already has an account.',
-  mobile: 'Enter a mobile number like +63 000 000 0000.',
+  mobile: 'Enter 10 digits starting with 9 after +63, like 912 345 6789. Do not include the leading 0.',
+  mobileEmpty: 'Enter your mobile number: 10 digits starting with 9 after +63.',
   // Not drawn in Figma: wording for an empty or incomplete date (spec gap 9).
   dateOfBirth: 'Enter your date of birth as MM/DD/YYYY.',
   under18: 'You must be 18 or older to register.',
   // Not drawn in Figma: wording for an empty password.
   passwordEmpty: 'Enter a password.',
   // Spec gap 1: the rule wording is still "[set in the SRS]". Shown as drawn; no rule is checked yet.
-  passwordRule: 'This password does not meet the password rule: [set in the SRS].',
+  passwordRule: 'Use 8–72 characters with at least one letter and one number (maximum 72 UTF-8 bytes).',
   passwordMismatch: 'The passwords do not match. Type the same password again.',
   consent: 'Agree to the Terms and Conditions and Privacy Policy to continue',
 } as const;
@@ -57,7 +62,7 @@ export const DEMO_TAKEN_EMAIL = 'taken@email.com';
 /** Simulated code shown in the Code sent state (Testing Only mode). */
 export const DEMO_CODE = '123456';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_SCHEMA = z.email().max(254);
 
 /** Formats typed digits as "000 000 0000". */
 export function formatMobile(text: string): string {
@@ -97,17 +102,29 @@ export function checkField(field: RegistrationField, values: RegistrationValues)
   switch (field) {
     case 'fullName':
       return values.fullName.trim() ? undefined : MESSAGES.fullName;
-    case 'email':
-      return EMAIL_PATTERN.test(values.email.trim()) ? undefined : MESSAGES.email;
+    case 'email': {
+      const address = values.email.trim();
+      if (!address) return MESSAGES.emailEmpty;
+      if (!EMAIL_SCHEMA.safeParse(address).success) return MESSAGES.email;
+      if (/@gmail\.(co|om|con|cmo)$/i.test(address)) return MESSAGES.emailTypo;
+      return undefined;
+    }
     case 'mobile':
-      return values.mobile.replace(/\D/g, '').length === 10 ? undefined : MESSAGES.mobile;
+      if (!values.mobile.trim()) return MESSAGES.mobileEmpty;
+      return /^9\d{9}$/.test(values.mobile.replace(/[ -]/g, '')) ? undefined : MESSAGES.mobile;
     case 'dateOfBirth': {
       const date = parseDate(values.dateOfBirth);
       if (!date) return MESSAGES.dateOfBirth;
       return ageOn(date) >= 18 ? undefined : MESSAGES.under18;
     }
     case 'password':
-      return values.password ? undefined : MESSAGES.passwordEmpty;
+      if (!values.password) return MESSAGES.passwordEmpty;
+      return values.password.length >= 8 && values.password.length <= 72
+        && /[A-Za-z]/.test(values.password) && /[0-9]/.test(values.password)
+        && Array.from(values.password).reduce((bytes, character) => {
+          const point = character.codePointAt(0)!;
+          return bytes + (point <= 0x7f ? 1 : point <= 0x7ff ? 2 : point <= 0xffff ? 3 : 4);
+        }, 0) <= 72 ? undefined : MESSAGES.passwordRule;
     case 'confirmPassword':
       return values.confirmPassword && values.confirmPassword === values.password
         ? undefined

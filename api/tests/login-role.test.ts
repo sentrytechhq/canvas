@@ -21,15 +21,15 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-function login(selected: unknown, registered: string, password = "Password123") {
-  const query = vi.fn(async () => ({rows: [{role: registered}]}));
+function login(selected: unknown, registered: string, password = "Password123", remember = false) {
+  const query = vi.fn(async (_sql: string, _params?: unknown[]) => ({rows: [{role: registered, email_verified: true}]}));
   const app = createApp({query} as unknown as Pool);
   const layer = app.router.stack.find((entry: {route?: {path?: string}}) => entry.route?.path === "/v1/auth/login");
   if (!layer?.route) throw new Error("Login route missing");
   const handler = layer.route.stack[0].handle;
   const result = new Promise<unknown>((resolve, reject) => {
     const response = {status: () => response, json: resolve};
-    handler({body: {email: "tester@example.com", password, role: selected}, ip: "test"} as Request,
+    handler({body: {email: "tester@example.com", password, role: selected, remember}, ip: "test"} as Request,
       response as unknown as Response, reject as NextFunction);
   });
   return {result, query};
@@ -38,8 +38,15 @@ function login(selected: unknown, registered: string, password = "Password123") 
 it.each(["buyer", "supplier"])("allows matching %s login through OTP", async role => {
   const {result} = login(role, role);
   await expect(result).resolves.toMatchObject({role, verificationRequired: true});
-  expect(mocks.issue).toHaveBeenCalledOnce();
+  expect(mocks.issue).toHaveBeenCalledWith(expect.anything(), "user", "session", "login", "tester@example.com", {remember: false});
   expect(mocks.signOut).not.toHaveBeenCalled();
+});
+it("keeps a remembered sign-in restricted until OTP verification", async () => {
+  const {result, query} = login("buyer", "buyer", "Password123", true);
+  await expect(result).resolves.toMatchObject({verificationRequired: true});
+  expect(mocks.issue).toHaveBeenCalledWith(expect.anything(), "user", "session", "login", "tester@example.com", {remember: true});
+  const insert = query.mock.calls.find(call => String(call[0]).includes("insert into canvas_private.verified_sessions"));
+  expect(insert?.[0]).not.toContain("verified_at");
 });
 it.each([["buyer", "supplier"], ["supplier", "buyer"]])("rejects selected %s for registered %s before OTP", async (selected, registered) => {
   const {result, query} = login(selected, registered);

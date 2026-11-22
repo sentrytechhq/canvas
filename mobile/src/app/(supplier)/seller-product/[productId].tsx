@@ -1,4 +1,1 @@
-import { EditProductScreen } from '@/features/products';
-
-/** SCR-S-06 Product form, edit (S4.3). */
-export default EditProductScreen;
+export { LiveProductInventoryScreen as default } from '@/features/products/live-products';

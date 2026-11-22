@@ -1,305 +1,85 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-
-import {
-  ActionBar,
-  Banner,
-  Button,
-  Card,
-  Divider,
-  EmptyState,
-  Icon,
-  InfoRow,
-  QuantityStepper,
-  Screen,
-  StatusChip,
-} from '@/components/canvas';
-import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActionBar, Banner, Button, Card, EmptyState, FieldError, Icon, InfoRow, Screen, SkeletonCard } from '@/components/canvas';
+import { CanvasColors, CanvasType } from '@/constants/theme';
+import { useCanvasData } from '@/hooks/use-canvas-data';
+import { authorized, errorMessage } from '@/utils/canvas-api';
 import { formatPeso } from '@/utils/format';
-
-import { cartLines, removeLine, setLineQty, supplierCarts } from './cart-store';
-import { productImage } from '@/features/catalog/product-images';
+import type { Quote } from '@/features/checkout/live-checkout-state';
+import { availableCartItem, cartSubtotal, type CartResponse, type CartItem } from './live-cart';
 import { StepBar } from './step-bar';
+import { CartIcon } from './cart-assets';
+import { ProcessStatus } from '@/components/canvas/process-status';
 
-type StateKey = 'default' | 'address' | 'unavailable' | 'price' | 'invalid';
-
-const STATES = [
-  { key: 'default', label: 'Default' },
-  { key: 'address', label: 'Address changed' },
-  { key: 'unavailable', label: 'Item unavailable' },
-  { key: 'price', label: 'Price changed' },
-  { key: 'invalid', label: 'Invalid quantity' },
-] as const;
-
-const NEW_PRICE = 360;
-const QTY_ERROR = 'Enter a whole number of 1 or more';
-
-/**
- * SCR-B-05 Cart for one supplier (B4.1). Frames: Default 2513:16221, Address changed 2513:16342,
- * Item unavailable 2513:16429, Price changed 2513:16492, Invalid quantity 2747:41697.
- * One supplier cart is one order, so "Two suppliers" (2513:16279) is shown on All carts.
- * No bottom bar on this screen. "Cart from costing" is not built (Project Costing removed).
- */
-export function CartScreen() {
-  const { supplierId } = useLocalSearchParams<{ supplierId: string }>();
-  const lines = cartLines.useValue();
-  const cart = supplierCarts(lines).find((c) => c.supplier.id === supplierId);
-  const [demo, setDemo] = useState<StateKey>('default');
-  const [qtyErrors, setQtyErrors] = useState<Record<string, string | undefined>>({});
-
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/carts'));
-
-  if (!cart) {
-    return (
-      <Screen title="Cart" onBack={back}>
-        <EmptyState
-          icon="shopping_cart"
-          title="Still looking?"
-          message="You haven’t added anything to your cart"
-          actionLabel="Browse products"
-          onAction={() => router.dismissTo('/home')}
-        />
-      </Screen>
-    );
-  }
-
-  const { supplier } = cart;
-  const unavailableId = demo === 'unavailable' ? cart.items[cart.items.length - 1]?.productId : undefined;
-  const outOfReach = demo === 'address';
-  const priceChangedId = demo === 'price' ? cart.items[0]?.productId : undefined;
-  const active = cart.items.filter((l) => l.productId !== unavailableId);
-  const gone = cart.items.filter((l) => l.productId === unavailableId);
-  const priceOf = (id: string, base: number) => (id === priceChangedId ? NEW_PRICE : base);
-  const itemsSubtotal = active.reduce((sum, l) => sum + priceOf(l.productId, l.product.price) * l.qty, 0);
-  const fee = supplier.coverage === 'delivers' && !outOfReach ? supplier.deliveryFee : 0;
-  const total = itemsSubtotal + fee;
-  const canOrder = active.length > 0 && !outOfReach;
-
-  function changeQty(id: string, value: number, stock: number) {
-    if (!Number.isInteger(value) || value < 1) {
-      setQtyErrors((e) => ({ ...e, [id]: QTY_ERROR }));
-      return;
-    }
-    if (value > stock) {
-      setLineQty(id, stock);
-      setQtyErrors((e) => ({ ...e, [id]: `Only ${stock} available` }));
-      return;
-    }
-    setQtyErrors((e) => ({ ...e, [id]: undefined }));
-    setLineQty(id, value);
-  }
-
-  function chooseDemo(key: StateKey) {
-    setDemo(key);
-    const first = cart?.items[0]?.productId;
-    setQtyErrors(key === 'invalid' && first ? { [first]: QTY_ERROR } : {});
-  }
-
-  const firstPriceItem = cart.items.find((l) => l.productId === priceChangedId);
-
-  return (
-    <Screen
-      title="Cart"
-      onBack={back}
-      header={<StepBar current="Cart" />}
-      footer={
-        <ActionBar>
-          <View style={styles.totalRow}>
-            <Text style={[CanvasType.bodySmall, styles.muted]}>Total (incl. fees)</Text>
-            <Text style={[CanvasType.title, styles.text]}>{formatPeso(total)}</Text>
-          </View>
-          <Divider />
-          <Button
-            label="Place order"
-            fullWidth
-            disabled={!canOrder}
-            onPress={() => router.push({ pathname: '/checkout/delivery', params: { supplierId: supplier.id } })}
-          />
-        </ActionBar>
-      }>
-
-      {outOfReach ? (
-        <Banner
-          tone="warning"
-          title="We checked your cart for your new address"
-          message="This store does not deliver to your address. Change your address or remove these items."
-        />
-      ) : null}
-      {gone.length ? (
-        <Banner
-          tone="warning"
-          title="Some items are no longer available"
-          message="They were moved below and won’t be included at checkout."
-        />
-      ) : null}
-      {firstPriceItem ? (
-        <Banner
-          tone="info"
-          title="A price changed"
-          message={`${firstPriceItem.product.name} is now ${formatPeso(NEW_PRICE)} / ${firstPriceItem.product.unit}. Check your total before you continue.`}
-        />
-      ) : null}
-
-      <Card>
-        <View style={styles.storeRow}>
-          <Icon name="storefront" size={20} color={CanvasColors.textPrimary} />
-          <Text style={[CanvasType.sectionTitle, styles.text, styles.flex]}>{supplier.name}</Text>
-          <Text
-            accessibilityRole="link"
-            onPress={() => router.push({ pathname: '/store/[storeId]', params: { storeId: supplier.id } })}
-            style={[CanvasType.label, styles.link]}>
-            Store
-          </Text>
-        </View>
-        {active.map((line) => {
-          const price = priceOf(line.productId, line.product.price);
-          const changed = line.productId === priceChangedId;
-          return (
-            <View key={line.productId} style={styles.line}>
-              <Divider />
-              <View style={styles.lineTop}>
-                <View style={styles.thumb}>
-                  {productImage(line.productId) ? (
-                    <Image source={productImage(line.productId)} contentFit="cover" style={styles.thumbImage} />
-                  ) : (
-                    <Icon name="photo" size={24} color={CanvasColors.textDisabled} />
-                  )}
-                </View>
-                <View style={styles.flex}>
-                  <Text style={[CanvasType.label, styles.text]}>{line.product.name}</Text>
-                  <Text style={[CanvasType.helper, styles.muted]}>{line.product.description}</Text>
-                  <View style={styles.priceRow}>
-                    {changed ? (
-                      <Text style={[CanvasType.helper, styles.oldPrice]}>{formatPeso(line.product.price)}</Text>
-                    ) : null}
-                    <Text style={[CanvasType.bodySmall, styles.text]}>
-                      {formatPeso(price)} / {line.product.unit}
-                    </Text>
-                  </View>
-                  {outOfReach ? <StatusChip label="Out of reach" tone="neutral" /> : null}
-                </View>
-              </View>
-              <QuantityStepper
-                label={`Quantity (${line.product.unitPlural})`}
-                hideLabel
-                value={line.qty}
-                max={line.product.stock}
-                onChange={(v) => changeQty(line.productId, v, line.product.stock)}
-                error={qtyErrors[line.productId]}
-              />
-              <View style={styles.lineBottom}>
-                <Text accessibilityRole="button" onPress={() => removeLine(line.productId)} style={[CanvasType.label, styles.removeLink]}>
-                  Remove
-                </Text>
-                <Text style={[CanvasType.bodySmall, styles.muted]}>
-                  Subtotal <Text style={[CanvasType.sectionTitle, styles.text]}>{formatPeso(price * line.qty)}</Text>
-                </Text>
-              </View>
-            </View>
-          );
-        })}
-        <Divider />
-        <Text accessibilityRole="button" onPress={() => router.dismissTo('/home')} style={[CanvasType.label, styles.link]}>
-          + Add more items
-        </Text>
-      </Card>
-
-      {gone.length ? (
-        <Card title="No longer available">
-          {gone.map((line) => (
-            <View key={line.productId} style={styles.goneRow}>
-              <Text style={[CanvasType.bodySmall, styles.muted, styles.flex]}>{line.product.name}</Text>
-              <Text accessibilityRole="button" onPress={() => removeLine(line.productId)} style={[CanvasType.label, styles.remove]}>
-                Remove
-              </Text>
-            </View>
-          ))}
-        </Card>
-      ) : null}
-
-      <Card title="Order summary">
-        <InfoRow label="Items subtotal" value={formatPeso(itemsSubtotal)} />
-        <InfoRow
-          label="Delivery fee"
-          value={supplier.coverage === 'pickup' ? 'Pickup, no fee' : outOfReach ? 'Not available' : formatPeso(fee)}
-        />
-        <Divider />
-        <InfoRow label="Total" value={formatPeso(total)} strong />
-      </Card>
-    </Screen>
-  );
+function ItemQuantity({item, disabled, onSave, onValid}: {item: CartItem; disabled: boolean; onSave: (quantity: number) => void; onValid: (valid: boolean) => void}) {
+  const [raw, setRaw] = useState(String(item.quantity));
+  const valid = /^\d+$/.test(raw) && Number(raw) >= 1 && Number(raw) <= item.stock;
+  const message = !/^\d+$/.test(raw) || Number(raw) < 1 ? 'Enter a whole number, 1 or more. The quantity stays at ' + item.quantity + '.' : Number(raw) > item.stock ? 'Only ' + item.stock + ' available. Reduce the quantity.' : undefined;
+  function change(value: string) {setRaw(value); onValid(/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= item.stock);}
+  function save(value: number) {change(String(value)); if (value !== item.quantity) onSave(value);}
+  return <View><View style={styles.stepper}>
+    <Button label="−" compact type="secondary" style={styles.stepButton} disabled={disabled || !valid || Number(raw) <= 1} accessibilityHint="Decrease quantity" onPress={() => save(Number(raw) - 1)} />
+    <TextInput accessibilityLabel={'Quantity for ' + item.name} value={raw} editable={!disabled} keyboardType="decimal-pad" onChangeText={change} onBlur={() => {if (valid && Number(raw) !== item.quantity) onSave(Number(raw));}} onSubmitEditing={() => {if (valid && Number(raw) !== item.quantity) onSave(Number(raw));}} style={[styles.quantity, !valid && styles.invalid]} />
+    <Button label="+" compact type="secondary" style={styles.stepButton} disabled={disabled || !valid || Number(raw) >= item.stock} accessibilityHint="Increase quantity" onPress={() => save(Number(raw) + 1)} />
+  </View><FieldError message={message} /></View>;
 }
-
-const styles = StyleSheet.create({
-  text: {
-    color: CanvasColors.textPrimary,
-  },
-  muted: {
-    color: CanvasColors.textSecondary,
-  },
-  link: {
-    color: CanvasColors.textLink,
-  },
-  remove: {
-    color: CanvasColors.statusErrorText,
-  },
-  removeLink: {
-    color: CanvasColors.textPrimary,
-    textDecorationLine: 'underline',
-  },
-  flex: {
-    flex: 1,
-  },
-  storeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  line: {
-    gap: 12,
-  },
-  lineTop: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  thumbImage: {
-    width: 72,
-    height: 72,
-  },
-  thumb: {
-    overflow: 'hidden',
-    width: 72,
-    height: 72,
-    borderRadius: CanvasRadius.field,
-    backgroundColor: CanvasColors.buttonDisabledFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  priceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 2,
-  },
-  oldPrice: {
-    color: CanvasColors.textSecondary,
-    textDecorationLine: 'line-through',
-  },
-  lineBottom: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  goneRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  totalRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-});
+export function CartScreen() {
+  const {supplierId} = useLocalSearchParams<{supplierId: string}>();
+  const result = useCanvasData<CartResponse>('/buyer/cart', {retainOnRefresh: true});
+  const [success, setSuccess] = useState<string>();
+  const [busy, setBusy] = useState(false), [failure, setFailure] = useState<string>();
+  const [invalid, setInvalid] = useState<Record<string, boolean>>({});
+  const [quotedCart, setQuote] = useState<{cart: CartResponse['groups'][number]; quote: Quote}>();
+  const running = useRef(false);
+  const cart = result.data?.groups.find(group => group.storeId === supplierId);
+  const active = cart?.items.filter(availableCartItem) ?? [];
+  const unavailable = cart?.items.filter(item => !availableCartItem(item)) ?? [];
+  useEffect(() => {
+    let mounted = true;
+    const active = cart?.items.filter(availableCartItem) ?? [];
+    if (cart?.fulfillment && active.length) {
+      void authorized<Quote>('/buyer/checkout/quote', 'POST', {groups: [{storeId: cart.storeId, fulfillment: cart.fulfillment.method, addressId: cart.fulfillment.address_id ?? undefined, items: active.map(item => ({productId: item.product_id, quantity: item.quantity}))}]}).then(value => {if (mounted) setQuote({cart, quote: value});}).catch(() => {});
+    }
+    return () => {mounted = false;};
+  }, [cart]);
+  async function update(item: CartItem, quantity?: number) {
+    if (running.current || result.refreshing) return; running.current = true; setBusy(true); setFailure(undefined);setSuccess(undefined);
+    try {
+      const saved = await authorized<Partial<CartItem>>('/buyer/cart/items/' + item.cart_item_id, quantity === undefined ? 'DELETE' : 'PATCH', quantity === undefined ? undefined : {quantity});
+      result.updateData(data => ({...data, groups: data.groups.map(group => ({...group, items: quantity === undefined ? group.items.filter(value => value.cart_item_id !== item.cart_item_id) : group.items.map(value => value.cart_item_id === item.cart_item_id ? {...value, quantity: saved?.quantity ?? quantity} : value)})).filter(group => group.items.length)}));
+      setSuccess(quantity === undefined ? 'Item removed.' : 'Quantity updated.');
+      setInvalid(previous => ({...previous, [item.cart_item_id]: false})); result.reload();
+    }
+    catch (error) {setFailure(errorMessage(error));} finally {running.current = false; setBusy(false);}
+  }
+  const blocked = busy || result.refreshing || Boolean(result.error) || !active.length || active.some(item => item.quantity > item.stock || invalid[item.cart_item_id]);
+  const subtotal = cartSubtotal(active), quoted = quotedCart?.cart === cart ? quotedCart?.quote.groups[0] : undefined;
+  function row(item: CartItem, removed = false) {
+    return <View key={item.cart_item_id} style={styles.item}>
+      <View style={styles.productRow}><View style={styles.photo}>{item.image_urls?.[0] ? <Image source={{uri: item.image_urls[0]}} contentFit="cover" style={StyleSheet.absoluteFill} /> : <Icon name="photo" />}</View>
+        <View style={styles.flex}><Text style={styles.name}>{item.name}</Text><Text style={styles.muted}>{Object.values(item.specifications ?? {}).slice(0, 2).join(' · ') || item.item_type}</Text>
+        <Text style={styles.name}>{item.price_changed && item.price_when_added ? <Text style={styles.oldPrice}>{formatPeso(Number(item.price_when_added))} </Text> : null}{formatPeso(Number(item.price_per_pack))}<Text style={styles.muted}> / {item.sale_unit ?? 'pack'}</Text></Text></View>
+      </View>
+      {removed ? <Text style={styles.muted}>Out of stock or unavailable</Text> : <ItemQuantity key={item.cart_item_id + ':' + item.quantity} item={item} disabled={busy || result.refreshing} onSave={value => void update(item, value)} onValid={valid => setInvalid(previous => ({...previous, [item.cart_item_id]: !valid}))} />}
+      <View style={styles.lineFooter}><Text accessibilityRole="button" onPress={() => {if (!busy) void update(item);}} style={styles.remove}>Remove</Text>{!removed ? <Text style={styles.muted}>Subtotal <Text style={styles.name}>{formatPeso(cartSubtotal([item]))}</Text></Text> : null}</View>
+    </View>;
+  }
+  return <Screen title="Cart" onBack={() => router.canGoBack() ? router.back() : router.replace('/carts')}
+    footer={cart ? <ActionBar><InfoRow label={quoted ? 'Total (incl. fees)' : 'Items subtotal'} value={formatPeso(quoted ? Number(quoted.total) : subtotal)} /><Button label="Continue to checkout" disabled={blocked} onPress={() => router.push({pathname: '/checkout/delivery', params: {supplierId}})} /></ActionBar> : undefined}>
+    <StepBar current="Cart" />
+    {busy || result.refreshing ? <ProcessStatus message={busy ? 'Saving cart…' : 'Updating cart totals…'} /> : null}
+    {success ? <Banner tone="success" title={success} /> : null}
+    {result.loading ? <SkeletonCard /> : result.error ? <Banner tone="error" title={success ? 'Your change was saved, but the latest cart could not load.' : result.error}><Button label="Refresh cart" onPress={result.reload} /></Banner> : null}
+    {failure ? <Banner tone="error" title={failure} /> : null}
+    {unavailable.length ? <Banner tone="warning" title="Some items are no longer available" message="They were moved below and won’t be included at checkout." /> : null}
+    {cart?.items.some(item => item.price_changed) ? <Banner tone="warning" title="A price changed" message="Check the updated prices and total before you continue." /> : null}
+    {result.data && !cart ? <EmptyState illustration="carts-empty" icon="shopping_cart" title="Still looking?" message="You haven’t added anything to your cart" actionLabel="Browse" onAction={() => router.navigate('/home')} /> : null}
+    {cart ? <><Card style={styles.supplierCard}><View style={styles.lineFooter}><Text style={[styles.name, styles.flex]}>{cart.storeName}</Text><Text accessibilityRole="link" style={styles.remove} onPress={() => router.push({pathname: '/store/[storeId]', params: {storeId: cart.storeId}})}>Store</Text></View>
+      {active.map(item => row(item))}{unavailable.length ? <Text style={styles.name}>No longer available</Text> : null}{unavailable.map(item => row(item, true))}
+      <Pressable accessibilityRole="button" onPress={() => router.push({pathname: '/store/[storeId]', params: {storeId: cart.storeId}})} style={styles.add}><CartIcon name="plus" size={20} /><Text style={styles.name}>Add more items</Text></Pressable>
+    </Card><Card title="Order summary"><InfoRow label="Items subtotal" value={formatPeso(subtotal)} /><InfoRow label="Delivery fee" value={quoted ? formatPeso(Number(quoted.deliveryFee)) : 'Calculated at checkout'} />{quoted ? <InfoRow label="Total" value={formatPeso(Number(quoted.total))} strong /> : null}</Card></> : null}
+  </Screen>;
+}
+const styles = StyleSheet.create({supplierCard: {padding: 16}, item: {paddingVertical: 12, borderTopWidth: 1, borderTopColor: CanvasColors.borderSubtle, gap: 12}, productRow: {flexDirection: 'row', gap: 12, alignItems: 'center'}, photo: {width: 72, height: 72, borderRadius: 8, overflow: 'hidden', backgroundColor: CanvasColors.bgPrimary, alignItems: 'center', justifyContent: 'center'}, flex: {flex: 1, gap: 4}, name: {...CanvasType.label, color: CanvasColors.textPrimary}, muted: {...CanvasType.helper, color: CanvasColors.textSecondary}, oldPrice: {textDecorationLine: 'line-through', color: CanvasColors.textSecondary}, stepper: {flexDirection: 'row', gap: 8}, stepButton: {width: 48, height: 48, paddingHorizontal: 0}, quantity: {...CanvasType.body, width: 72, height: 48, textAlign: 'center', borderWidth: 1, borderColor: CanvasColors.borderControl, borderRadius: 8, color: CanvasColors.textPrimary}, invalid: {borderColor: CanvasColors.statusErrorBorder}, lineFooter: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12}, remove: {...CanvasType.helper, textDecorationLine: 'underline', color: CanvasColors.textPrimary}, add: {flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8}});

@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { ActionBar, Button, MenuGroup, MenuRow, Screen, Toast, useToast } from '@/components/canvas';
+import { ActionBar, MenuGroup, MenuRow, Screen, Toast, useToast } from '@/components/canvas';
 import { LegalSheet, type LegalSheetKind } from '@/features/legal';
 
-import { signOut } from './sign-out';
+import { SignOutButton } from './sign-out-button';
 
 const NOTICES: Record<string, string> = {
   'profile-saved': 'Profile updated.',
@@ -37,7 +37,7 @@ export function SellerAccountScreen() {
       title="Account Settings"
       footer={
         <ActionBar aboveTabBar>
-          <Button label="Sign out" type="secondary" fullWidth onPress={() => signOut('seller')} />
+          <SignOutButton role="seller" />
         </ActionBar>
       }
       overlay={
@@ -55,7 +55,8 @@ export function SellerAccountScreen() {
       </MenuGroup>
       <MenuGroup title="Legal">
         <MenuRow icon="shield" label="Privacy Policy" onPress={() => setLegal('privacy')} />
-        <MenuRow icon="description" label="Terms and Conditions" onPress={() => setLegal('terms')} last />
+        <MenuRow icon="description" label="Terms and Conditions" onPress={() => setLegal('terms')} />
+        <MenuRow icon="description" label="Supplier agreement" onPress={() => setLegal('supplier_terms')} last />
       </MenuGroup>
     </Screen>
   );

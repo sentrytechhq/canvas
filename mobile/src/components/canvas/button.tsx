@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
 import { CanvasColors, CanvasRadius, CanvasSize, CanvasType } from '@/constants/theme';
 
@@ -10,6 +10,7 @@ type ButtonProps = {
   onPress?: () => void;
   type?: ButtonType;
   disabled?: boolean;
+  loading?: boolean;
   /** Full width (main action at the bottom of forms and sheets). */
   fullWidth?: boolean;
   compact?: boolean;
@@ -29,6 +30,7 @@ export function Button({
   onPress,
   type = 'primary',
   disabled = false,
+  loading = false,
   fullWidth = false,
   compact = false,
   accessibilityHint,
@@ -39,9 +41,9 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
       accessibilityHint={accessibilityHint}
-      disabled={disabled}
+      disabled={disabled || loading}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
@@ -49,14 +51,15 @@ export function Button({
         fullWidth && styles.fullWidth,
         { backgroundColor: pressed ? FILL[type].pressed : FILL[type].normal },
         type === 'secondary' && styles.secondary,
-        disabled && (type === 'secondary' ? styles.secondaryDisabled : styles.disabled),
+        disabled && !loading && (type === 'secondary' ? styles.secondaryDisabled : styles.disabled),
         style,
       ]}>
+      {loading ? <ActivityIndicator size="small" color={filled ? CanvasColors.actionOnPrimary : CanvasColors.textPrimary} /> : null}
       <Text
         style={[
           CanvasType.button,
           { color: filled ? CanvasColors.actionOnPrimary : CanvasColors.textPrimary },
-          disabled && { color: CanvasColors.textDisabled },
+          disabled && !loading && { color: CanvasColors.textDisabled },
         ]}>
         {label}
       </Text>
@@ -70,6 +73,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 8,
   },
   fullWidth: {
     alignSelf: 'stretch',

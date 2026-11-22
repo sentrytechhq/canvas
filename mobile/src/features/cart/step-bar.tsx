@@ -14,7 +14,7 @@ export function StepBar({ current }: { current: (typeof STEPS)[number] }) {
     <View style={styles.bar} accessibilityLabel={`Step ${at + 1} of ${STEPS.length}: ${current}`}>
       <View style={styles.track}>
         {STEPS.map((step, i) => (
-          <View key={step} style={styles.trackPart}>
+          <View key={step} style={[styles.trackPart, i === STEPS.length - 1 && {flex: 0}]}>
             <View style={[styles.dot, i <= at ? styles.dotOn : styles.dotOff]}>
               <Text style={[CanvasType.label, i <= at ? styles.dotTextOn : styles.dotTextOff]}>{i + 1}</Text>
             </View>
@@ -39,12 +39,9 @@ const DOT = 28;
 
 const styles = StyleSheet.create({
   bar: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 0,
     gap: 6,
-    backgroundColor: CanvasColors.surfaceDefault,
-    borderBottomWidth: 1,
-    borderBottomColor: CanvasColors.borderSubtle,
+    backgroundColor: 'transparent',
   },
   track: {
     flexDirection: 'row',

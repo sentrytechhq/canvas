@@ -8,7 +8,7 @@ import {
 import { z } from "zod";
 import type { Pool } from "pg";
 import { authClient, budget, identify } from "../core/security";
-import { registration, uuid, mobile, fullName } from "../core/validation";
+import { registration, uuid, mobile, fullName, savedAddress } from "../core/validation";
 import { ApiError, requireCondition as must } from "../core/errors";
 import { transaction } from "../core/db";
 import { issue } from "../services/challenges";
@@ -177,14 +177,6 @@ export function accountsRouter(pool: Pool) {
       });
     }),
   );
-  const address = z
-    .object({
-      province: z.string().trim().min(1).max(100),
-      cityMunicipality: z.string().trim().min(1).max(100),
-      barangay: z.string().trim().min(1).max(100),
-      street: z.string().trim().min(1).max(255),
-    })
-    .strict();
   router.post(
     "/buyer/addresses",
     wrap(async (req, res) => {
@@ -196,15 +188,15 @@ export function accountsRouter(pool: Pool) {
       );
       if (a.role !== "buyer")
         throw new ApiError(403, "ROLE_DENIED", "Buyer access required.");
-      const b = address.parse(req.body);
+      const b = savedAddress.parse(req.body);
       await location(pool, b);
       res
         .status(201)
         .json(
           (
             await pool.query(
-              "insert into public.delivery_address(buyer_id,province,city_municipality,barangay,street) values($1,$2,$3,$4,$5) returning *",
-              [a.id, b.province, b.cityMunicipality, b.barangay, b.street],
+              "insert into public.delivery_address(buyer_id,province,city_municipality,barangay,street,address_details) values($1,$2,$3,$4,$5,$6) returning *",
+              [a.id, b.province, b.cityMunicipality, b.barangay, b.street, b.addressDetails || null],
             )
           ).rows[0],
         );

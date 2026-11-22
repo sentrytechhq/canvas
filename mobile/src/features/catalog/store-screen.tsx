@@ -1,25 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Card, EmptyState, Screen, SkeletonCard } from '@/components/canvas';
+import { Banner, Button, Card, EmptyState, Screen, SkeletonCard } from '@/components/canvas';
 import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
-import { deliveryAddress } from '@/features/buyer-profile';
+import { useCanvasData } from '@/hooks/use-canvas-data';
 
-import { PRODUCTS, supplierById } from './catalog-data';
-import { CoverageChip } from './coverage-chip';
+import { catalogProduct, type CatalogPage, type StoreRecord } from './live-catalog';
 import { ProductCard } from './product-card';
+import { ShopBottomNav, storeHours } from './shop-state';
+import { CoverageChip } from './coverage-chip';
 import { ProductGrid } from './product-grid';
-
-type StateKey = 'default' | 'expired' | 'empty' | 'unavailable' | 'loading';
-
-const STATES = [
-  { key: 'default', label: 'Default' },
-  { key: 'expired', label: 'Permit expired' },
-  { key: 'empty', label: 'No products yet' },
-  { key: 'unavailable', label: 'Store unavailable' },
-  { key: 'loading', label: 'Loading' },
-] as const;
 
 /**
  * SCR-B-03 Supplier store (B2.3). Frames: Default 2513:15393, Permit expired 2698:81,
@@ -28,50 +19,53 @@ const STATES = [
  * S2.1 "View store as a buyer" renders this screen with `previewId`.
  */
 export function StoreScreen({ previewId }: { previewId?: string } = {}) {
-  const params = useLocalSearchParams<{ storeId: string }>();
+  const params = useLocalSearchParams<{ storeId: string; addressId?: string }>();
   const storeId = previewId ?? params.storeId;
-  const [demo, setDemo] = useState<StateKey>('default');
-  const address = deliveryAddress.useValue();
-  const store = supplierById(storeId);
-  const products = PRODUCTS.filter((p) => p.supplierId === storeId);
+  const key = storeId ? encodeURIComponent(storeId) : null;
+  const details = useCanvasData<StoreRecord>(key && !previewId ? '/catalog/stores/' + key : null);
+  const products = useCanvasData<CatalogPage>(key && details.data ? '/catalog/stores/' + key + '/products?limit=100' + (params.addressId ? '&addressId=' + encodeURIComponent(params.addressId) : '') : null);
+  const store = details.data && {
+    name: details.data.store_name,
+    description: details.data.description,
+    contact: details.data.contact_number,
+    address: [details.data.street, details.data.barangay, details.data.city_municipality, details.data.province].filter(Boolean).join(', '),
+  };
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const picker = null;
 
-  if (!store || demo === 'unavailable') {
+  if (!store) {
     return (
-      <Screen title={store?.name ?? 'Store'} onBack={back}>
+      <Screen title="Store" onBack={back} footer={<ShopBottomNav />}>
         {picker}
-        <EmptyState
+        {details.loading ? <><SkeletonCard /><SkeletonCard /></> : details.error && details.errorCode !== 'NOT_FOUND' ? <Banner tone="error" title={details.error}><Button label="Try again" onPress={details.reload} /></Banner> : <EmptyState
           icon="storefront"
-          title="This store is unavailable"
+          title={details.loading ? "Loading store…" : "This store is unavailable"}
           message="The supplier isn’t taking orders right now. Browse other suppliers instead."
           actionLabel="Browse products"
           onAction={() => router.dismissTo('/home')}
-        />
+        />}
       </Screen>
     );
   }
 
-  const expired = demo === 'expired';
-  const shown = demo === 'empty' ? [] : products;
+  const expired = details.data?.permit_status === 'expired_or_missing';
+  const shown = (products.data?.items ?? []).map(catalogProduct);
 
   return (
-    <Screen title={store.name} onBack={back}>
+    <Screen title={store.name} onBack={back} footer={<ShopBottomNav />}>
       {picker}
-      <View style={styles.banner} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text style={[CanvasType.helper, styles.muted]}>Store banner image</Text>
-      </View>
-      <Card>
+      {details.data?.banner_url ? <Image source={{uri: details.data.banner_url}} style={styles.banner} contentFit="cover" accessibilityLabel={`${store.name} banner`} /> : <View style={styles.banner}><Text style={[CanvasType.helper, styles.muted]}>Store banner image</Text></View>}
+      <Card style={{paddingVertical: 24}}>
         <View style={styles.head}>
           <View style={styles.logo}>
-            <Text style={[CanvasType.heading, styles.logoText]}>{store.name.charAt(0)}</Text>
+            {details.data?.logo_url ? <Image source={{uri: details.data.logo_url}} style={{width: 56, height: 56}} contentFit="cover" /> : <Text style={[CanvasType.heading, styles.logoText]}>{store.name.charAt(0)}</Text>}
           </View>
           <View style={styles.headText}>
             <Text style={[CanvasType.sectionTitle, styles.text]} accessibilityRole="header">
               {store.name}
             </Text>
-            {address ? <CoverageChip coverage={store.coverage} /> : null}
+            {shown[0]?.coverage ? <CoverageChip coverage={shown[0].coverage} /> : details.data?.fulfillment && !details.data.fulfillment.offers_delivery ? <CoverageChip coverage="pickup" /> : null}
           </View>
         </View>
         <Text style={[CanvasType.bodySmall, styles.text]}>{store.description}</Text>
@@ -79,7 +73,8 @@ export function StoreScreen({ previewId }: { previewId?: string } = {}) {
           [
             ['Address', store.address],
             ['Contact', store.contact],
-            ['Hours', store.hours],
+            ['Hours', storeHours(details.data?.hours)],
+
           ] as const
         ).map(([label, value]) => (
           <View key={label} style={styles.infoRow}>
@@ -98,12 +93,12 @@ export function StoreScreen({ previewId }: { previewId?: string } = {}) {
       <Text style={[CanvasType.sectionTitle, styles.text]} accessibilityRole="header">
         Products
       </Text>
-      {demo === 'loading' ? (
+      {products.loading ? (
         <View style={styles.skeletons} accessibilityLabel="Loading products">
           <SkeletonCard />
           <SkeletonCard />
         </View>
-      ) : shown.length === 0 ? (
+      ) : products.error ? <Text accessibilityRole="alert">{products.error}</Text> : shown.length === 0 ? (
         <EmptyState icon="inventory_2" title="No products yet" message="This store has not added products. Check back later." />
       ) : (
         <ProductGrid>
@@ -112,7 +107,8 @@ export function StoreScreen({ previewId }: { previewId?: string } = {}) {
               key={p.id}
               product={p}
               showCoverage={false}
-              onPress={() => router.push({ pathname: '/product/[productId]', params: { productId: p.id } })}
+              showInStock
+              onPress={() => router.push({ pathname: '/product/[productId]', params: { productId: p.id, ...(params.addressId ? {addressId: params.addressId} : {}) } })}
             />
           ))}
         </ProductGrid>

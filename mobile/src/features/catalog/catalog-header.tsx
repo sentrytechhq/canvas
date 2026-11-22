@@ -1,10 +1,11 @@
 import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/canvas';
+import { ShopIcon } from './shop-assets';
 import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
-import { BellButton } from '@/features/notifications';
 
 type CatalogHeaderProps = {
   query: string;
@@ -15,7 +16,9 @@ type CatalogHeaderProps = {
   chip: string;
   onChip: (name: string) => void;
   filterCount: number;
-  onFilter: () => void;
+  onFilter?: () => void;
+  onSort?: () => void;
+  transparent?: boolean;
 };
 
 /**
@@ -33,14 +36,16 @@ export function CatalogHeader({
   onChip,
   filterCount,
   onFilter,
+  onSort,
+  transparent,
 }: CatalogHeaderProps) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.wrap, { paddingTop: insets.top + 8 }]}>
+    <View style={[styles.wrap, { paddingTop: insets.top + 12 }, transparent && {backgroundColor: 'transparent'}]}>
       <StatusBar style="light" />
       <View style={styles.searchRow}>
         <View style={styles.search}>
-          <Icon name="search" size={20} color={CanvasColors.textSecondary} />
+          <ShopIcon name="search" size={20} />
           <TextInput
             value={query}
             onChangeText={onChangeQuery}
@@ -57,7 +62,7 @@ export function CatalogHeader({
             </Pressable>
           ) : null}
         </View>
-        <BellButton role="buyer" unread={unread} color={CanvasColors.actionOnPrimary} />
+        {onSort ? <Pressable accessibilityRole="button" accessibilityLabel="Sort products" hitSlop={12} onPress={onSort}><ShopIcon name="sort" /></Pressable> : <Pressable accessibilityRole="button" accessibilityLabel={`Notifications, ${unread} unread`} hitSlop={12} onPress={() => router.push({pathname: '/notifications', params: {role: 'buyer'}})}><ShopIcon name="bell" />{unread > 0 ? <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{unread}</Text></View> : null}</Pressable>}
       </View>
 
       <View style={styles.chipLine}>
@@ -76,19 +81,19 @@ export function CatalogHeader({
             );
           })}
         </ScrollView>
-        <Pressable
+        {onFilter ? <Pressable
           accessibilityRole="button"
           accessibilityLabel={filterCount ? `Filters, ${filterCount} on` : 'Filters'}
           hitSlop={8}
           onPress={onFilter}
           style={styles.filter}>
-          <Icon name="filter_alt" size={22} color={CanvasColors.actionOnPrimary} />
+          <ShopIcon name="filter" />
           {filterCount ? (
             <View style={styles.filterBadge}>
               <Text style={styles.filterBadgeText}>{filterCount}</Text>
             </View>
           ) : null}
-        </Pressable>
+        </Pressable> : null}
       </View>
     </View>
   );
@@ -103,7 +108,7 @@ const styles = StyleSheet.create({
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
+    gap: 12,
     paddingHorizontal: 16,
   },
   search: {
@@ -136,8 +141,8 @@ const styles = StyleSheet.create({
     paddingRight: 4,
   },
   chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
     borderRadius: CanvasRadius.button,
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
   },
@@ -152,7 +157,7 @@ const styles = StyleSheet.create({
   },
   filter: {
     width: 32,
-    height: 32,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
   },

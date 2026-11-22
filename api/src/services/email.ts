@@ -12,10 +12,14 @@ export function emailConfigured(): boolean {
     : Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
 }
 export async function sendVerificationEmail(email: string, code: string): Promise<void> {
+  await sendEmail(email, 'Canvas verification code', `Your Canvas code is ${code}. It expires in five minutes.`);
+}
+export async function sendEmailChangeNotice(email: string): Promise<void> {
+  await sendEmail(email, 'Your Canvas email changed', 'The email address on your Canvas account has changed. Contact Canvas support if you did not request this.');
+}
+async function sendEmail(email: string, subject: string, text: string): Promise<void> {
   try {
     if (!emailConfigured()) throw new Error('Mail configuration missing.');
-    const subject = 'Canvas verification code';
-    const text = `Your Canvas code is ${code}. It expires in five minutes.`;
     if (usesBrevo()) {
       const response = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',

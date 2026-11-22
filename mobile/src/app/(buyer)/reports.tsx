@@ -1,4 +1,5 @@
-import { ReportsScreen } from '@/features/problem-report';
+import { LiveReportsList } from '@/features/problem-report/live-reports';
 
-/** "Your reports" list (B7.1 Report statuses). */
-export default ReportsScreen;
+export default function BuyerReports() {
+  return <LiveReportsList role="buyer" />;
+}

@@ -1,3 +1,4 @@
+import { CanvasApiError, errorMessage, getSignInPreference, request, saveSignInPreference, setChallenge, type Challenge } from '@/utils/canvas-api';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -13,22 +14,16 @@ import {
   Toast,
   useToast,
 } from '@/components/canvas';
-import { CanvasColors, CanvasType } from '@/constants/theme';
-import { ConsentCheckbox, LegalSheet, type LegalSheetKind } from '@/features/legal';
+import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
 
 import { AuthLayout } from './auth-layout';
-import { DEMO_WRONG_PASSWORD, FAKE_DELAY_MS, type Role } from './sample';
+import { EMPTY_REGISTRATION, checkField } from '../buyer-registration/form';
+import { type Role } from './sample';
 
 const ROLES = [
   { key: 'buyer', label: 'Buyer' },
   { key: 'seller', label: 'Seller' },
 ] as const;
-
-const STATES = [
-  { key: 'live', label: 'Live demo' },
-  { key: 'offline', label: 'No connection' },
-] as const;
-type StateKey = (typeof STATES)[number]['key'];
 
 const SUB_LINE: Record<Role, string> = {
   buyer: 'Order construction supplies from trusted local suppliers.',
@@ -37,13 +32,11 @@ const SUB_LINE: Record<Role, string> = {
 
 /**
  * SCR-C-01 Sign in, shared by B1.2 and S1.2 (Figma 2513:13139 Buyer tab, 2634:15378 Seller tab).
- * Also the landing screen after sign out (SCR-B-23, SCR-S-12): the form starts empty.
+ * After sign out, restore the last remembered verified email and role; never store a password.
  * States: Default, Wrong email or password (2513:13166), Submitting (2513:13199),
  * No connection (2513:13259: offline page banner, typed email kept, Try again).
  * The Account suspended state (2513:13226) is 2nd Semester and is not built.
- * Consent line: "I agree to the Terms and Conditions and have read the Privacy Policy" on both
- * tabs; the links open the shared Terms and Privacy sheets. Sign in is disabled until it is ticked.
- * Frontend only: any email works; the password "wrong" shows the error state.
+ * Legal acceptance belongs to registration; neither sign-in tab has a consent checkbox.
  */
 export function SignInScreen() {
   const params = useLocalSearchParams<{ role?: Role; notice?: string }>();
@@ -51,46 +44,80 @@ export function SignInScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
-  // Consent line on both tabs. Not in the B1.2/S1.2 spec or Figma yet: Sign in stays
-  // disabled until it is ticked (UI state only, nothing is recorded).
-  const [consent, setConsent] = useState(false);
-  const [sheet, setSheet] = useState<LegalSheetKind | null>(null);
+  const [preferenceLoaded, setPreferenceLoaded] = useState(false);
   const [wrong, setWrong] = useState(false);
+  const [emailError, setEmailError] = useState<string>();
+  const [emailTouched, setEmailTouched] = useState(false);
+  const [passwordError, setPasswordError] = useState<string>();
+  const [passwordTouched, setPasswordTouched] = useState(false);
+  const requestPending = useRef(false);
+  const roleSelected = useRef(false);
   const [submitting, setSubmitting] = useState(false);
-  const [demo, setDemo] = useState<StateKey>('live');
   const [offline, setOffline] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [failure, setFailure] = useState<string>();
   const toast = useToast();
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  useEffect(() => {
+    let active = true;
+    void getSignInPreference().then(value => {
+      if (!active || !value) return;
+      setEmail(value.email);
+      if (!params.role && !roleSelected.current) setRole(value.role === 'supplier' ? 'seller' : 'buyer');
+      setRemember(true);
+    }).catch(() => {
+      if (active) setFailure('Could not load your remembered email. You can still sign in.');
+    }).finally(() => { if (active) setPreferenceLoaded(true); });
+    return () => { active = false; };
+  }, [params.role]);
+
+  async function changeRemember(value: boolean) {
+    setRemember(value);
+    if (!value) {
+      try { await saveSignInPreference(); }
+      catch { setFailure('Could not clear your remembered email. Try again.'); }
+    }
+  }
+
 
   // SCR-C-01 Password changed (Figma 2513:13576): success toast after a reset.
   const showToast = toast.show;
   useEffect(() => {
+    if (params.notice === 'session-ended') showToast('Your session has ended. Sign in again.');
     if (params.notice === 'password-changed') showToast('Password changed. Sign in with your new password.');
   }, [params.notice, showToast]);
 
-  function submit() {
+  async function submit() {
+    if (requestPending.current) return;
+    const addressError = checkField('email', { ...EMPTY_REGISTRATION, email });
+    const passwordRuleError = checkField('password', { ...EMPTY_REGISTRATION, password });
+    setEmailTouched(true);
+    setEmailError(addressError);
+    setPasswordTouched(true);
+    setPasswordError(passwordRuleError);
+    setWrong(false);
+    if (addressError || passwordRuleError) return;
+    requestPending.current = true;
     setWrong(false);
     setOffline(false);
+    setFailure(undefined);
     setSubmitting(true);
-    timer.current = setTimeout(() => {
-      setSubmitting(false);
-      if (demo === 'offline') {
-        // Nothing was sent: what was typed stays so Try again can resend (NFRS-027, NFRS-033).
-        setOffline(true);
-        return;
-      }
-      if (password === DEMO_WRONG_PASSWORD) {
-        setWrong(true);
-        setPassword('');
-        return;
-      }
+    try {
+      const address = email.trim();
+      const expectedRole = role === 'seller' ? 'supplier' : 'buyer';
+      const result = await request<Challenge & {role: 'buyer' | 'supplier'}>('/auth/login', 'POST', { email: address, password, role: expectedRole, remember });
+      if (result.verificationRequired !== true || !result.challengeId || result.delivery !== 'sent' || !result.accessToken || !result.refreshToken) throw new CanvasApiError(503, 'POLICY_MISMATCH', 'Check that the app is connected to the updated local API.');
+      if (result.role !== expectedRole) throw new Error('Unexpected account role');
+      setChallenge({challenge: result, role: result.role, remember, email: address});
       setPassword('');
-      router.push({ pathname: '/verify-code', params: { purpose: 'sign-in', role, email: email.trim() } });
-    }, FAKE_DELAY_MS);
+      router.push({pathname: '/verify-code', params: {purpose: 'sign-in', role, email: address}});
+    } catch (error) {
+      if (error instanceof CanvasApiError && error.code === 'NETWORK') setOffline(true);
+      else if (error instanceof CanvasApiError && error.status === 401) setWrong(true);
+      else setFailure(errorMessage(error));
+    } finally {
+      requestPending.current = false;
+      setSubmitting(false);
+    }
   }
 
   function createAccount() {
@@ -104,7 +131,7 @@ export function SignInScreen() {
         <>
           {offline ? (
             <View style={styles.banner}>
-              <Banner tone="error" title="No internet connection. Nothing was sent.">
+              <Banner tone="error" title="Could not reach Canvas. Check your connection.">
                 <Button label="Try again" type="secondary" compact onPress={submit} />
               </Banner>
             </View>
@@ -114,7 +141,6 @@ export function SignInScreen() {
       overlay={
         <>
           <Toast message={toast.message} tone={params.notice === 'password-changed' ? 'success' : 'info'} />
-          <LegalSheet kind={sheet} onClose={() => setSheet(null)} />
         </>
       }>
       <View style={styles.header}>
@@ -125,7 +151,13 @@ export function SignInScreen() {
         <Text style={[CanvasType.bodySmall, styles.sub]}>{SUB_LINE[role]}</Text>
       </View>
 
-      <SegmentedControl options={ROLES} value={role} onChange={setRole} />
+      <SegmentedControl options={ROLES} value={role} onChange={value => {
+        if (requestPending.current) return;
+        roleSelected.current = true;
+        setRole(value);
+        setFailure(undefined);
+        setWrong(false);
+      }} />
 
       <TextField
         label="Email"
@@ -134,28 +166,43 @@ export function SignInScreen() {
         onChangeText={(text) => {
           setEmail(text);
           setWrong(false);
+          if (emailTouched) setEmailError(checkField('email', { ...EMPTY_REGISTRATION, email: text }));
+        }}
+        onBlur={() => {
+          setEmailTouched(true);
+          setEmailError(checkField('email', { ...EMPTY_REGISTRATION, email }));
         }}
         keyboardType="email-address"
         autoCapitalize="none"
-        autoComplete="email"
-        disabled={submitting}
-        invalid={wrong}
+        autoComplete="username"
+        textContentType="username"
+        importantForAutofill="yes"
+        disabled={submitting || !preferenceLoaded}
+        error={emailError}
       />
       <PasswordField
         label="Password"
         placeholder="Enter your password"
+        autoComplete="current-password"
+        textContentType="password"
+        importantForAutofill="yes"
         value={password}
         onChangeText={(text) => {
           setPassword(text);
           setWrong(false);
+          if (passwordTouched) setPasswordError(checkField('password', { ...EMPTY_REGISTRATION, password: text }));
+        }}
+        onBlur={() => {
+          setPasswordTouched(true);
+          setPasswordError(checkField('password', { ...EMPTY_REGISTRATION, password }));
         }}
         disabled={submitting}
-        error={wrong ? 'Email or password is incorrect. Check both and try again.' : undefined}
+        error={passwordError ?? (wrong ? 'Email or password is incorrect. Check both and try again.' : undefined)}
       />
 
       <View style={styles.row}>
         <View style={styles.flex}>
-          <Checkbox checked={remember} onChange={setRemember} label="Remember me" disabled={submitting} />
+          <Checkbox checked={remember} onChange={changeRemember} label="Remember me" disabled={submitting || !preferenceLoaded} />
         </View>
         <Text
           accessibilityRole="link"
@@ -165,12 +212,12 @@ export function SignInScreen() {
         </Text>
       </View>
 
-      <ConsentCheckbox checked={consent} onChange={setConsent} onOpen={setSheet} disabled={submitting} />
 
       <Button
         label={submitting ? 'Signing in…' : 'Sign in'}
         fullWidth
-        disabled={submitting || !email.trim() || !password || !consent}
+        loading={submitting}
+        disabled={!preferenceLoaded}
         onPress={submit}
       />
 
@@ -180,11 +227,36 @@ export function SignInScreen() {
           Create one
         </Text>
       </Text>
+      {failure ? (
+        <View
+          style={styles.failure}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite">
+          <Text style={[CanvasType.label, styles.failureText]}>
+            {failure.replace(/\.\s+(Please use (?:Buyer|Seller) sign-in\.)/i, '.\n$1')}
+          </Text>
+        </View>
+      ) : null}
     </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
+  failure: {
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 360,
+    borderWidth: 1,
+    borderColor: CanvasColors.statusErrorBorder,
+    borderRadius: CanvasRadius.card,
+    backgroundColor: CanvasColors.statusErrorBg,
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+  },
+  failureText: {
+    color: CanvasColors.statusErrorText,
+    textAlign: 'center',
+  },
   banner: {
     paddingHorizontal: 16,
     paddingTop: 12,

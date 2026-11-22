@@ -1,4 +1,3 @@
-import { ProblemReportScreen } from '@/features/problem-report';
+import { LiveOrderReports } from '@/features/problem-report/live-reports';
 
-/** S9.1 Problem report view (read only). */
-export default ProblemReportScreen;
+export default function ReportsScreen() { return <LiveOrderReports role="supplier" />; }

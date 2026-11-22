@@ -68,7 +68,7 @@ export async function identify(
  join canvas_private.verified_sessions s on s.user_id=r.user_id
  join auth.sessions provider on provider.id=s.session_id and provider.user_id=s.user_id
  where r.user_id=$1 and s.session_id=$2 and s.revoked_at is null and s.absolute_expires_at>clock_timestamp()
- and s.last_activity_at>clock_timestamp()-interval '30 minutes'`,
+ and (s.absolute_expires_at-s.created_at>interval '1 day' or s.last_activity_at>clock_timestamp()-interval '30 minutes')`,
     [data.user.id, claims.session_id],
   );
   if (!rows[0] || (verified && !rows[0].verified_at))

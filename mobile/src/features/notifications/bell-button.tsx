@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/canvas';
 import { CanvasColors } from '@/constants/theme';
+import { useUnreadNotifications } from './use-notifications';
 
 /**
  * Notifications bell with unread count (`Nav / Top bar` Main). The supplier has no bell drawn;
@@ -10,14 +11,13 @@ import { CanvasColors } from '@/constants/theme';
  */
 export function BellButton({
   role,
-  unread,
   color,
 }: {
   role: 'buyer' | 'seller';
-  unread: number;
   /** Icon color; white on the orange Shop header. */
   color?: string;
 }) {
+  const unread = useUnreadNotifications(role === 'seller' ? 'supplier' : 'buyer');
   return (
     <Pressable
       accessibilityRole="button"
