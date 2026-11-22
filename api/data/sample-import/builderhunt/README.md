@@ -11,7 +11,7 @@ Completed 20 November 2026 after 4A approval.
 - Assigned meaningful item types; country Unspecified; one selling unit per pack, including sets. Structured specifications remain empty; original prose preserved in source-products.json.
 - 28 minimum range prices retained as sample prices; variants remain unspecified.
 - Catalog v2 contains all 170 prior definitions plus 29 BuilderHunt definitions (199 total). Active version configured in api/.env.
-- Six synonym proposals are in synonyms.pending.json and have NOT been installed or activated. Existing synonym version remains unchanged.
+- The six mappings in synonyms.pending.json were approved on 22 November 2026 and merged with all eleven existing Northline terms into canvas-search-synonyms-v2. The pending file is retained as the original proposal. Combined source: api/data/reference/CANVAS_Search_Synonyms_v2.json.
 - No orders, stock deductions or mobile UI changes were made. Step 4C device acceptance is pending approval.
 
 Importer: api/scripts/import-builderhunt.ts. Default is read-only preflight; --apply-canvas-dev runs guarded resumable import. Preserve upload-checkpoint.json for idempotent reruns.

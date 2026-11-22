@@ -145,9 +145,18 @@ it.skipIf(process.env.CANVAS_RUN_BUILDERHUNT_4C !== 'canvas-dev')('checks Builde
       const options=await invoke(router,'/buyer/shop-options');
       for(const p of source.products.filter((p:any)=>p.status==='active')) {assert.ok(options.categories.includes(p.category));assert.ok(options.brands.some((b:any)=>b.name===p.brand));}
     });
-    await check('New synonym proposals remain uninstalled', async () => {
-      assert.equal(process.env.CANVAS_SYNONYM_DATASET_VERSION,'canvas-search-synonyms-draft-v1');
-      const r=await db.query("select count(*)::int as count from canvas_private.search_synonyms where dataset_version='canvas-search-synonyms-builderhunt-pending-v1'");assert.equal(r.rows[0].count,0);
+    await check('Approved combined synonyms are installed and find BuilderHunt products', async () => {
+      assert.equal(process.env.CANVAS_SYNONYM_DATASET_VERSION,'canvas-search-synonyms-v2');
+      const expected=JSON.parse(readFileSync(resolve(__dirname,'../data/reference/CANVAS_Search_Synonyms_v2.json'),'utf8'));
+      const installed=await db.query('select term,synonyms from canvas_private.search_synonyms where dataset_version=$1 order by term',[expected.version]);
+      assert.equal(installed.rows.length,expected.rows.length);
+      for(const mapping of expected.rows) assert.deepEqual(installed.rows.find((row:any)=>row.term===mapping.term)?.synonyms,mapping.synonyms);
+      for(const q of ['pinto','pintuan','bintana','doorknob','doorcloser','doorstopper']) {
+        const page=await invoke(router,'/buyer/products',{storeId:source.store_id,q,limit:'100'});
+        assert.equal(page.synonymDataset,expected.version);
+        assert.ok(page.items.length>0,q+' should find BuilderHunt products');
+      }
+      return {version:expected.version,terms:installed.rows.length,queries:6};
     });
     await check('All 50 public image URLs return original image bytes', async () => {
       const checkpoint=JSON.parse(readFileSync(resolve(root,'upload-checkpoint.json'),'utf8'));

@@ -1,0 +1,127 @@
+{
+  "kind": "synonyms",
+  "version": "canvas-search-synonyms-v2",
+  "owner": "CANVAS",
+  "frozenOn": "2026-11-22",
+  "sources": [
+    {
+      "title": "Proposed CANVAS search vocabulary for Northline",
+      "reference": "Draft vocabulary proposed in this conversation for Northline CVS-001; semantic review and activation pending. Directional mappings; no external linguistic validation claimed.",
+      "retrievedOn": "2026-11-19"
+    },
+    {
+      "title": "Northline supplied product dataset",
+      "reference": "libfile_58b9219e01048191a7664c596ea0ce4b",
+      "retrievedOn": "2026-11-19"
+    },
+    {
+      "title": "Approved BuilderHunt search additions",
+      "reference": "Six mappings approved for combined activation on 22 November 2026. Source api/data/sample-import/builderhunt/synonyms.pending.json.",
+      "retrievedOn": "2026-11-22"
+    }
+  ],
+  "rows": [
+    {
+      "term": "bintana",
+      "synonyms": [
+        "window"
+      ]
+    },
+    {
+      "term": "buhangin",
+      "synonyms": [
+        "sand"
+      ]
+    },
+    {
+      "term": "doorcloser",
+      "synonyms": [
+        "door closer"
+      ]
+    },
+    {
+      "term": "doorknob",
+      "synonyms": [
+        "door knob"
+      ]
+    },
+    {
+      "term": "doorstopper",
+      "synonyms": [
+        "door stopper"
+      ]
+    },
+    {
+      "term": "graba",
+      "synonyms": [
+        "gravel"
+      ]
+    },
+    {
+      "term": "gypsumboard",
+      "synonyms": [
+        "gypsum board"
+      ]
+    },
+    {
+      "term": "hardhat",
+      "synonyms": [
+        "hard hat"
+      ]
+    },
+    {
+      "term": "masilya",
+      "synonyms": [
+        "putty"
+      ]
+    },
+    {
+      "term": "pandikit",
+      "synonyms": [
+        "adhesive"
+      ]
+    },
+    {
+      "term": "pinto",
+      "synonyms": [
+        "door"
+      ]
+    },
+    {
+      "term": "pintuan",
+      "synonyms": [
+        "door"
+      ]
+    },
+    {
+      "term": "pintura",
+      "synonyms": [
+        "paint"
+      ]
+    },
+    {
+      "term": "rebar",
+      "synonyms": [
+        "reinforcing bar"
+      ]
+    },
+    {
+      "term": "safetyvest",
+      "synonyms": [
+        "safety vest"
+      ]
+    },
+    {
+      "term": "semento",
+      "synonyms": [
+        "cement"
+      ]
+    },
+    {
+      "term": "simento",
+      "synonyms": [
+        "cement"
+      ]
+    }
+  ]
+}

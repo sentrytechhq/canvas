@@ -28,7 +28,7 @@ describe.skipIf(!enabled)("Northline read-only verification (auth stub; real dat
   expect(new URL(process.env.SUPABASE_URL!).hostname).toBe("qxjmhxhavbjpgxuvolga.supabase.co");
   vi.mocked(identify).mockImplementation(async (_pool,authorization)=>{
    const supplier=authorization==="Bearer supplier-check";
-   return {id:supplier?prepared.supplier_id:"readonly-buyer",role:supplier?"supplier":"buyer",sessionId:"readonly-check",token:""};
+   return {id:supplier?prepared.supplier_id:"10000000-0000-4000-8000-000000000001",role:supplier?"supplier":"buyer",sessionId:"readonly-check",token:""};
   });
  });
  afterAll(()=>pool.end());
@@ -64,7 +64,7 @@ describe.skipIf(!enabled)("Northline read-only verification (auth stub; real dat
   const results: Record<string,number> = {};
   for(const [q,name] of [['semento','Holcim Excel Cement'],['simento','Holcim Excel Cement'],['buhangin','Bistay Sand'],['graba','Sand and Gravel'],['rebar','Reinforcing Bar'],['pintura','Rain or Shine Elastomeric Paint'],['masilya','ABC Gypsum Putty'],['pandikit','Holcim Tile Adhesive'],['safetyvest','BW GARTERIZED SAFETY VEST'],['gypsumboard','Gypsum board']]){
    const r=await request(app).get('/catalog/products').query({q,storeId:prepared.store_id,limit:100});
-   expect(r.status).toBe(200);expect(r.body.synonymDataset).toBe('canvas-search-synonyms-draft-v1');
+   expect(r.status,JSON.stringify(r.body.error)).toBe(200);expect(r.body.synonymDataset).toBe('canvas-search-synonyms-v2');
    results[q]=r.body.items.length;
    expect.soft(r.body.items.some((p:any)=>p.name===name),q+' should find '+name).toBe(true);
   }
