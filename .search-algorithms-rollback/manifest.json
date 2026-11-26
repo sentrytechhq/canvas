@@ -1,0 +1,18 @@
+[
+  "api/src/services/search.ts",
+  "api/src/routes/marketplace.ts",
+  "mobile/src/features/catalog/catalog-screen.tsx",
+  "mobile/src/features/catalog/live-catalog.ts",
+  "api/tests/search.test.ts",
+  "api/tests/shop-filters.test.ts",
+  "docs/backend-api-contract.md",
+  "specs/B2.1-product-search-and-browsing/spec.md",
+  "specs/B2.1-product-search-and-browsing/backend-spec.md",
+  "specs/B2.1-product-search-and-browsing/database-spec.md",
+  "specs/B2.1-product-search-and-browsing/verification.md",
+  "specs/B2.2-product-filtering-and-sorting/spec.md",
+  "specs/B2.2-product-filtering-and-sorting/backend-spec.md",
+  "specs/B2.2-product-filtering-and-sorting/database-spec.md",
+  "specs/B2.2-product-filtering-and-sorting/verification.md",
+  "supabase/migrations/applied-manifest.json"
+]

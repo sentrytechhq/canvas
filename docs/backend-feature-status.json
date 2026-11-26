@@ -1,0 +1,538 @@
+[
+  {
+    "feature": "B1.1",
+    "folder": "B1.1-buyer-registration",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/accounts.ts",
+      "api/src/services/challenges.ts"
+    ],
+    "verification": "Validator tests and live role exclusivity passed. Registration/SMTP/provider end-to-end checks remain open.",
+    "blockers": "Reviewed Terms/Privacy versions."
+  },
+  {
+    "feature": "B1.2",
+    "folder": "B1.2-login-and-email-code-verification",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/app.ts",
+      "api/src/core/security.ts",
+      "api/src/services/challenges.ts"
+    ],
+    "verification": "Code-digest and HTTP access-denial tests passed. Actual delivery, attempt/cooldown/session integration remains open.",
+    "blockers": "Controlled real mailbox verification."
+  },
+  {
+    "feature": "B1.3",
+    "folder": "B1.3-forgot-and-reset-password",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/account-security.ts"
+    ],
+    "verification": "Typechecked. Full generic recovery, capability use and provider-session scenario checks remain open.",
+    "blockers": "Controlled real mailbox/provider checks."
+  },
+  {
+    "feature": "B1.4",
+    "folder": "B1.4-logout",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/app.ts",
+      "api/src/core/security.ts"
+    ],
+    "verification": "Typechecked. Repeated logout/provider revocation and device-state clearing integration remain open.",
+    "blockers": "Frontend device-state integration."
+  },
+  {
+    "feature": "B1.5",
+    "folder": "B1.5-profile-addresses-and-password-changes",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/accounts.ts",
+      "api/src/routes/settings.ts",
+      "api/src/routes/account-security.ts",
+      "api/src/services/datasets.ts"
+    ],
+    "verification": "Shared validators and identity constraints passed. Full owner CRUD/new-email/password/provider checks remain open.",
+    "blockers": "Official location dataset for address operations; controlled email checks."
+  },
+  {
+    "feature": "B2.1",
+    "folder": "B2.1-product-search-and-browsing",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/marketplace.ts",
+      "api/src/services/search.ts",
+      "api/src/core/pagination.ts"
+    ],
+    "verification": "Search ranking and bound/tampered cursor unit tests passed. SQL search/filter/benchmark acceptance remains open.",
+    "blockers": "Official catalog/location/synonym data and reviewed current agreements."
+  },
+  {
+    "feature": "B2.2",
+    "folder": "B2.2-product-filtering-and-sorting",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/marketplace.ts",
+      "api/src/services/search.ts",
+      "api/src/core/pagination.ts"
+    ],
+    "verification": "Search ranking and bound/tampered cursor unit tests passed. SQL search/filter/benchmark acceptance remains open.",
+    "blockers": "Official catalog/location/synonym data and reviewed current agreements."
+  },
+  {
+    "feature": "B2.3",
+    "folder": "B2.3-supplier-store-browsing",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/marketplace.ts"
+    ],
+    "verification": "Typechecked; private permit fields are excluded by the public Store query. Successful catalog HTTP projections remain open.",
+    "blockers": "Official catalog/location data and reviewed current agreements."
+  },
+  {
+    "feature": "B3.1",
+    "folder": "B3.1-product-details-price-and-availability",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/marketplace.ts"
+    ],
+    "verification": "Typechecked; private permit fields are excluded by the public Store query. Successful catalog HTTP projections remain open.",
+    "blockers": "Official catalog/location data and reviewed current agreements."
+  },
+  {
+    "feature": "B4.1",
+    "folder": "B4.1-add-product-and-view-cart",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/marketplace.ts",
+      "api/src/routes/feature-contracts.ts"
+    ],
+    "verification": "Typechecked. Cart grouping/add-versus-replace/removal/choice HTTP scenarios remain open.",
+    "blockers": "Frontend integration and eligible listings."
+  },
+  {
+    "feature": "B4.2",
+    "folder": "B4.2-quantity-removal-and-fulfillment-choice",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/marketplace.ts",
+      "api/src/routes/feature-contracts.ts"
+    ],
+    "verification": "Typechecked. Cart grouping/add-versus-replace/removal/choice HTTP scenarios remain open.",
+    "blockers": "Frontend integration and eligible listings."
+  },
+  {
+    "feature": "B4.3",
+    "folder": "B4.3-delivery-information",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/checkout.ts",
+      "api/src/services/quotes.ts",
+      "api/src/services/datasets.ts"
+    ],
+    "verification": "Actual delivery placement exercised address/fee handling; quote HTTP and address ownership edge checks remain open.",
+    "blockers": "Official location dataset and current agreements."
+  },
+  {
+    "feature": "B4.4",
+    "folder": "B4.4-review-confirm-and-place-orders",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/commerce.ts",
+      "api/src/services/commerce.ts",
+      "api/src/services/quotes.ts"
+    ],
+    "verification": "Live checkout replay, changed-payload rejection, no placement deduction, atomic multi-Store rollback and integrity checks passed.",
+    "blockers": "Published policy versions/real catalog; concurrency and frontend acceptance."
+  },
+  {
+    "feature": "B4.5",
+    "folder": "B4.5-cash-payment",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/services/commerce.ts",
+      "api/src/core/money.ts"
+    ],
+    "verification": "Live placement/cash integrity and exact-cash unit checks passed. No independent payment-settings mutation is created.",
+    "blockers": "Frontend cash-method projection acceptance."
+  },
+  {
+    "feature": "B4.6",
+    "folder": "B4.6-order-confirmation",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/checkout.ts"
+    ],
+    "verification": "Live checkout identity/replay passed through the placement service. Confirmation HTTP projection/frontend acceptance remains open.",
+    "blockers": "Frontend integration."
+  },
+  {
+    "feature": "B5.1",
+    "folder": "B5.1-order-and-payment-status",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/commerce.ts",
+      "api/src/services/order-view.ts",
+      "api/src/services/commerce.ts"
+    ],
+    "verification": "Action projection/privacy unit tests and terminal Supplier replay passed. Complete read authorization/pagination scenarios remain open.",
+    "blockers": "Frontend integration and full read-route matrix."
+  },
+  {
+    "feature": "B5.2",
+    "folder": "B5.2-cancellation",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/services/commerce.ts",
+      "api/src/services/deadlines.ts"
+    ],
+    "verification": "Live cancellation decline/resumption, silence restoration and double-restock prevention passed. Full races/direct-cancel/manual-answer matrix remains open.",
+    "blockers": "Cross-connection race and frontend checks."
+  },
+  {
+    "feature": "B5.3",
+    "folder": "B5.3-receipt-confirmation-and-automatic-completion",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/services/commerce.ts",
+      "api/src/services/deadlines.ts",
+      "api/src/workers/deadlines.ts"
+    ],
+    "verification": "Live Buyer confirmation and qualifying-report 72/168-hour completion passed; pure deadline equality tests passed.",
+    "blockers": "Hosted worker scheduling, concurrency and frontend checks."
+  },
+  {
+    "feature": "B5.4",
+    "folder": "B5.4-fulfillment-updates-and-exceptions",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/commerce.ts",
+      "api/src/services/commerce.ts",
+      "api/src/services/order-view.ts"
+    ],
+    "verification": "Live Ready/dispatch/failure transitions, terminal masking and pure clock-origin tests passed.",
+    "blockers": "Full fulfillment read/HTTP/frontend scenarios."
+  },
+  {
+    "feature": "B5.5",
+    "folder": "B5.5-order-history",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/commerce.ts",
+      "api/src/services/order-view.ts"
+    ],
+    "verification": "Live snapshot immutability and terminal replay privacy passed. Complete history/pagination HTTP checks remain open.",
+    "blockers": "Frontend history integration."
+  },
+  {
+    "feature": "B6.1",
+    "folder": "B6.1-buyer-notifications",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/accounts.ts",
+      "api/src/services/commerce.ts",
+      "api/src/workers/deadlines.ts"
+    ],
+    "verification": "Transactional notice writes participated in live actions. Recipient reads, permit/reminder timing and complete deduplication checks remain open.",
+    "blockers": "Foreground frontend polling and hosted worker scheduling."
+  },
+  {
+    "feature": "B7.1",
+    "folder": "B7.1-problem-report-submission-and-viewing",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/reports.ts",
+      "api/src/services/deadlines.ts",
+      "api/src/services/files.ts"
+    ],
+    "verification": "Live cross-order report-line rejection and report completion extension passed. Submission/view/private-photo HTTP matrix remains open.",
+    "blockers": "Controlled Storage round trips and frontend acceptance."
+  },
+  {
+    "feature": "S1.1",
+    "folder": "S1.1-supplier-registration",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/supplier-registration.ts",
+      "api/src/services/files.ts",
+      "api/src/services/challenges.ts"
+    ],
+    "verification": "Live role exclusivity and file-boundary unit checks passed. Staged permit/provider/mail end-to-end checks remain open.",
+    "blockers": "Reviewed Terms/Privacy/Supplier Terms versions."
+  },
+  {
+    "feature": "S1.2",
+    "folder": "S1.2-login-and-email-code-verification",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/app.ts",
+      "api/src/core/security.ts",
+      "api/src/services/challenges.ts"
+    ],
+    "verification": "Code-digest and HTTP access-denial tests passed. Actual delivery, attempt/cooldown/session integration remains open.",
+    "blockers": "Controlled real mailbox verification."
+  },
+  {
+    "feature": "S1.3",
+    "folder": "S1.3-forgot-and-reset-password",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/account-security.ts"
+    ],
+    "verification": "Typechecked. Full generic recovery, capability use and provider-session scenario checks remain open.",
+    "blockers": "Controlled real mailbox/provider checks."
+  },
+  {
+    "feature": "S1.4",
+    "folder": "S1.4-logout",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/app.ts",
+      "api/src/core/security.ts"
+    ],
+    "verification": "Typechecked. Repeated logout/provider revocation and device-state clearing integration remain open.",
+    "blockers": "Frontend device-state integration."
+  },
+  {
+    "feature": "S1.5",
+    "folder": "S1.5-profile-and-password-changes",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/accounts.ts",
+      "api/src/routes/settings.ts",
+      "api/src/routes/account-security.ts",
+      "api/src/services/datasets.ts"
+    ],
+    "verification": "Shared validators and identity constraints passed. Full owner CRUD/new-email/password/provider checks remain open.",
+    "blockers": "Official location dataset for address operations; controlled email checks."
+  },
+  {
+    "feature": "S2.1",
+    "folder": "S2.1-store-setup-and-publication",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/marketplace.ts",
+      "api/src/routes/settings.ts",
+      "api/src/routes/feature-contracts.ts"
+    ],
+    "verification": "Typechecked; schema permits only one Store/current permit and retains histories. Publication/replacement HTTP acceptance remains open.",
+    "blockers": "Official location data, reviewed agreements and controlled permit uploads."
+  },
+  {
+    "feature": "S2.2",
+    "folder": "S2.2-cash-payment-settings",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/feature-contracts.ts",
+      "api/src/services/commerce.ts"
+    ],
+    "verification": "Live cash-method/order consistency was exercised; fulfillment-derived method projection is implemented.",
+    "blockers": "Frontend projection acceptance."
+  },
+  {
+    "feature": "S3.1",
+    "folder": "S3.1-delivery-setting-and-capacity",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/marketplace.ts",
+      "api/src/routes/feature-contracts.ts"
+    ],
+    "verification": "Typechecked; delivery fee path exercised in live placement. Full zone overlap/coverage/settings HTTP tests remain open.",
+    "blockers": "Official location dataset."
+  },
+  {
+    "feature": "S4.1",
+    "folder": "S4.1-categories-and-specification",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/feature-contracts.ts",
+      "api/src/services/datasets.ts"
+    ],
+    "verification": "Typechecked. Definition/range/origin/suggestion scenarios await official dataset fixtures.",
+    "blockers": "Official categories/item types/specification units/ranges/origins."
+  },
+  {
+    "feature": "S4.2",
+    "folder": "S4.2-product-creation-and-images",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/marketplace.ts",
+      "api/src/routes/files.ts",
+      "api/src/services/datasets.ts"
+    ],
+    "verification": "File signature/size unit checks passed. Product creation and real file/database staged failure scenarios remain open.",
+    "blockers": "Official catalog/location data; completed Store and controlled uploads."
+  },
+  {
+    "feature": "S4.3",
+    "folder": "S4.3-product-changes-and-removal",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/marketplace.ts",
+      "api/src/routes/feature-contracts.ts"
+    ],
+    "verification": "Live immutable order snapshots passed. Owner edit/logical removal HTTP scenarios remain open.",
+    "blockers": "Official catalog and frontend integration."
+  },
+  {
+    "feature": "S4.4",
+    "folder": "S4.4-price-inventory-and-availability",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/feature-contracts.ts",
+      "api/src/services/commerce.ts"
+    ],
+    "verification": "Live exact-once acceptance/restock exercised inventory locking/ledger. Direct adjustment/price bounds and concurrent overwrite tests remain open.",
+    "blockers": "Cross-connection inventory race tests and frontend integration."
+  },
+  {
+    "feature": "S5.1",
+    "folder": "S5.1-order-visibility",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/commerce.ts",
+      "api/src/services/order-view.ts",
+      "api/src/services/commerce.ts"
+    ],
+    "verification": "Action projection/privacy unit tests and terminal Supplier replay passed. Complete read authorization/pagination scenarios remain open.",
+    "blockers": "Frontend integration and full read-route matrix."
+  },
+  {
+    "feature": "S5.2",
+    "folder": "S5.2-acceptance-and-decline",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/services/commerce.ts",
+      "api/src/routes/commerce.ts"
+    ],
+    "verification": "Live exact-once whole-order deduction/replay passed. Insufficient multi-line stock/decline correction/concurrency matrix remains open.",
+    "blockers": "Full negative/parallel acceptance scenarios."
+  },
+  {
+    "feature": "S5.3",
+    "folder": "S5.3-cancellation-request",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/services/commerce.ts",
+      "api/src/services/deadlines.ts"
+    ],
+    "verification": "Live cancellation decline/resumption, silence restoration and double-restock prevention passed. Full races/direct-cancel/manual-answer matrix remains open.",
+    "blockers": "Cross-connection race and frontend checks."
+  },
+  {
+    "feature": "S5.4",
+    "folder": "S5.4-preparation-and-ready-status",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/services/commerce.ts",
+      "api/src/services/deadlines.ts",
+      "api/src/workers/deadlines.ts"
+    ],
+    "verification": "Live Ready branches and pure deadline/cancellation-priority checks passed. Preparation expiry/race/reminder matrix remains open.",
+    "blockers": "Worker scheduling and frontend acceptance."
+  },
+  {
+    "feature": "S5.5",
+    "folder": "S5.5-supplier-failure-records",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/reports.ts",
+      "api/src/services/commerce.ts"
+    ],
+    "verification": "Live second-delivery-failure final attribution passed. Failure-record listing and complete attribution matrix remain open.",
+    "blockers": "Frontend private failure-record checks."
+  },
+  {
+    "feature": "S6.1",
+    "folder": "S6.1-dispatch-delivery-and-privacy",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/commerce.ts",
+      "api/src/services/commerce.ts",
+      "api/src/services/order-view.ts"
+    ],
+    "verification": "Live Ready/dispatch/failure transitions, terminal masking and pure clock-origin tests passed.",
+    "blockers": "Full fulfillment read/HTTP/frontend scenarios."
+  },
+  {
+    "feature": "S6.2",
+    "folder": "S6.2-failed-delivery-and-redelivery",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/services/commerce.ts",
+      "api/src/services/deadlines.ts"
+    ],
+    "verification": "Live first/second delivery failure and explicit exact manual restoration passed. Retry-deadline races/refusal matrix remains open.",
+    "blockers": "Cross-connection retry/worker races and frontend acceptance."
+  },
+  {
+    "feature": "S6.3",
+    "folder": "S6.3-cash-collection",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/services/commerce.ts",
+      "api/src/core/money.ts"
+    ],
+    "verification": "Live cash/payment/handover atomicity, short-cash nonpayment and deferred invalid-Paid rejection passed.",
+    "blockers": "Full delivery cash/HTTP/frontend matrix."
+  },
+  {
+    "feature": "S6.4",
+    "folder": "S6.4-pickup-handover-and-expiry",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/services/commerce.ts",
+      "api/src/services/deadlines.ts"
+    ],
+    "verification": "Live pickup cash shortage and successful handover passed; 168-hour pickup deadline unit test passed.",
+    "blockers": "Pickup expiry worker/race and frontend checks."
+  },
+  {
+    "feature": "S7.1",
+    "folder": "S7.1-completed-and-previous-orders",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/commerce.ts",
+      "api/src/services/order-view.ts"
+    ],
+    "verification": "Live snapshot immutability and terminal replay privacy passed. Complete history/pagination HTTP checks remain open.",
+    "blockers": "Frontend history integration."
+  },
+  {
+    "feature": "S7.2",
+    "folder": "S7.2-timer-testing",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/testing.ts",
+      "api/src/services/deadlines.ts",
+      "api/tests/live-database.ts"
+    ],
+    "verification": "Normal server test routes return 404. Injected-clock pure/live fixture checks passed; complete harness HTTP operator checks remain open.",
+    "blockers": "Explicit isolated harness only; never a normal-user/production route."
+  },
+  {
+    "feature": "S8.1",
+    "folder": "S8.1-supplier-notifications",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/accounts.ts",
+      "api/src/services/commerce.ts",
+      "api/src/workers/deadlines.ts"
+    ],
+    "verification": "Transactional notice writes participated in live actions. Recipient reads, permit/reminder timing and complete deduplication checks remain open.",
+    "blockers": "Foreground frontend polling and hosted worker scheduling."
+  },
+  {
+    "feature": "S9.1",
+    "folder": "S9.1-view-a-problem-report",
+    "status": "implementation added; acceptance pending",
+    "backendFiles": [
+      "api/src/routes/reports.ts",
+      "api/src/services/deadlines.ts",
+      "api/src/services/files.ts"
+    ],
+    "verification": "Live cross-order report-line rejection and report completion extension passed. Submission/view/private-photo HTTP matrix remains open.",
+    "blockers": "Controlled Storage round trips and frontend acceptance."
+  }
+]

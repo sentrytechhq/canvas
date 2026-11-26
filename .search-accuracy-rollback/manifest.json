@@ -1,0 +1,14 @@
+[
+  "api/src/services/search.ts",
+  "api/src/routes/marketplace.ts",
+  "api/src/app.ts",
+  "api/tests/app.test.ts",
+  "api/tests/search.test.ts",
+  "api/tests/shop-filters.test.ts",
+  "api/tests/catalog-search.live.test.ts",
+  "mobile/src/features/catalog/live-catalog.ts",
+  "docs/backend-api-contract.md",
+  "docs/verification/search-algorithms-2026-11-22.md",
+  "supabase/migrations/applied-manifest.json",
+  ".search-algorithms-rollback/README.md"
+]

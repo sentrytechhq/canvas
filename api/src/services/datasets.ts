@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from "pg";
 import { ApiError, requireCondition as must } from "../core/errors";
+import { choiceKey, specificationChoices, validChoice } from './choice-values';
 type Db = Pool | PoolClient;
 export async function location(
   db: Db,
@@ -102,5 +103,12 @@ export async function catalog(
         "SPECIFICATION_CHOICE",
         "Choose or enter an allowed specification value.",
       );
+    if (rule.type === 'choice') {
+      const normalized = validChoice(value as string);
+      const choices = await specificationChoices(db, {category: b.category, itemType: r.item_type, key});
+      const existing = choices.values.find(option => choiceKey(option) === choiceKey(normalized));
+      must(existing, 'SPECIFICATION_UNCONFIRMED', 'Confirm the new specification value before saving.');
+      b.specifications[key] = existing;
+    }
   }
 }

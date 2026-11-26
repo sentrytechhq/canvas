@@ -1,0 +1,22 @@
+PASS placement does not deduct stock
+PASS checkout replay returns one checkout
+PASS changed replay payload is rejected
+PASS acceptance deducts once under replay
+PASS cancellation decline resumes ready-by interval
+PASS short pickup cash records event without payment or collection
+PASS cash, payment and handover commit together
+PASS terminal supplier replay masks buyer contact
+PASS purchased snapshots are immutable
+PASS multi-store checkout failure rolls back every group
+PASS unanswered cancellation restores exact deduction
+PASS automatic and manual restock cannot both add stock
+PASS first delivery failure preserves Out for Delivery
+PASS second delivery failure cancels with final attribution
+PASS eligible fulfillment cancellation requires explicit exact restock
+PASS database rejects report lines from another order
+PASS qualifying report suppresses ordinary 72-hour completion
+PASS reported order auto-completes from original handover at 168 hours
+PASS deferred constraints reject Paid without cash and handover
+PASS one account cannot acquire both roles
+PASS anonymous direct order read denied by database
+{"passed":21,"applicationFixtures":"rolled back","providerFixtures":"retained, no email sent"}

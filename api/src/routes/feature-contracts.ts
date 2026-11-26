@@ -8,6 +8,7 @@ import { transaction } from "../core/db";
 import { cents } from "../core/money";
 import { location } from "../services/datasets";
 import { audit } from "../core/audit";
+import { choiceKey, validChoice, suggestChoices, specificationChoices, brandValues } from '../services/choice-values';
 export function featureContractsRouter(pool: Pool) {
   const r = Router();
   r.get(
@@ -39,60 +40,34 @@ export function featureContractsRouter(pool: Pool) {
       key: z.string().min(1).max(100),
     })
     .strict();
-  r.get(
-    "/supplier/specification-values/suggestions",
-    wrap(async (req, res) => {
-      await actorFor(pool, req, "supplier");
-      const b = field
-        .extend({ q: z.string().trim().max(100).default("") })
-        .parse(req.query);
-      res.json({
-        items: (
-          await pool.query(
-            "select value from canvas_private.specification_values where dataset_version=$1 and category=$2 and item_type=$3 and spec_key=$4 and starts_with(lower(value),lower($5)) order by value limit 30",
-            [
-              process.env.CANVAS_CATALOG_DATASET_VERSION ?? "",
-              b.category,
-              b.itemType,
-              b.key,
-              b.q,
-            ],
-          )
-        ).rows.map((v) => v.value),
-      });
-    }),
-  );
-  r.post(
-    "/supplier/specification-values",
-    wrap(async (req, res) => {
-      const a = await actorFor(pool, req, "supplier"),
-        b = field
-          .extend({ value: z.string().trim().min(1).max(50) })
-          .parse(req.body);
-      const v = process.env.CANVAS_CATALOG_DATASET_VERSION;
-      if (!v)
-        throw new ApiError(
-          503,
-          "CATALOG_DATASET_PENDING",
-          "Approved catalog dataset unavailable.",
-        );
-      must(
-        (
-          await pool.query(
-            "select 1 from canvas_private.catalog_rules where dataset_version=$1 and category=$2 and item_type=$3 and $4=any(allowed_specs)",
-            [v, b.category, b.itemType, b.key],
-          )
-        ).rowCount,
-        "SPECIFICATION_INVALID",
-        "Choose a defined specification field.",
-      );
-      await pool.query(
-        "insert into canvas_private.specification_values(supplier_id,dataset_version,category,item_type,spec_key,value) values($1,$2,$3,$4,$5,$6) on conflict do nothing",
-        [a.id, v, b.category, b.itemType, b.key, b.value.normalize("NFKC")],
-      );
-      res.status(201).json({ value: b.value.normalize("NFKC") });
-    }),
-  );
+  r.get('/supplier/brands/suggestions', wrap(async (req, res) => {
+    const actor = await actorFor(pool, req, 'supplier');
+    const {q} = z.object({q: z.string().max(100).default('')}).strict().parse(req.query);
+    res.json({items: suggestChoices(q, await brandValues(pool, actor.id))});
+  }));
+  r.get('/supplier/specification-values/suggestions', wrap(async (req, res) => {
+    await actorFor(pool, req, 'supplier');
+    const b = field.extend({q: z.string().max(100).default('')}).parse(req.query);
+    const choices = await specificationChoices(pool, b);
+    res.json({items: suggestChoices(b.q, choices.values)});
+  }));
+  r.post('/supplier/specification-values', wrap(async (req, res) => {
+    const actor = await actorFor(pool, req, 'supplier');
+    const b = field.extend({value: z.string().min(1).max(200)}).parse(req.body);
+    const value = validChoice(b.value);
+    const canonical = await transaction(pool, async c => {
+      // Serialize additions in this scope; case/spacing equivalents must not create duplicates.
+      await c.query('select pg_advisory_xact_lock(hashtextextended($1,0))', [JSON.stringify(['choice-values', process.env.CANVAS_CATALOG_DATASET_VERSION, b.category, b.key])]);
+      const choices = await specificationChoices(c, b);
+      const existing = choices.values.find(option => choiceKey(option) === choiceKey(value));
+      if (existing) return existing;
+      await c.query('insert into canvas_private.specification_values(supplier_id,dataset_version,category,item_type,spec_key,value) values($1,$2,$3,$4,$5,$6) on conflict do nothing',
+        [actor.id, choices.version, b.category, choices.itemType, b.key, value]);
+      await audit(c, {actor: actor.id, action: 'specification_value_added', category: b.category, itemType: choices.itemType, key: b.key, value});
+      return value;
+    });
+    res.status(201).json({value: canonical});
+  }));
   r.get(
     "/supplier/store/fulfillment",
     wrap(async (req, res) => {

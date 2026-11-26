@@ -1,5 +1,9 @@
 # Source copy: Business Rules and Policies Manual v5
 
+Approved sign-in revision, 22 November 2026. Both Buyer and Seller sign in with email, password and email OTP. Sign-in has its own ten-send/account/rolling-15-minute budget; the other OTP flows share their existing three-send budget. Codes expire in five minutes and resend waits 60 seconds. Five wrong sign-in codes across replacements or devices within 15 minutes trigger a 15-minute account cooldown. Successful sign-in verification starts a new failure sequence. Remember me grants up to 30 days from verification, with secure device storage and refresh. Ordinary sessions retain eight hours maximum and 30 minutes inactivity. Remembered sessions survive inactivity until absolute expiry or revocation. Logout revokes the current session; credential changes and recovery revoke existing Canvas sessions.
+
+
+
 > Markdown copy of a source file for the CANVAS SDD docs. Everything below the line is the source text, converted as-is. It is not a summary and adds no requirements. If this copy and the original file differ, the original file governs.
 >
 > - **Original file (as uploaded):** `Canvas Business Rules and Policies Manual-v5.7.11.2026 3.docx`

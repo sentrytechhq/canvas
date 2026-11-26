@@ -14,6 +14,7 @@ import { fingerprint } from "../core/crypto";
 import { pageCursor, readCursor } from "../core/pagination";
 import { policyVersions } from "../services/agreements";
 import { shopFilterFields, shopJoins, shopColumns, validPriceRange } from '../services/shop-filters';
+import { canonicalBrand } from '../services/choice-values';
 const address = z
   .object({
     province: z.string().trim().min(1).max(100),
@@ -614,6 +615,7 @@ export function marketplaceRouter(pool: Pool) {
             : {}),
           ...input,
         });
+        b.brand = await canonicalBrand(c, a.id, b.brand);
         await catalog(c, b);
         must(
           new Set(b.imagePaths).size === b.imagePaths.length,

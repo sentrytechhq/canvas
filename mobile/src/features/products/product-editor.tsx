@@ -7,6 +7,8 @@ import { useCanvasData } from '@/hooks/use-canvas-data';
 import { authorized, CanvasApiError, errorMessage } from '@/utils/canvas-api';
 import { uploadCanvasFile } from '@/utils/canvas-files';
 import { ProductPhoto } from './product-presentation';
+import { ChoiceValueField, choiceTextKey } from './choice-value-field';
+import { LiveSpecification } from './live-specification';
 
 export type Rule = {type: string; values?: string[]; unit?: string; minimum?: number; maximum?: number};
 type Definition = {
@@ -45,6 +47,10 @@ function Fields({product, definitions, onSaved, onBack}: {product?: EditableProd
     stock: String(product?.stock ?? 0), cap: String(product?.max_deliverable_qty ?? 0),
   });
   const [photos, setPhotos] = useState(() => (product?.image_paths ?? []).map((path, index) => ({path, name: 'Image ' + (index + 1)})));
+  const [confirmedBrand, setConfirmedBrand] = useState(product?.brand ?? '');
+  const [confirmedSpecs, setConfirmedSpecs] = useState<Record<string, string>>(() => Object.fromEntries(
+    Object.entries(product?.specifications ?? {}).map(([key, value]) => [key, String(value)]),
+  ));
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string>();
   const [photoError, setPhotoError] = useState<string>();
@@ -90,6 +96,7 @@ function Fields({product, definitions, onSaved, onBack}: {product?: EditableProd
     const invalid: Record<string, string> = {};
     if (fields.name.trim().length < 3) invalid.name = 'Enter a product name of at least 3 characters.';
     if (!fields.brand.trim()) invalid.brand = 'Enter a brand, or choose Generic.';
+    else if (choiceTextKey(fields.brand) !== choiceTextKey(confirmedBrand)) invalid.brand = 'Select an existing brand or confirm your new value.';
     if (!category) invalid.category = 'Choose a category.';
     if (!itemType.trim()) invalid.itemType = 'Choose an item type.';
     if (fields.description.trim().length < 10) invalid.description = 'Enter a description of at least 10 characters.';
@@ -103,6 +110,7 @@ function Fields({product, definitions, onSaved, onBack}: {product?: EditableProd
     for (const key of definition?.allowed_specs ?? []) {
       const rule = definition!.field_rules[key], value = specs[key]?.trim();
       if (!value && definition!.required_specs.includes(key)) invalid['spec:' + key] = `Choose a value for ${key}.`;
+      else if (value && rule?.type === 'choice' && choiceTextKey(value) !== choiceTextKey(confirmedSpecs[key] ?? '')) invalid['spec:' + key] = 'Select an existing value or confirm your new value.';
       else if (value && rule?.type === 'number' && (!/^\d+(\.\d{1,2})?$/.test(value) || Number(value) <= 0 || Number(value) < (rule.minimum ?? 0) || Number(value) > (rule.maximum ?? Infinity))) invalid['spec:' + key] = `Enter a number from ${rule.minimum ?? 0} to ${rule.maximum ?? 'the allowed maximum'}.`;
       else if (value && rule?.type !== 'number' && (value.length > 50 || (rule?.type === 'enum' && !rule.values?.includes(value)))) invalid['spec:' + key] = 'Pick an existing value or use 50 characters or fewer.';
     }
@@ -116,7 +124,8 @@ function Fields({product, definitions, onSaved, onBack}: {product?: EditableProd
     for (const key of definition.allowed_specs) {
       const value = specs[key]?.trim(), rule = definition.field_rules[key];
       if (value && rule?.type === 'choice' && !rule.values?.includes(value)) {
-        await authorized('/supplier/specification-values', 'POST', {category, itemType: definition.item_type, key, value});
+        const saved = await authorized<{value: string}>('/supplier/specification-values', 'POST', {category, itemType: definition.item_type, key, value});
+        specifications[key] = saved.value;
       }
     }
     const shared = {
@@ -139,6 +148,7 @@ function Fields({product, definitions, onSaved, onBack}: {product?: EditableProd
   const saleName = unit.split(' ')[0]?.toLowerCase() || 'pack';
   function resetDefinition() {
     setSpecs({});
+    setConfirmedSpecs({});
     setUnit('');
     setOrigin('');
   }
@@ -160,7 +170,9 @@ function Fields({product, definitions, onSaved, onBack}: {product?: EditableProd
     </Card>
     <Card title="Product details" style={styles.card}>
       <TextField maxLength={150} error={errors.name} label="Product name" value={fields.name} disabled={busy} onChangeText={name => setFields(previous => ({...previous, name}))} />
-      <TextField maxLength={50} error={errors.brand} label="Brand" value={fields.brand} disabled={busy} onChangeText={brand => setFields(previous => ({...previous, brand}))} />
+      <ChoiceValueField error={errors.brand} label="Brand" value={fields.brand} disabled={busy}
+        endpoint="/supplier/brands/suggestions" confirmed={Boolean(fields.brand && choiceTextKey(fields.brand) === choiceTextKey(confirmedBrand))}
+        onConfirm={setConfirmedBrand} onChange={brand => setFields(previous => ({...previous, brand}))} />
       <TextField label="Condition" value="New" disabled />
       <SelectField error={errors.category} label="Category" options={[...new Set(definitions.map(row => row.category))]} value={category || null} disabled={busy}
         onChange={value => {setCategory(value ?? ''); setType(''); resetDefinition();}} />
@@ -177,6 +189,12 @@ function Fields({product, definitions, onSaved, onBack}: {product?: EditableProd
         <TextField label={`Maximum deliverable quantity (${saleName}s)`} error={errors.cap} value={fields.cap} disabled={busy} keyboardType="number-pad" onChangeText={cap => setFields(previous => ({...previous, cap}))} />
         <Text style={styles.helper}>Stock of 0 shows Out of stock to buyers. Buyers cannot order more than the maximum deliverable quantity. Enter 0 if this product is pickup only.</Text>
       </Card>
+      {definition?.allowed_specs.map(key => <LiveSpecification key={category + ':' + definition.item_type + ':' + key}
+        category={category} itemType={definition.item_type} specKey={key} rule={definition.field_rules[key]}
+        value={specs[key] ?? ''} disabled={busy} error={errors['spec:' + key]}
+        confirmed={Boolean(specs[key] && choiceTextKey(specs[key]) === choiceTextKey(confirmedSpecs[key] ?? ''))}
+        onConfirm={value => setConfirmedSpecs(previous => ({...previous, [key]: value}))}
+        onChange={value => setSpecs(previous => ({...previous, [key]: value}))} />)}
       <Card title="Origin" style={styles.card}><SelectField error={errors.origin} label="Country of origin" options={definition?.field_rules.$countryOfOrigin?.values ?? []} value={origin || null} disabled={busy || !definition} onChange={value => setOrigin(value ?? '')} /></Card>
   </Screen>;
 }
