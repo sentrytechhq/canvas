@@ -1,1 +1,0 @@
-const fs=require('fs');const path=require('path');const root=path.resolve(__dirname,'..');for(const file of JSON.parse(fs.readFileSync(path.join(__dirname,'manifest.json')))){fs.copyFileSync(path.join(__dirname,file),path.join(root,file));}console.log('Original OTP files restored. Rebuild API before release.');
