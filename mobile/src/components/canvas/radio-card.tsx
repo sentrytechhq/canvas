@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
@@ -5,21 +6,24 @@ import { CanvasColors, CanvasRadius, CanvasType } from '@/constants/theme';
 type RadioCardProps = {
   label: string;
   description?: string;
+  icon?: ReactNode;
+  centerContent?: boolean;
   selected: boolean;
   onPress: () => void;
   disabled?: boolean;
 };
 
 /** `Form / Radio card` (style guide 7.2): choose one of a few options; selected card is tinted orange. */
-export function RadioCard({ label, description, selected, onPress, disabled = false }: RadioCardProps) {
+export function RadioCard({ label, description, icon, centerContent = false, selected, onPress, disabled = false }: RadioCardProps) {
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.card, selected && styles.cardSelected, disabled && styles.cardDisabled]}>
-      <View style={[styles.outer, selected && styles.outerSelected]}>{selected ? <View style={styles.inner} /> : null}</View>
+      style={[styles.card, centerContent && styles.cardCentered, selected && styles.cardSelected, disabled && styles.cardDisabled]}>
+      <View style={[styles.outer, centerContent && styles.outerCentered, selected && styles.outerSelected]}>{selected ? <View style={styles.inner} /> : null}</View>
+      {icon}
       <View style={styles.body}>
         <Text style={[CanvasType.sectionTitle, styles.label, disabled && styles.disabledText]}>{label}</Text>
         {description ? <Text style={[CanvasType.bodySmall, styles.description]}>{description}</Text> : null}
@@ -39,6 +43,9 @@ const styles = StyleSheet.create({
     borderColor: CanvasColors.borderSubtle,
     backgroundColor: CanvasColors.surfaceDefault,
   },
+  cardCentered: {
+    alignItems: 'center',
+  },
   cardSelected: {
     borderWidth: 2,
     borderColor: CanvasColors.actionPrimary,
@@ -57,6 +64,9 @@ const styles = StyleSheet.create({
     borderColor: CanvasColors.borderControl,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  outerCentered: {
+    marginTop: 0,
   },
   outerSelected: {
     borderColor: CanvasColors.actionPrimary,

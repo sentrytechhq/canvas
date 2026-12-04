@@ -1,4 +1,3 @@
-import { DeclineOrderScreen } from '@/features/supplier-orders';
+import { prototypeUnavailable } from '@/components/prototype-unavailable';
 
-/** SCR-S-09 Decline order (S5.2). */
-export default DeclineOrderScreen;
+export default prototypeUnavailable("Decline order");

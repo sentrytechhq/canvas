@@ -9,6 +9,7 @@ import { CanvasColors, CanvasSize } from '@/constants/theme';
  * (decision 17 Nov 2026): no filled SF Symbols, so iOS matches web and Android.
  */
 const ICONS = {
+  calendar_month: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
   arrow_back: { ios: 'arrow.left', android: 'arrow_back', web: 'arrow_back' },
   close: { ios: 'xmark', android: 'close', web: 'close' },
   error: { ios: 'exclamationmark.circle', android: 'error', web: 'error' },

@@ -1,6 +1,3 @@
-import { ChangePasswordScreen } from '@/features/buyer-profile';
+import { LiveChangePassword } from '@/features/buyer-profile/live-profile';
 
-/** SCR-B-13 Change password state (B1.5). */
-export default function PasswordRoute() {
-  return <ChangePasswordScreen role="buyer" />;
-}
+export default function ProfileRoute() { return <LiveChangePassword role="buyer" />; }

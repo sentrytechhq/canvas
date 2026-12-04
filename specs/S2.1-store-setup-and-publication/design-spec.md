@@ -45,3 +45,11 @@ Bottom bar Store -> SCR-S-03
 | 4 | Sticker bottom bar has Messages tab; Messaging is Future Release. | SRS v7 |
 
 Shared style: [style-guide.md](../../docs/style-guide.md) Part A.
+
+### Connected banner upload
+
+Store details includes Banner (optional) between Logo and Business permit. It uses the shared dashed upload control and accepts PNG/JPEG up to 5 MB. Upload shows a wide preview; Save store links the uploaded banner to the store. Switching tabs reloads the saved banner. A replacement remains a draft until Save store succeeds. Upload/preview failures show inline errors and preserve the previous saved banner. The buyer store page displays the saved banner when present. Banner is optional for publication.
+
+Logo and banner previews include an accessible X button in the upper-right corner. Removing an image clears the draft preview and resets the upload control; Save store persists the removal. Leaving without saving retains the previously saved image. The underlying storage object is retained; removal clears the store's image reference.
+
+View saved permit opens an in-app modal over Store setup. Its upper-right X closes the preview without deleting the permit or changing the form. Android Back also closes it. Images use a contained image preview; PDFs use a locally bundled PDF.js renderer inside the Expo-compatible WebView, with scrolling, page batches, loading feedback and retry. Closing/retrying obtains a fresh signed file URL on the next open. No external document-viewer service receives the private file URL. Regenerate the bundled runtime with `npm run bundle:permit-viewer` after upgrading PDF.js.

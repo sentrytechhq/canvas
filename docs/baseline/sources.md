@@ -31,4 +31,12 @@ These are recorded as found. Nothing was changed in the sources.
 
 ## Not yet registered
 
-The rest of the guide's v9 source inventory has not been collected in this register yet: Sticker Sheet v1, High Fidelity v5, SRS v7, System Model v3, Benchmarking Algorithm and Security Mapping v2, Technology Stack, Component Mapping, Prioritization (Tech Stack Aligned), Algorithm Checklist v1, Security Checklist v1, Privacy Policy Draft v2, Terms and Conditions v2. Review status for each: Not collected.
+The earlier collection status for the remaining inventory is historical. The current backend review identifies the uploaded SRS, TSA Parts A-C, policy drafts, activity guides, checklists and benchmarking resources in [decision.md](decision.md#2-source-key); their full per-source registration is still to be reconciled. Do not interpret an incomplete register as proof that these resources were not supplied.
+
+## System Modeling package preserved 18 November 2026
+
+| Source | Version/location | Review and approval status |
+|---|---|---|
+| CANVAS_System_Modeling(1).zip | Supplied package containing System_Model_v2.16.11.2026.pdf; preserved extracted contents in [sources/system-modeling/](sources/system-modeling/README.md). Exact uploaded ZIP identity is recorded in decision.md. | Markdown and PDF reviewed for backend planning; diagram contact sheet inspected. Source qualifications and C/P decisions remain visible; this does not assert a complete connector-by-connector visual audit or implementation approval. |
+
+The package includes six Markdown files, 16 diagram PNGs, 16 SVG renditions, one contact sheet, the original draw.io and PDF. Files are preserved without content edits; relative paths remain intact. The guide's older System Model v3 collection label is not evidence that this supplied v2 PDF is a different approved version. Reconcile the version explicitly under C28.

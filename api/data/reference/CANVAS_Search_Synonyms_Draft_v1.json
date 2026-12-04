@@ -1,0 +1,86 @@
+{
+  "kind": "synonyms",
+  "version": "canvas-search-synonyms-draft-v1",
+  "owner": "CANVAS",
+  "frozenOn": "2026-11-19",
+  "sources": [
+    {
+      "title": "Proposed CANVAS search vocabulary for Northline",
+      "reference": "Draft vocabulary proposed in this conversation for Northline CVS-001; semantic review and activation pending. Directional mappings; no external linguistic validation claimed.",
+      "retrievedOn": "2026-11-19"
+    },
+    {
+      "title": "Northline supplied product dataset",
+      "reference": "libfile_58b9219e01048191a7664c596ea0ce4b",
+      "retrievedOn": "2026-11-19"
+    }
+  ],
+  "rows": [
+    {
+      "term": "semento",
+      "synonyms": [
+        "cement"
+      ]
+    },
+    {
+      "term": "simento",
+      "synonyms": [
+        "cement"
+      ]
+    },
+    {
+      "term": "buhangin",
+      "synonyms": [
+        "sand"
+      ]
+    },
+    {
+      "term": "graba",
+      "synonyms": [
+        "gravel"
+      ]
+    },
+    {
+      "term": "rebar",
+      "synonyms": [
+        "reinforcing bar"
+      ]
+    },
+    {
+      "term": "pintura",
+      "synonyms": [
+        "paint"
+      ]
+    },
+    {
+      "term": "masilya",
+      "synonyms": [
+        "putty"
+      ]
+    },
+    {
+      "term": "pandikit",
+      "synonyms": [
+        "adhesive"
+      ]
+    },
+    {
+      "term": "hardhat",
+      "synonyms": [
+        "hard hat"
+      ]
+    },
+    {
+      "term": "safetyvest",
+      "synonyms": [
+        "safety vest"
+      ]
+    },
+    {
+      "term": "gypsumboard",
+      "synonyms": [
+        "gypsum board"
+      ]
+    }
+  ]
+}

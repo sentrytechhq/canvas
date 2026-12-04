@@ -1,6 +1,3 @@
-import { ChangePasswordScreen } from '@/features/buyer-profile';
+import { LiveChangePassword } from '@/features/buyer-profile/live-profile';
 
-/** SCR-S-11 Change password, supplier (S1.5). */
-export default function SellerPasswordRoute() {
-  return <ChangePasswordScreen role="seller" />;
-}
+export default function ProfileRoute() { return <LiveChangePassword role="supplier" />; }

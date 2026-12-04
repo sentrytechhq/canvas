@@ -1,23 +1,15 @@
+import { activateSession, errorMessage, pendingChallenge, request, setChallenge } from '@/utils/canvas-api';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { Button, CodeInput } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { AuthLayout } from './auth-layout';
-import { FAKE_DELAY_MS, type Role } from './sample';
+import { type Role } from './sample';
 
 const RESEND_WAIT_SECONDS = 60;
-const RESEND_LIMIT = 3;
-
-const STATES = [
-  { key: 'live', label: 'Live demo' },
-  { key: 'expired', label: 'Code expired' },
-  { key: 'limit', label: 'Resend limit reached' },
-] as const;
-type StateKey = (typeof STATES)[number]['key'];
-
 /**
  * SCR-C-02 OTP verification, shared by B1.2, S1.2 and the B1.1 registration flow.
  * States: Default (2513:13294), Code entered, Wrong code (2513:13326), Code expired (2513:13342),
@@ -30,11 +22,8 @@ export function VerifyCodeScreen() {
   const params = useLocalSearchParams<{ purpose?: string; role?: Role; email?: string }>();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | undefined>();
-  const [demo, setDemo] = useState<StateKey>('live');
-  const [wait, setWait] = useState(0);
-  const [resends, setResends] = useState(0);
+  const [wait, setWait] = useState(pendingChallenge ? RESEND_WAIT_SECONDS : 0);
   const [verifying, setVerifying] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -42,48 +31,46 @@ export function VerifyCodeScreen() {
     return () => clearTimeout(id);
   }, [wait]);
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  const expired = !pendingChallenge;
+  const limitReached = false;
 
-  const expired = demo === 'expired';
-  const limitReached = demo === 'limit' || resends >= RESEND_LIMIT;
-
-  function chooseDemo(key: StateKey) {
-    setDemo(key);
-    setCode('');
-    setError(key === 'expired' ? 'Code expired, send a new one' : undefined);
-  }
-
-  function resend() {
-    setCode('');
-    setError(undefined);
-    setDemo('live');
-    setResends((n) => n + 1);
-    setWait(RESEND_WAIT_SECONDS);
-  }
-
-  function verify() {
+  async function resend() {
+    const pending = pendingChallenge;
+    if (!pending || verifying || wait > 0) return;
     setVerifying(true);
-    timer.current = setTimeout(() => {
+    setError(undefined);
+    try {
+      const result = await request<{challengeId: string; delivery: string}>('/auth/challenges/' + pending.challenge.challengeId + '/resend', 'POST', {}, pending.challenge.accessToken);
+      if (result.delivery !== 'sent' || !result.challengeId) throw new Error('Missing challenge');
+      setChallenge({ ...pending, challenge: { ...pending.challenge, challengeId: result.challengeId } });
+      setCode('');
+      setWait(RESEND_WAIT_SECONDS);
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
       setVerifying(false);
-      if (code.length !== 6) {
-        setCode('');
-        setError('Code is incorrect');
-        return;
-      }
-      if (params.purpose === 'email-change') {
-        // B1.5 / S1.5: back to Account Settings with a notice; the email is changed.
-        const accountRoute = params.role === 'seller' ? '/seller-account' : '/account';
-        router.dismissTo({ pathname: accountRoute, params: { notice: 'email-changed' } });
-        return;
-      }
+    }
+  }
+
+  async function verify() {
+    const pending = pendingChallenge;
+    if (!pending || verifying || code.length !== 6) return;
+    setVerifying(true);
+    setError(undefined);
+    try {
+      const result = await request<{verified: boolean}>('/auth/challenges/' + pending.challenge.challengeId + '/verify', 'POST', {code}, pending.challenge.accessToken);
+      if (!result.verified) throw new Error('Verification failed');
+      await activateSession(pending.challenge, pending.role, pending.remember, pending.email);
+      setChallenge(undefined);
       if (router.canDismiss()) router.dismissAll();
       if (params.purpose === 'register') router.replace('/welcome-buyer');
       else if (params.purpose === 'register-supplier') router.replace('/welcome-supplier');
-      else if (params.role === 'seller') router.replace('/dashboard');
-      else router.replace('/home');
-    }, FAKE_DELAY_MS);
+      else router.replace(pending.role === 'supplier' ? '/dashboard' : '/home');
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setVerifying(false);
+    }
   }
 
   const waitLabel = `Resend code in 0:${String(wait).padStart(2, '0')}`;
@@ -96,7 +83,7 @@ export function VerifyCodeScreen() {
         Enter the code we sent
       </Text>
       <Text style={[CanvasType.bodySmall, styles.muted]}>
-        We sent a 6-digit code to {params.email || 'your email'}. Check your inbox. It expires in 5 minutes.
+        {expired ? 'Start registration or sign in again to request a code.' : `We sent a 6-digit code to ${params.email || 'your email'}. It expires in 5 minutes.`}
       </Text>
 
       <CodeInput
@@ -113,7 +100,7 @@ export function VerifyCodeScreen() {
           {waitLabel}
         </Text>
       ) : expired ? (
-        <Button label="Resend code" fullWidth onPress={resend} />
+        <Button label="Back to sign in" fullWidth onPress={() => router.replace('/sign-in')} />
       ) : (
         <Text accessibilityRole="button" onPress={resend} style={[CanvasType.label, styles.link]}>
           Resend code

@@ -1,25 +1,16 @@
+import { errorMessage, request, setResetCapability } from '@/utils/canvas-api';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { Button, CodeInput, TextField } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { AuthLayout } from './auth-layout';
-import { FAKE_DELAY_MS, type Role } from './sample';
+import { type Role } from './sample';
 
 type Step = 'email' | 'sent' | 'code';
 
-/** Jump straight to a Figma state for review (demo only). */
-const STATES = [
-  { key: 'email', label: 'Default' },
-  { key: 'invalid', label: 'Invalid email' },
-  { key: 'sent', label: 'Code sent' },
-  { key: 'code', label: 'Enter code' },
-  { key: 'wrong', label: 'Wrong code' },
-  { key: 'expired', label: 'Code expired' },
-] as const;
-type DemoKey = (typeof STATES)[number]['key'];
 const CODE_LIFETIME_SECONDS = 5 * 60;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -36,8 +27,6 @@ export function ForgotPasswordScreen() {
   const [codeError, setCodeError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState(CODE_LIFETIME_SECONDS);
-  const [demo, setDemo] = useState<DemoKey>('email');
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (step !== 'code' || left <= 0) return;
@@ -45,67 +34,43 @@ export function ForgotPasswordScreen() {
     return () => clearTimeout(id);
   }, [step, left]);
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  const [recoveryId, setRecoveryId] = useState<string>();
 
-  function later(fn: () => void) {
-    setBusy(true);
-    timer.current = setTimeout(() => {
-      setBusy(false);
-      fn();
-    }, FAKE_DELAY_MS);
-  }
-
-  /** Demo picker: put the screen in one of the drawn states. */
-  function chooseDemo(key: DemoKey) {
-    setDemo(key);
-    setCode('');
-    setCodeError(undefined);
-    setEmailError(undefined);
-    setLeft(CODE_LIFETIME_SECONDS);
-    if (!email) setEmail('name@email.com');
-    if (key === 'email' || key === 'invalid') {
-      setStep('email');
-      if (key === 'invalid') {
-        setEmail('name@email');
-        setEmailError('Enter a valid email address, like name@email.com');
-      }
-    } else if (key === 'sent') setStep('sent');
-    else {
-      setStep('code');
-      if (key === 'wrong') setCodeError('Code is incorrect or has expired. Try again or resend a code.');
-      if (key === 'expired') {
-        setLeft(0);
-        setCodeError('Code is incorrect or has expired. Try again or resend a code.');
-      }
-    }
-  }
-
-  function sendCode() {
+  async function sendCode(resending = false) {
+    if (busy) return;
     if (!EMAIL_PATTERN.test(email.trim())) {
-      setEmailError('Enter a valid email address, like name@email.com');
+      setEmailError('Enter a valid email address.');
       return;
     }
+    setBusy(true);
     setEmailError(undefined);
-    later(() => setStep('sent'));
-  }
-
-  function verify() {
-    later(() => {
-      if (left <= 0) {
-        setCode('');
-        setCodeError('Code is incorrect or has expired. Try again or resend a code.');
-        return;
-      }
-      router.push({ pathname: '/reset-password', params: { role: params.role ?? 'buyer' } });
-    });
-  }
-
-  function resend() {
-    setCode('');
     setCodeError(undefined);
-    setLeft(CODE_LIFETIME_SECONDS);
+    try {
+      const response = await request<{recoveryId: string}>('/auth/recovery', 'POST', { email: email.trim() });
+      setRecoveryId(response.recoveryId);
+      setCode('');
+      setLeft(CODE_LIFETIME_SECONDS);
+      setStep(resending ? 'code' : 'sent');
+    } catch (error) {
+      if (resending) setCodeError(errorMessage(error));
+      else setEmailError(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verify() {
+    if (!recoveryId || busy || left <= 0 || code.length !== 6) return;
+    setBusy(true);
+    try {
+      const response = await request<{resetCapability: string}>('/auth/recovery/verify', 'POST', { recoveryId, code });
+      setResetCapability(response.resetCapability);
+      router.push({ pathname: '/reset-password', params: { role: params.role ?? 'buyer' } });
+    } catch (error) {
+      setCodeError(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
   }
 
   const backToSignIn = () => (router.canGoBack() ? router.back() : router.replace('/sign-in'));
@@ -135,7 +100,7 @@ export function ForgotPasswordScreen() {
             disabled={busy}
             error={emailError}
           />
-          <Button label={busy ? 'Sending…' : 'Send code to email'} fullWidth disabled={busy || !email} onPress={sendCode} />
+          <Button label={busy ? 'Sending…' : 'Send code to email'} fullWidth disabled={busy || !email} onPress={() => void sendCode()} />
           <Text accessibilityRole="link" onPress={backToSignIn} style={[CanvasType.label, styles.link]}>
             Back to sign in
           </Text>
@@ -146,7 +111,7 @@ export function ForgotPasswordScreen() {
             Check your email
           </Text>
           <Text style={[CanvasType.bodySmall, styles.muted]}>
-            If this email has an account, a code was sent to it. Check your inbox. It expires in 5 minutes.
+            If this account is eligible, you will receive a code. Check your inbox.
           </Text>
           <Button label="Enter the code" fullWidth onPress={() => setStep('code')} />
           <Text accessibilityRole="link" onPress={backToSignIn} style={[CanvasType.label, styles.link]}>
@@ -159,7 +124,7 @@ export function ForgotPasswordScreen() {
             Enter the code
           </Text>
           <Text style={[CanvasType.bodySmall, styles.muted]}>
-            We sent a 6-digit code to {email.trim()}. Check your inbox.
+            Enter the six-digit code if you received one at {email.trim()}.
           </Text>
           <CodeInput
             value={code}
@@ -172,10 +137,10 @@ export function ForgotPasswordScreen() {
           <Text style={[CanvasType.label, left > 0 ? styles.muted : styles.expired]} accessibilityLiveRegion="polite">
             {left > 0 ? `Time left: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Code expired. Resend a code.'}
           </Text>
-          <Text accessibilityRole="button" onPress={resend} style={[CanvasType.label, styles.link]}>
+          <Text accessibilityRole="button" onPress={busy ? undefined : () => void sendCode(true)} style={[CanvasType.label, styles.link]}>
             Resend code
           </Text>
-          <Button label={busy ? 'Verifying…' : 'Verify'} fullWidth disabled={busy || code.length !== 6} onPress={verify} />
+          <Button label={busy ? 'Verifying…' : 'Verify'} fullWidth disabled={busy || left <= 0 || code.length !== 6} onPress={verify} />
           <Text accessibilityRole="link" onPress={() => setStep('email')} style={[CanvasType.bodySmall, styles.muted]}>
             Wrong email? Go back and edit it.
           </Text>

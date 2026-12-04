@@ -2,10 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, MenuGroup, MenuRow, Screen, Toast, useToast } from '@/components/canvas';
+import { MenuGroup, MenuRow, Screen, Toast, useToast } from '@/components/canvas';
 import { LegalSheet, type LegalSheetKind } from '@/features/legal';
 
-import { signOut } from './sign-out';
+import { SignOutButton } from './sign-out-button';
 
 const NOTICES: Record<string, string> = {
   'profile-saved': 'Profile saved.',
@@ -53,7 +53,7 @@ export function BuyerAccountScreen() {
         <MenuRow icon="description" label="Terms and Conditions" onPress={() => setLegal('terms')} last />
       </MenuGroup>
       <View style={styles.signOut}>
-        <Button label="Sign out" type="secondary" fullWidth onPress={() => signOut('buyer')} />
+        <SignOutButton role="buyer" />
       </View>
     </Screen>
   );

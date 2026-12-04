@@ -9,15 +9,13 @@ export default function Index() {
 }
 
 export function HomeScreen() {
-  const [message, setMessage] = useState('Connecting…');
+  const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+  const [message, setMessage] = useState(
+    apiUrl ? 'Connecting…' : 'Missing EXPO_PUBLIC_API_URL',
+  );
 
   useEffect(() => {
-    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
-
-    if (!apiUrl) {
-      setMessage('Missing EXPO_PUBLIC_API_URL');
-      return;
-    }
+    if (!apiUrl) return;
 
     fetch(`${apiUrl}/health`)
       .then((response) => {
@@ -37,7 +35,7 @@ export function HomeScreen() {
       .catch((error) => {
         setMessage(`Connection failed: ${error.message}`);
       });
-  }, []);
+  }, [apiUrl]);
 
   return (
     <View

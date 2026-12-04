@@ -1,4 +1,5 @@
-import { BuyerOrdersScreen } from '@/features/buyer-orders';
+import { LiveOrderList } from '@/features/live-order';
 
-/** SCR-B-10 Orders (B5.5 states; B5.1 adds the full list). Param status= picks a tab. */
-export default BuyerOrdersScreen;
+export default function OrderScreen() {
+  return <LiveOrderList role="buyer" />;
+}

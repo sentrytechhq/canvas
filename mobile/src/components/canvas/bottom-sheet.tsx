@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Modal, Pressable, StyleSheet, Text, View, type ScrollViewProps } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CanvasColors, CanvasRadius, CanvasSize, CanvasType } from '@/constants/theme';
 
 import { Icon } from './icon';
+import { KeyboardFrame, KeyboardScrollView } from './keyboard-layout';
 
 type BottomSheetProps = {
   visible: boolean;
@@ -14,6 +15,7 @@ type BottomSheetProps = {
   children: ReactNode;
   /** Pinned under the scrolling content, e.g. a full-width "I agree" button. */
   footer?: ReactNode;
+  scrollViewProps?: Pick<ScrollViewProps, 'onScroll' | 'onLayout' | 'onContentSizeChange' | 'scrollEventThrottle'>;
 };
 
 /**
@@ -21,13 +23,14 @@ type BottomSheetProps = {
  * grey 48 x 4 handle, X close top right, content scrolls inside the sheet.
  * It never changes the screen under it.
  */
-export function BottomSheet({ visible, title, onClose, children, footer }: BottomSheetProps) {
+export function BottomSheet({ visible, title, onClose, children, footer, scrollViewProps }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
+  const close=()=>{Keyboard.dismiss();onClose();};
 
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
-      <View style={styles.root}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+      <KeyboardFrame style={styles.root} enabled={visible}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close" accessibilityRole="button" />
         <Animated.View
           entering={SlideInDown.duration(260)}
           style={[styles.sheet, { marginTop: insets.top + 24, paddingBottom: Math.max(insets.bottom, 16) }]}
@@ -37,16 +40,16 @@ export function BottomSheet({ visible, title, onClose, children, footer }: Botto
             <Text style={[CanvasType.title, styles.title]} accessibilityRole="header">
               {title}
             </Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Close ${title}`} hitSlop={12} onPress={onClose}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Close ${title}`} hitSlop={12} onPress={close}>
               <Icon name="close" />
             </Pressable>
           </View>
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+          <KeyboardScrollView style={styles.scroll} contentContainerStyle={styles.content} {...scrollViewProps}>
             {children}
-          </ScrollView>
+          </KeyboardScrollView>
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </Animated.View>
-      </View>
+      </KeyboardFrame>
     </Modal>
   );
 }

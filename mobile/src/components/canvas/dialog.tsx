@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
 import { Button } from './button';
+import { KeyboardFrame, KeyboardScrollView } from './keyboard-layout';
 
 type ConfirmDialogProps = {
   visible: boolean;
@@ -12,6 +13,7 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   cancelLabel?: string;
   destructive?: boolean;
+  loading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
   /** Extra content under the message, e.g. an optional reason field (B5.2). */
@@ -29,31 +31,36 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel = 'Cancel',
   destructive = false,
+  loading = false,
   onConfirm,
   onCancel,
   children,
 }: ConfirmDialogProps) {
+  const cancel=()=>{if (!loading) {Keyboard.dismiss();onCancel();}};
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onCancel}>
-      <View style={styles.root}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} accessibilityLabel="Close" accessibilityRole="button" />
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={cancel}>
+      <KeyboardFrame style={styles.root} enabled={visible} bottomInset={24}>
+        <Pressable disabled={loading} style={StyleSheet.absoluteFill} onPress={cancel} accessibilityLabel="Close" accessibilityRole="button" />
         <View style={styles.dialog} accessibilityViewIsModal>
           <Text style={[CanvasType.title, styles.title]} accessibilityRole="header">
             {title}
           </Text>
-          <Text style={[CanvasType.bodySmall, styles.message]}>{message}</Text>
-          {children}
+          <KeyboardScrollView style={{flexShrink:1}} contentContainerStyle={{gap:12}}>
+            <Text style={[CanvasType.bodySmall, styles.message]}>{message}</Text>
+            {children}
+          </KeyboardScrollView>
           <View style={styles.buttons}>
-            <Button label={cancelLabel} type="secondary" onPress={onCancel} style={styles.button} />
+            <Button disabled={loading} label={cancelLabel} type="secondary" onPress={cancel} style={styles.button} />
             <Button
               label={confirmLabel}
+              loading={loading}
               type={destructive ? 'destructive' : 'primary'}
               onPress={onConfirm}
               style={styles.button}
             />
           </View>
         </View>
-      </View>
+      </KeyboardFrame>
     </Modal>
   );
 }
@@ -66,6 +73,8 @@ const styles = StyleSheet.create({
     backgroundColor: CanvasColors.scrim,
   },
   dialog: {
+    maxHeight: '100%',
+    flexShrink: 1,
     backgroundColor: CanvasColors.surfaceDefault,
     borderRadius: 16,
     padding: 24,

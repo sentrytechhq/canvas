@@ -1,4 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { useEffect, useRef, type ComponentRef } from 'react';
 
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
@@ -10,8 +11,16 @@ type StatusTabsProps<K extends string> = {
 
 /** `Nav / Order status tabs` (style guide 7.4): scrolls sideways; active tab has an orange underline. */
 export function StatusTabs<K extends string>({ tabs, value, onChange }: StatusTabsProps<K>) {
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const positions = useRef<Record<string, number>>({});
+  const reveal = () => scroll.current?.scrollTo({x: Math.max(0, (positions.current[value] ?? 0) - 16), animated: true});
+  useEffect(() => {
+    scroll.current?.scrollTo({x: Math.max(0, (positions.current[value] ?? 0) - 16), animated: true});
+  }, [value]);
   return (
     <ScrollView
+      ref={scroll}
+      onContentSizeChange={reveal}
       horizontal
       showsHorizontalScrollIndicator={false}
       style={styles.bar}
@@ -22,6 +31,7 @@ export function StatusTabs<K extends string>({ tabs, value, onChange }: StatusTa
         return (
           <Pressable
             key={tab.key}
+            onLayout={event => {positions.current[tab.key] = event.nativeEvent.layout.x; if (active) reveal();}}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(tab.key)}

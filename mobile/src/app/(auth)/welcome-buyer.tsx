@@ -1,4 +1,6 @@
+import { RegistrationConfirmation } from '@/features/auth/registration-confirmation';
 import { WelcomeScreen } from '@/features/buyer-registration';
 
-/** SCR-B-24 Registration successful (B1.1). */
-export default WelcomeScreen;
+export default function WelcomeRoute() {
+  return <RegistrationConfirmation role="buyer"><WelcomeScreen /></RegistrationConfirmation>;
+}

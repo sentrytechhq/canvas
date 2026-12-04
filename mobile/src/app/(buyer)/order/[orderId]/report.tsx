@@ -1,4 +1,3 @@
-import { ReportProblemScreen } from '@/features/problem-report';
+import { LiveOrderReports } from '@/features/problem-report/live-reports';
 
-/** SCR-C-08 Report a problem, buyer (B7.1). */
-export default ReportProblemScreen;
+export default function ReportsScreen() { return <LiveOrderReports role="buyer" />; }

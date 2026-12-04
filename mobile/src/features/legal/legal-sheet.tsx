@@ -1,36 +1,67 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
 
 import { BottomSheet, Button } from '@/components/canvas';
 import { CanvasColors, CanvasType } from '@/constants/theme';
 
+import { SUPPLIER_AGREEMENT } from './supplier-agreement';
 import { PRIVACY, TERMS, type LegalBlock } from './legal-text';
 
-export type LegalSheetKind = 'terms' | 'privacy';
+export type LegalSheetKind = 'terms' | 'privacy' | 'supplier_terms';
 
 type LegalSheetProps = {
   kind: LegalSheetKind | null;
   onClose: () => void;
   /** Supplier registration shows the Supplier Terms and Conditions (Figma 2874:12391). */
   supplier?: boolean;
+  /** Only registration supplies this callback. Other document views are read-only. */
+  onAccept?: (kind: LegalSheetKind) => void;
 };
 
 /**
  * Terms and Conditions sheet (Figma 2871:7) and Privacy Policy sheet (2871:75), shared by
  * registration, sign in and Account Settings. Text: Terms and Conditions v2 and Privacy
  * Policy Draft v2 (13 Nov 2026), see legal-text.ts.
- * "I agree" shows on the Terms sheet only and just closes it; whether it also
- * ticks the consent box is not decided (B1.1 spec gap 6), so it does not.
+ * Registration requires reaching the end before explicit acceptance. Settings are read-only.
  */
-export function LegalSheet({ kind, onClose, supplier = false }: LegalSheetProps) {
+export function LegalSheet(props: LegalSheetProps) {
+  return <LegalDocument key={props.kind ?? 'closed'} {...props} />;
+}
+
+function LegalDocument({ kind, onClose, onAccept }: LegalSheetProps) {
+  const [reachedEnd, setReachedEnd] = useState(false);
+  const metrics = useRef({ height: 0, content: 0, offset: 0 });
+  function checkEnd() {
+    const { height, content, offset } = metrics.current;
+    if (height > 0 && content > 0 && offset + height >= content - 8) setReachedEnd(true);
+  }
   const isTerms = kind === 'terms';
-  const doc = isTerms ? TERMS : PRIVACY;
+  const doc = kind === 'supplier_terms' ? SUPPLIER_AGREEMENT : isTerms ? TERMS : PRIVACY;
 
   return (
     <BottomSheet
       visible={kind !== null}
-      title={isTerms ? (supplier ? 'Supplier Terms and Conditions' : 'Terms and Conditions') : 'Privacy Policy'}
+      title={kind === 'supplier_terms' ? 'Supplier agreement' : isTerms ? 'Terms and Conditions' : 'Privacy Policy'}
       onClose={onClose}
-      footer={isTerms ? <Button label="I agree" fullWidth onPress={onClose} /> : undefined}>
+      scrollViewProps={{
+        scrollEventThrottle: 16,
+        onLayout: event => { metrics.current.height = event.nativeEvent.layout.height; checkEnd(); },
+        onContentSizeChange: (_width, height) => { metrics.current.content = height; checkEnd(); },
+        onScroll: event => {
+          metrics.current.offset = event.nativeEvent.contentOffset.y;
+          metrics.current.height = event.nativeEvent.layoutMeasurement.height;
+          metrics.current.content = event.nativeEvent.contentSize.height;
+          checkEnd();
+        },
+      }}
+      footer={onAccept && kind ? <View style={{gap: 8}}>
+        {!reachedEnd ? <Text style={[CanvasType.helper, styles.secondary]}>Scroll to the end to continue.</Text> : null}
+        <Button label="I agree" fullWidth disabled={!reachedEnd} onPress={() => {
+          if (!reachedEnd) return;
+          onAccept(kind);
+          onClose();
+        }} />
+      </View> : undefined}>
       <View style={styles.top}>
         <Text style={[CanvasType.sectionTitle, styles.docHeading]}>{doc.heading}</Text>
         <Text style={[CanvasType.bodySmall, styles.secondary]}>{doc.subtitle}</Text>

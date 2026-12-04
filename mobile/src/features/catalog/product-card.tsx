@@ -8,6 +8,7 @@ import { formatPeso } from '@/utils/format';
 import { leadLabel, supplierById, type CatalogProduct } from './catalog-data';
 import { CoverageChip } from './coverage-chip';
 import { productImage } from './product-images';
+import { ShopIcon } from './shop-assets';
 
 type ProductCardProps = {
   product: CatalogProduct;
@@ -38,9 +39,12 @@ export function ProductCard({
   photoHeight,
   showInStock = false,
 }: ProductCardProps) {
-  const supplier = supplierById(product.supplierId);
+  const supplier = product.imageUrls === undefined ? supplierById(product.supplierId) : undefined;
+  const city = product.supplierCity ?? supplier?.city;
+  const days = product.leadDays ?? supplier?.leadDays;
+  const coverage = product.coverage ?? supplier?.coverage;
   const outOfStock = product.stock <= 0;
-  const image = productImage(product.id);
+  const image = product.imageUrls === undefined ? productImage(product.id) : product.imageUrls[0];
 
   return (
     <Pressable
@@ -63,22 +67,23 @@ export function ProductCard({
           {formatPeso(product.price)}
           <Text style={[CanvasType.helper, styles.muted]}> / {product.unit}</Text>
         </Text>
-        <View style={styles.pinRow}>
-          <Icon name="location_on" size={14} color={CanvasColors.textSecondary} />
+        {city ? <View style={styles.pinRow}>
+          <ShopIcon name="pin" size={14} />
           <Text style={[CanvasType.helper, styles.muted]} numberOfLines={1}>
-            {supplier?.city} | {leadLabel(supplier?.leadDays ?? 0)}
+            {city}{days != null ? ` | ${leadLabel(days)}` : ''}
           </Text>
         </View>
+        : null}
         {specMatch ? <Text style={[CanvasType.helper, styles.spec]}>Spec: {specMatch}</Text> : null}
-        {onSupplierPress && supplier ? (
+        {onSupplierPress && (product.supplierName || supplier) ? (
           <Text accessibilityRole="link" onPress={onSupplierPress} style={[CanvasType.helper, styles.link]} numberOfLines={1}>
-            {supplier.name}
+            {product.supplierName ?? supplier?.name}
           </Text>
         ) : null}
         <View style={styles.chips}>
           {outOfStock ? <StatusChip label="Out of stock" tone="error" /> : null}
           {!outOfStock && showInStock ? <StatusChip label="In stock" tone="success" /> : null}
-          {showCoverage && supplier ? <CoverageChip coverage={supplier.coverage} /> : null}
+          {showCoverage && coverage ? <CoverageChip coverage={coverage} /> : null}
         </View>
       </View>
     </Pressable>

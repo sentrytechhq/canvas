@@ -1,4 +1,6 @@
+import { RegistrationConfirmation } from '@/features/auth/registration-confirmation';
 import { SupplierWelcomeScreen } from '@/features/supplier-registration';
 
-/** SCR-S-13 Registration successful, supplier (S1.1). */
-export default SupplierWelcomeScreen;
+export default function WelcomeRoute() {
+  return <RegistrationConfirmation role="supplier"><SupplierWelcomeScreen /></RegistrationConfirmation>;
+}

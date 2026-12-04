@@ -1,21 +1,22 @@
+import { KeyboardFrame, KeyboardScrollView } from '@/components/canvas/keyboard-layout';
+import { buyerAgreements, errorMessage, isoDate, request, setChallenge, type Challenge } from '@/utils/canvas-api';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
   StyleSheet,
   Text,
   View,
   type TextInputInstance,
+  type ScrollViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   Button,
+  Banner,
   MobileNumberField,
-  Notice,
+  DateOfBirthField,
   PasswordField,
   TextField,
   TopBar,
@@ -25,49 +26,37 @@ import { ConsentCheckbox, LegalSheet, type LegalSheetKind } from '@/features/leg
 
 import {
   checkAll,
+  MESSAGES,
   checkField,
-  DEMO_TAKEN_EMAIL,
   EMPTY_REGISTRATION,
   formatDate,
   formatMobile,
-  MESSAGES,
   type RegistrationErrors,
   type RegistrationField,
   type RegistrationValues,
 } from './form';
 
 
-/** Fake timings so the Submitting and Code sent states can be seen. No request is sent. */
-const SUBMIT_DELAY_MS = 0;
-const CODE_SENT_DELAY_MS = 2500;
+type Phase = 'editing' | 'submitting';
 
-type Phase = 'editing' | 'submitting' | 'codeSent';
-
-/**
- * SCR-B-01 Buyer registration (B1.1). Frontend sample: no API calls.
- * States: Default, Populated, Field errors, Email already registered,
- * Consent not ticked, Passwords do not match, Under 18, Submitting,
- * Code sent, Terms sheet, Privacy sheet.
- */
 export function RegistrationScreen() {
   const insets = useSafeAreaInsets();
   const [values, setValues] = useState<RegistrationValues>(EMPTY_REGISTRATION);
   const [errors, setErrors] = useState<RegistrationErrors>({});
   const [phase, setPhase] = useState<Phase>('editing');
   const [sheet, setSheet] = useState<LegalSheetKind | null>(null);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const [acceptedDocs, setAcceptedDocs] = useState({terms: false, privacy: false});
+  const [failure, setFailure] = useState<string>();
 
   const emailRef = useRef<TextInputInstance>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const mobileRef = useRef<TextInputInstance>(null);
   const dateRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
   const confirmRef = useRef<TextInputInstance>(null);
 
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
-  }, []);
 
+  const submitting = useRef(false);
   const busy = phase !== 'editing';
 
   function setValue<K extends RegistrationField>(field: K, value: RegistrationValues[K]) {
@@ -89,29 +78,35 @@ export function RegistrationScreen() {
     }
   }
 
-  function onCreateAccount() {
+  async function onCreateAccount() {
+    if (submitting.current) return;
     const found = checkAll(values);
-    if (!found.email && values.email.trim().toLowerCase() === DEMO_TAKEN_EMAIL) {
-      found.email = MESSAGES.emailTaken;
-    }
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
-
+    setFailure(undefined);
+    if (Object.keys(found).length) {
+      setFailure('Check the highlighted fields before creating your account.');
+      requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+      return;
+    }
+    submitting.current = true;
     setPhase('submitting');
-    timers.current.push(
-      setTimeout(() => {
-        setPhase('codeSent');
-        timers.current.push(
-          setTimeout(() => {
-            setPhase('editing');
-            router.push({
-              pathname: '/verify-code',
-              params: { purpose: 'register', email: values.email.trim() },
-            });
-          }, CODE_SENT_DELAY_MS),
-        );
-      }, SUBMIT_DELAY_MS),
-    );
+    try {
+      const email = values.email.trim();
+      const challenge = await request<Challenge>('/auth/buyers/register', 'POST', {
+        fullName: values.fullName.trim(), email, mobile: '+63' + values.mobile.replace(/\D/g, ''),
+        dateOfBirth: isoDate(values.dateOfBirth), password: values.password,
+        passwordConfirmation: values.confirmPassword, acceptances: buyerAgreements,
+      });
+      if (challenge.delivery !== 'sent' || !challenge.challengeId) throw new Error('Missing challenge');
+      setChallenge({ challenge, role: 'buyer', remember: false });
+      router.push({ pathname: '/verify-code', params: { purpose: 'register', email } });
+    } catch (error) {
+      setFailure(errorMessage(error));
+      requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+    } finally {
+      submitting.current = false;
+      setPhase('editing');
+    }
   }
 
   const fieldProps = (field: RegistrationField) => ({
@@ -125,8 +120,9 @@ export function RegistrationScreen() {
       <StatusBar style="dark" />
       <TopBar title="Create a buyer account" onBack={busy ? undefined : goToSignIn} />
 
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
+      <KeyboardFrame style={styles.flex}>
+        <KeyboardScrollView
+          ref={scrollRef}
           style={styles.flex}
           contentContainerStyle={[styles.body, { paddingBottom: 32 + insets.bottom }]}
           keyboardShouldPersistTaps="handled">
@@ -177,7 +173,7 @@ export function RegistrationScreen() {
               maxLength={12}
               {...fieldProps('mobile')}
             />
-            <TextField
+            <DateOfBirthField
               ref={dateRef}
               label="Date of birth"
               placeholder="MM/DD/YYYY"
@@ -213,14 +209,16 @@ export function RegistrationScreen() {
               checked={values.consent}
               disabled={busy}
               onChange={(checked) => {
-                setValue('consent', checked);
-                if (checked) setErrors((current) => ({ ...current, consent: undefined }));
+                if (checked) {
+                  setSheet(!acceptedDocs.terms ? 'terms' : 'privacy');
+                }
               }}
               error={errors.consent}
               onOpen={setSheet}
             />
           </View>
 
+          {failure ? <View style={{ marginTop: 16 }}><Banner tone="error" title={failure} /></View> : null}
           <Button
             label={busy ? 'Creating account…' : 'Create account'}
             fullWidth
@@ -235,19 +233,18 @@ export function RegistrationScreen() {
               Sign in
             </Text>
           </Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardScrollView>
+      </KeyboardFrame>
 
-      {phase === 'codeSent' ? (
-        <View style={[styles.noticeWrap, { top: insets.top + 8 }]} pointerEvents="none">
-          <Notice
-            title="Canvas"
-            message={`We sent a 6-digit code to ${values.email.trim()}. It expires in 5 minutes.`}
-          />
-        </View>
-      ) : null}
 
-      <LegalSheet kind={sheet} onClose={() => setSheet(null)} />
+
+      <LegalSheet kind={sheet} onClose={() => setSheet(null)} onAccept={kind => {
+        if (kind === 'supplier_terms') return;
+        const next = {...acceptedDocs, [kind]: true};
+        setAcceptedDocs(next);
+        setValue('consent', next.terms && next.privacy);
+        if (next.terms && next.privacy) setErrors(current => ({...current, consent: undefined}));
+      }} />
     </View>
   );
 }

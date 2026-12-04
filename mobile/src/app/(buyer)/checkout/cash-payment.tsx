@@ -1,4 +1,3 @@
-import { CashPaymentPreviewScreen } from '@/features/checkout';
+import { prototypeUnavailable } from '@/components/prototype-unavailable';
 
-/** B4.5 Cash payment preview (placeholder; the real place is SCR-B-07 Review and pay, B4.4). */
-export default CashPaymentPreviewScreen;
+export default prototypeUnavailable("Cash payment");

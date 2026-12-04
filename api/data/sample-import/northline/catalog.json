@@ -1,0 +1,478 @@
+{
+  "kind": "catalog",
+  "version": "northline-sample-20261119-v1",
+  "owner": "CANVAS sample data",
+  "frozenOn": "2026-11-19",
+  "sources": [
+    {
+      "title": "Northline supplied sample dataset",
+      "reference": "libfile_58b9219e01048191a7664c596ea0ce4b",
+      "retrievedOn": "2026-11-19",
+      "sha256": "0d9d727849aa1caba1057c131d8b1354d027780ba737f5a6d9cbab20777bdd68"
+    }
+  ],
+  "rows": [
+    {
+      "category": "Boards and Panels",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "sheet"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Cement and Concrete",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "bag"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Concrete Formwork",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "sheet"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Floor Adhesives",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "container"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Floor Finishing",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "bag"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Furnishings",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "set",
+        "piece"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Hygiene Equipment",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "piece"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Mortar and Plaster Additives",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "container"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Paints and Coatings",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "container"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Safety Equipment",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "piece"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Sand and Aggregates",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "bag",
+        "cubic meter"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Sealants and Firestopping",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "tube"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Steel Reinforcement",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "piece"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Tile Adhesives",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "bag"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Tile Grout",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "bag"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Wall Preparation",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "bag",
+        "container"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    },
+    {
+      "category": "Waterproofing and Sealing",
+      "item_type": "physical",
+      "required_specs": [
+        "size_variant"
+      ],
+      "allowed_specs": [
+        "size_variant"
+      ],
+      "sale_units": [
+        "container"
+      ],
+      "field_rules": {
+        "size_variant": {
+          "type": "choice",
+          "values": [
+            "Unspecified"
+          ]
+        },
+        "$countryOfOrigin": {
+          "type": "enum",
+          "values": [
+            "Unspecified"
+          ]
+        }
+      }
+    }
+  ]
+}

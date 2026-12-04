@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 
 import { CanvasColors, CanvasSize } from '@/constants/theme';
 
 import { TopBar } from './top-bar';
+import { KeyboardFrame, KeyboardScrollView } from './keyboard-layout';
 
 type ScreenProps = {
   title: string;
@@ -21,20 +22,26 @@ type ScreenProps = {
   plain?: boolean;
   /** Replaces the standard top bar (Find address draws back arrow, pin and search in one row). */
   topBar?: ReactNode;
+  /** Keep fields and the footer above the keyboard; enabled for all pages by default. */
+  keyboardAware?: boolean;
+  scrollRef?: Ref<ScrollViewInstance>;
+  contentRef?: Ref<ViewInstance>;
   children: ReactNode;
 };
 
 /** Grey screen (#F1F1F1) with the Sub page top bar and scrolling cards (High-Fidelity layout). */
-export function Screen({ title, onBack, topAction, header, footer, overlay, plain, topBar, children }: ScreenProps) {
+export function Screen({ title, onBack, topAction, header, footer, overlay, plain, topBar, keyboardAware = true, scrollRef, contentRef, children }: ScreenProps) {
   return (
     <View style={[styles.screen, plain && styles.plainScreen]}>
       <StatusBar style="dark" />
       {topBar ?? <TopBar title={title} onBack={onBack} action={topAction} />}
       {header}
-      <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, plain && styles.plainContent]} keyboardShouldPersistTaps="handled">
-        {children}
-      </ScrollView>
-      {footer}
+      <KeyboardFrame enabled={keyboardAware} style={styles.scroll}>
+        <KeyboardScrollView ref={scrollRef} style={styles.scroll} contentContainerStyle={contentRef ? undefined : [styles.content, plain && styles.plainContent]}>
+          {contentRef ? <View ref={contentRef} collapsable={false} style={[styles.content, plain && styles.plainContent]}>{children}</View> : children}
+        </KeyboardScrollView>
+        {footer}
+      </KeyboardFrame>
       {overlay}
     </View>
   );

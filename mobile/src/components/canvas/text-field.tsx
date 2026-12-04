@@ -34,7 +34,7 @@ type FieldShellProps = BaseFieldProps & {
  * Shared shell for `Form / Text field`, `Form / Mobile number` and `Form / Password`.
  * States: Default, Focused, Filled, Disabled, Error (style guide 7.2).
  */
-const FieldShell = forwardRef<TextInputInstance, FieldShellProps>(function FieldShell(
+export const FieldShell = forwardRef<TextInputInstance, FieldShellProps>(function FieldShell(
   { label, error, errorAction, invalid = false, disabled = false, prefix, trailing, onFocus, onBlur, ...inputProps },
   ref,
 ) {

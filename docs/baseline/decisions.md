@@ -86,3 +86,8 @@ Full wording and suggested fixes for G-01 to G-22 are in [navigation.md](../navi
 ## E. Backend and database decisions
 
 None recorded. Authentication ownership, retention and existing-schema questions are for the Backend and Database Developers (out of scope for this part).
+
+
+## Approved location deferral — 18 November 2026
+
+The Project Lead authorized deferring PSGC acquisition and installation. Phase 2 will supply prototype location data for the Philippines, primarily Metro Manila. Keep its provenance and prototype status visible. Address writes, delivery coverage and full related acceptance remain pending the configured dataset. This scope change permits independent Phase 1 authentication work to continue. Phase 2 import and Phase 3 overall testing still require separate approval.

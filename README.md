@@ -1,5 +1,17 @@
 # Canvas
 
-Team setup uses VS Code and the Android emulator.
+The official GitHub repository of Group 7 - Sentry.
 
-Sample 1
+Project Lead:
+
+DE JESUS, Raizen A.
+
+Members:
+
+BABAO, Lourenz Mark C.
+
+BAUTISTA, John Mark D.
+
+RABASTO, Matthew Denver F.
+
+
